@@ -37,6 +37,6 @@
       "onAutoForward": "openBrowser"
     }
   },
-  "postCreateCommand": "pnpm install && pnpm --dir apps/backend exec prisma generate",
+  "postCreateCommand": "git lfs pull; pnpm install && pnpm --dir apps/backend exec prisma generate",
   "remoteUser": "node"
 }
