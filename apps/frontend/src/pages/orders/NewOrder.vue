@@ -53,7 +53,8 @@
       </div>
 
       <div v-show="step === 2" class="panel card">
-        <p class="lede">O convidado abre o mapa com este endereço direto no convite.</p>
+        <PartyDateFields v-model="schedule" />
+        <p class="lede">O convidado abre o mapa com o endereço direto no convite.</p>
         <div class="address">
           <label class="field w2">
             CEP
@@ -109,6 +110,11 @@
             <button class="link" type="button" aria-label="Mudar aniversariante" @click="goTo(1)">Mudar</button>
           </div>
           <div>
+            <dt>Quando</dt>
+            <dd class="when">{{ when }}</dd>
+            <button class="link" type="button" aria-label="Mudar data" @click="goTo(2)">Mudar</button>
+          </div>
+          <div>
             <dt>Local</dt>
             <dd class="multiline">{{ formattedAddress }}</dd>
             <button class="link" type="button" aria-label="Mudar local" @click="goTo(2)">Mudar</button>
@@ -133,7 +139,7 @@
     <component :is="wide ? 'aside' : 'dialog'" ref="stageRef" class="stage" @click.self="closePreview">
       <div class="stage-inner">
         <div class="stage-phone">
-          <InvitePhone :theme-slug="themeSlug" :name="name" :age="age || null" :photo="photo" />
+          <InvitePhone :theme-slug="themeSlug" :name="name" :age="age || null" :photo="photo" :when="when" />
         </div>
         <button class="btn btn-soft" type="button" @click="music.toggle(themeSlug)">
           <AppIcon :name="music.playingSlug.value ? 'stop' : 'play'" />
@@ -152,6 +158,7 @@ import { useRoute, useRouter } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
 import GiftListEditor from '@/components/GiftListEditor.vue';
 import InvitePhone from '@/components/InvitePhone.vue';
+import PartyDateFields from '@/components/PartyDateFields.vue';
 import ThemePicker from '@/components/ThemePicker.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useThemeMusic } from '@/composables/useThemeMusic';
@@ -160,13 +167,14 @@ import { getSuperheroTheme } from '@/invites/superheroes/themes';
 import type { Gift } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
 import { formatOrderAddress, formatZipCode } from '@/utils/orderInvite';
+import { formatPartySchedule, type PartySchedule } from '@/utils/partyDate';
 import { readPhoto } from '@/utils/photo';
 import { getErrorMessage } from '@/utils/requestError';
 
 const steps = [
   { label: 'Tema', title: 'Qual é o tema da festa?' },
   { label: 'Aniversariante', title: 'Quem está fazendo aniversário?' },
-  { label: 'Local', title: 'Onde vai ser a festa?' },
+  { label: 'Data e local', title: 'Quando e onde vai ser?' },
   { label: 'Revisão', title: 'Tudo certo com o convite?' },
 ];
 
@@ -197,6 +205,8 @@ const address = reactive({
   complement: '',
   referencePoint: '',
 });
+const schedule = ref<PartySchedule>({ partyDate: '', partyTime: '', partyEndTime: '' });
+const when = computed(() => (schedule.value.partyDate ? formatPartySchedule(schedule.value) : ''));
 const formattedAddress = computed(() => formatOrderAddress(address));
 const loading = ref(false);
 const error = ref('');
@@ -281,6 +291,7 @@ async function submit() {
   try {
     const order = await OrdersService.create({
       ...address,
+      ...schedule.value,
       name: name.value.trim(),
       age: Number(age.value),
       address: formattedAddress.value,
@@ -343,6 +354,7 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .review div { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 0; border-top: 2px solid var(--line); }
 dt { color: var(--muted); }
 dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.when::first-letter { text-transform: uppercase; }
 .multiline { white-space: pre-line; }
 
 .actions { position: sticky; z-index: 5; bottom: 0; display: flex; gap: 12px; padding: 14px 0 20px; background: var(--grape-50); }

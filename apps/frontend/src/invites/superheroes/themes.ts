@@ -63,6 +63,7 @@ import supermanMusic from '@/assets/music/Super Heróis/Superman/Superman Theme 
 import thorMusic from '@/assets/music/Super Heróis/Thor Ragnarok/Thor  Ragnarok , Led Zeppelin - Immigrant Song, 4K IMAX & HQ Sound - 예나오디오 (youtube).mp3';
 import avengersMusic from '@/assets/music/Super Heróis/Vingadores/Os Vingadores - Música Tema - B-Studios Nerd (youtube).mp3';
 
+import aquamanSound from '@/assets/sound/SuperHeróis/Aquaman/clique.mp3';
 import spiderSound from '@/assets/sound/SuperHeróis/HomemAranha/Firefly_audio_Spider-Man_web-shooting_effect_variation3.wav';
 import aranhaversoSound from '@/assets/sound/SuperHeróis/AranhaVerso/Firefly_audio_Spider-Man_web-shooting_effect_variation3.wav';
 import batmanSound from '@/assets/sound/SuperHeróis/Batman/Firefly_audio_Create_a_Batman-inspired_sound._variation1 (1).wav';
@@ -159,7 +160,7 @@ function theme(
 export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
   aquaman: theme({
     slug: 'aquaman', name: 'Aquaman', backgroundUrl: aquamanBackground,
-    musicUrl: aquamanMusic, clickSoundUrl: justiceLeagueSound, fontFamily: "'Aquaman Invite', sans-serif",
+    musicUrl: aquamanMusic, clickSoundUrl: aquamanSound, fontFamily: "'Aquaman Invite', sans-serif",
     primary: '#00a9c9', secondary: '#004b6b', highlight: '#f4c84a', panel: 'rgba(0, 34, 49, 0.76)',
     panelStrong: 'rgba(0, 25, 38, 0.9)', line: 'rgba(105, 225, 238, 0.28)',
     overlay: 'linear-gradient(180deg, rgba(0, 24, 38, .78), rgba(0, 8, 18, .92))', glow: 'rgba(0, 184, 214, .38)',

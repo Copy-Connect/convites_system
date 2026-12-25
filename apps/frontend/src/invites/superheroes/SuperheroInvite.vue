@@ -14,6 +14,7 @@
       <div class="entry-copy reveal reveal-copy">
         <span class="entry-eyebrow">{{ theme.copy.entryEyebrow }}</span>
         <h1 v-fit-heading>{{ order.name }}</h1>
+        <p v-if="when" class="entry-when">{{ when }}</p>
         <p>{{ theme.copy.entry }}</p>
       </div>
 
@@ -33,6 +34,7 @@
         <span class="eyebrow">{{ theme.copy.heroEyebrow }}</span>
         <h1 v-fit-heading>{{ order.name }}</h1>
         <p>{{ theme.copy.age(order.age) }}</p>
+        <InviteDate :order="order" :public-slug="publicSlug" />
       </header>
 
       <section class="card invite-reveal invite-reveal-2">
@@ -177,7 +179,9 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import type { Order } from '@/models/Order';
 import { InvitesService } from '@/services/InvitesService';
 import { buildStreetViewUrl, formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
+import { formatPartySchedule } from '@/utils/partyDate';
 import { vFitHeading } from './fitHeading';
+import InviteDate from './InviteDate.vue';
 import InviteGifts from './InviteGifts.vue';
 import HeroButton from './buttons/HeroButton.vue';
 import type { SuperheroTheme } from './themes';
@@ -230,6 +234,7 @@ const mapRoute = computed(() =>
     ? { name: 'public-invite-map', params: { slug: props.publicSlug } }
     : { name: 'orders-invite-map', params: { id: props.order.id } },
 );
+const when = computed(() => formatPartySchedule(props.order));
 const hasGiftList = computed(() => Boolean(props.order.giftListUrl || props.order.gifts?.length));
 const giftIdeas = computed(() => parseGiftIdeas(props.order.giftIdeas));
 const streetViewUrl = computed(() => buildStreetViewUrl(props.order));
@@ -538,7 +543,7 @@ onUnmounted(() => {
 }
 
 .entry-photo-wrap {
-  width: min(220px, 56vw);
+  width: min(220px, 56vw, 24vh);
 }
 
 .entry-photo {
@@ -956,11 +961,12 @@ onUnmounted(() => {
     position: relative;
     width: min(1320px, 100%);
     margin-inline: auto;
-    grid-template-columns: minmax(320px, 480px) minmax(220px, 330px);
-    grid-template-rows: 1fr 1fr;
+    /* Texto e botão ao centro, um abaixo do outro: nome longo ou data não saem da tela. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px) minmax(min(300px, 24vw), 1fr);
+    grid-template-rows: auto auto;
     grid-template-areas:
-      'copy photo'
-      'button photo';
+      '. copy photo'
+      '. button photo';
     justify-content: space-between;
     align-items: center;
     column-gap: clamp(56px, 10vw, 220px);
@@ -971,13 +977,9 @@ onUnmounted(() => {
   }
 
   .entry-copy {
-    position: absolute;
     z-index: 1;
-    grid-area: auto;
-    left: 50%;
-    bottom: calc(50% + 88px);
-    translate: -50% 0;
-    width: min(560px, calc(100% - 72px));
+    grid-area: copy;
+    width: 100%;
     max-width: 560px;
     justify-items: center;
     text-align: center;
@@ -998,12 +1000,9 @@ onUnmounted(() => {
   }
 
   .entry-button {
-    position: absolute;
     z-index: 2;
-    grid-area: auto;
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
+    grid-area: button;
+    justify-self: center;
     width: min(360px, 100%);
   }
 
@@ -1056,7 +1055,7 @@ onUnmounted(() => {
   }
 
   .entry-copy h1 {
-    font-size: clamp(3.2rem, 8vh, 5rem);
+    font-size: clamp(2.4rem, 8vh, 5rem);
   }
 
   .entry-photo-wrap {
@@ -1091,10 +1090,32 @@ onUnmounted(() => {
   }
 }
 
+.entry-copy .entry-when {
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.entry-when::first-letter {
+  text-transform: uppercase;
+}
+
 /* Fica legível sobre qualquer personagem, agora que o fundo é mais claro. */
 .entry-copy p {
   color: #fff;
   font-weight: 600;
   text-shadow: 0 1px 3px #000, 0 0 12px rgba(0, 0, 0, 0.9), 0 0 22px rgba(0, 0, 0, 0.7);
+}
+
+/* Celulares baixos: o botão precisa aparecer sem rolar a tela. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .entry-copy p {
+    line-height: 1.4;
+  }
+
+  .entry-photo-wrap {
+    width: 17vh;
+  }
 }
 </style>

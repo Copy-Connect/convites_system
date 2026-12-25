@@ -85,40 +85,42 @@ Muitas músicas têm de 2 a 6 minutos e várias passam de 5 MB. Anote o minuto i
 
 - [ ] Enviar a lista "tema: minuto inicial"
 
-## 3. Sons de clique: 30 temas
+## 3. Sons de clique: 30 temas prontos
+
+Os prontos ficam em `apps/frontend/src/assets/sound/<grupo>/<tema>/clique`.
 
 Descrições para gerar no Adobe Firefly, como os atuais. Peça sempre "1 segundo, sem voz, sem música".
 
-- [ ] Aquaman: onda e impacto submerso (hoje usa o da Liga)
-- [ ] Hello Kitty: sininho delicado com brilho
-- [ ] Bluey: latido curto e alegre de filhote
-- [ ] Bob Esponja: bolhas subindo
-- [ ] Galinha Pintadinha: cacarejo curto e alegre
-- [ ] Minions: "boing" cômico com brinquedo de borracha
-- [ ] Mundo Bita: estalo de balão com brilho
-- [ ] Patrulha Canina: apito e patinhas correndo
-- [ ] Peppa Pig: pulo em poça de lama
-- [ ] Scooby-Doo: porta rangendo com susto cômico
-- [ ] Turma da Mônica: "pof" de pelúcia em desenho animado
-- [ ] Among Us: alerta de nave espacial
-- [ ] Brawl Stars: tiro cômico e moedas
-- [ ] Crash Bandicoot: caixa de madeira quebrando
-- [ ] Fall Guys: queda macia com "boing"
-- [ ] Fortnite: baú brilhante abrindo
-- [ ] Free Fire: paraquedas abrindo
-- [ ] Kirby: sopro e estrela cintilando
-- [ ] Luigi's Mansion: aspirador e fantasma cômico
-- [ ] Mario: moeda de jogo retrô
-- [ ] Mario Kart: motor de kart arrancando
-- [ ] Mario World: pulo de jogo 16 bits
-- [ ] Minecraft: bloco de pedra quebrando
-- [ ] Pac-Man: mordidas em 8 bits
-- [ ] Pokémon: cápsula abrindo com energia
-- [ ] Princesa Peach: brilho mágico com coroa
-- [ ] Roblox: blocos de plástico encaixando
-- [ ] Sonic: giro rápido e anel metálico
-- [ ] Smash Bros: impacto forte com torcida
-- [ ] Zelda: espada saindo da bainha com brilho
+- [x] Aquaman: onda e impacto submerso
+- [x] Hello Kitty: sininho delicado com brilho
+- [x] Bluey: latido curto e alegre de filhote
+- [x] Bob Esponja: bolhas subindo
+- [x] Galinha Pintadinha: cacarejo curto e alegre
+- [x] Minions: "boing" cômico com brinquedo de borracha
+- [x] Mundo Bita: estalo de balão com brilho
+- [x] Patrulha Canina: apito e patinhas correndo
+- [x] Peppa Pig: pulo em poça de lama
+- [x] Scooby-Doo: porta rangendo com susto cômico
+- [x] Turma da Mônica: "pof" de pelúcia em desenho animado
+- [x] Among Us: alerta de nave espacial
+- [x] Brawl Stars: tiro cômico e moedas
+- [x] Crash Bandicoot: caixa de madeira quebrando
+- [x] Fall Guys: queda macia com "boing"
+- [x] Fortnite: baú brilhante abrindo
+- [x] Free Fire: paraquedas abrindo
+- [x] Kirby: sopro e estrela cintilando
+- [x] Luigi's Mansion: aspirador e fantasma cômico
+- [x] Mario: moeda de jogo retrô
+- [x] Mario Kart: motor de kart arrancando
+- [x] Mario World: pulo de jogo 16 bits
+- [x] Minecraft: bloco de pedra quebrando
+- [x] Pac-Man: mordidas em 8 bits
+- [x] Pokémon: cápsula abrindo com energia
+- [x] Princesa Peach: brilho mágico com coroa
+- [x] Roblox: blocos de plástico encaixando
+- [x] Sonic: giro rápido e anel metálico
+- [x] Smash Bros: impacto forte com torcida
+- [x] Zelda: espada saindo da bainha com brilho
 
 Opcional: Toy Story e Woody usam o mesmo som; Homem-Aranha e Aranhaverso também.
 
@@ -130,82 +132,84 @@ Opcional: Toy Story e Woody usam o mesmo som; Homem-Aranha e Aranhaverso também
 - [ ] Homem-Aranha: o atual só tem teias, sem o personagem
 - [ ] Crash Bandicoot: já existe, só falta mover `Jogos/bg1.png` para uma pasta própria
 
-### Desktop: 63 temas
+### Desktop: 58 de 63 prontos
+
+Ficam em `apps/frontend/src/assets/images/Desktop/<tema>/bg1.webp`, em 1920 x 1080.
 
 **Disney (20)**
 
-- [ ] Aladdin
-- [ ] A Bela e a Fera
-- [ ] Branca de Neve
-- [ ] Buzz Lightyear
-- [ ] Carros
-- [ ] Cinderela
-- [ ] Divertida Mente
-- [ ] Encanto
-- [ ] Frozen
-- [ ] Mickey
-- [ ] Minnie
-- [ ] Moana
-- [ ] Pateta
-- [ ] Pato Donald
-- [ ] A Pequena Sereia
-- [ ] Rapunzel
-- [ ] O Rei Leão
-- [ ] Stitch
-- [ ] Toy Story
-- [ ] Woody
+- [x] Aladdin
+- [x] A Bela e a Fera
+- [x] Branca de Neve
+- [x] Buzz Lightyear
+- [x] Carros
+- [x] Cinderela
+- [x] Divertida Mente
+- [x] Encanto
+- [ ] Frozen (trocar: é a cena triste, com a Anna congelada)
+- [x] Mickey
+- [x] Minnie
+- [x] Moana
+- [x] Pateta
+- [x] Pato Donald
+- [x] A Pequena Sereia
+- [x] Rapunzel
+- [x] O Rei Leão
+- [x] Stitch
+- [x] Toy Story
+- [x] Woody
 
 **Animes (15)**
 
-- [ ] Beyblade
-- [ ] Demon Slayer
-- [ ] Digimon
-- [ ] Dragon Ball Z
-- [ ] Hello Kitty
-- [ ] Jujutsu Kaisen
-- [ ] Kuromi
-- [ ] My Hero Academia
-- [ ] My Melody
-- [ ] Naruto
-- [ ] One Piece
-- [ ] One Punch Man
-- [ ] Sailor Moon
-- [ ] Totoro
-- [ ] Yu-Gi-Oh
+- [x] Beyblade
+- [x] Demon Slayer
+- [x] Digimon
+- [x] Dragon Ball Z
+- [x] Hello Kitty
+- [x] Jujutsu Kaisen
+- [x] Kuromi
+- [x] My Hero Academia
+- [x] My Melody
+- [x] Naruto
+- [x] One Piece
+- [x] One Punch Man
+- [x] Sailor Moon
+- [x] Totoro
+- [x] Yu-Gi-Oh
 
 **Desenhos (9)**
 
-- [ ] Bluey
-- [ ] Bob Esponja
-- [ ] Galinha Pintadinha
-- [ ] Minions
-- [ ] Mundo Bita
-- [ ] Patrulha Canina
-- [ ] Peppa Pig
-- [ ] Scooby-Doo
-- [ ] Turma da Mônica
+- [x] Bluey
+- [x] Bob Esponja
+- [x] Galinha Pintadinha
+- [ ] Minions (trocar: aparece só a perna da vilã, cortada)
+- [x] Mundo Bita
+- [x] Patrulha Canina
+- [x] Peppa Pig
+- [x] Scooby-Doo
+- [x] Turma da Mônica
 
 **Jogos (19)**
 
-- [ ] Among Us
-- [ ] Brawl Stars
-- [ ] Crash Bandicoot
-- [ ] Fall Guys
-- [ ] Fortnite
-- [ ] Free Fire
-- [ ] Kirby
-- [ ] Luigi's Mansion
-- [ ] Mario
-- [ ] Mario Kart
-- [ ] Mario World
-- [ ] Minecraft
-- [ ] Pac-Man
-- [ ] Pokémon
-- [ ] Princesa Peach
-- [ ] Roblox
-- [ ] Sonic
-- [ ] Smash Bros
-- [ ] Zelda
+- [x] Among Us
+- [x] Brawl Stars
+- [x] Crash Bandicoot
+- [x] Fall Guys
+- [x] Fortnite
+- [ ] Free Fire (trocar: logotipo grande no centro, atrás do nome)
+- [x] Kirby
+- [x] Luigi's Mansion
+- [x] Mario
+- [x] Mario Kart
+- [x] Mario World
+- [x] Minecraft
+- [x] Pac-Man
+- [x] Pokémon
+- [x] Princesa Peach
+- [x] Roblox
+- [x] Sonic
+- [ ] Smash Bros (trocar: tem assinatura do autor e logotipo embaixo)
+- [ ] Zelda (trocar: logotipo entra atrás do nome)
 
 ## 5. Botões
 

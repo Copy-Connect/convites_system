@@ -40,7 +40,7 @@
           <span class="number"><AppIcon v-if="ready" name="check" /><template v-else>2</template></span>
           <div class="stage-body">
             <h2 class="title-sm">Enviar aos convidados</h2>
-            <ShareInvite v-if="ready && order.slug" :slug="order.slug" :name="order.name" />
+            <ShareInvite v-if="ready && order.slug" :slug="order.slug" :name="order.name" :when="formatPartySchedule(order)" />
             <template v-else>
               <p class="muted">
                 {{ paid ? 'Gere o link e mande para quem você quiser.' : 'O link é liberado depois do pagamento.' }}
@@ -57,7 +57,7 @@
 
       <aside class="stage">
         <div class="stage-phone">
-          <InvitePhone :theme-slug="order.themeSlug" :name="order.name" :age="order.age" :photo="order.inviteImageUrl" />
+          <InvitePhone :theme-slug="order.themeSlug" :name="order.name" :age="order.age" :photo="order.inviteImageUrl" :when="formatPartySchedule(order)" />
         </div>
         <RouterLink class="btn btn-soft" :to="{ name: 'orders-invite-preview', params: { id: order.id } }">
           <AppIcon name="play" />Abrir em tela cheia
@@ -78,6 +78,7 @@ import type { Order } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
 import { PaymentsService } from '@/services/PaymentsService';
 import { formatMoney, getOrderThemeLabel, getOrderTitle } from '@/utils/orderPresentation';
+import { formatPartySchedule } from '@/utils/partyDate';
 import { getErrorMessage } from '@/utils/requestError';
 
 type Payment = {

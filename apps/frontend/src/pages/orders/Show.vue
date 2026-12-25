@@ -13,7 +13,7 @@
 
       <aside class="stage">
         <div class="stage-phone">
-          <InvitePhone :theme-slug="order.themeSlug" :name="order.name" :age="order.age" :photo="order.inviteImageUrl" />
+          <InvitePhone :theme-slug="order.themeSlug" :name="order.name" :age="order.age" :photo="order.inviteImageUrl" :when="formatPartySchedule(order)" />
         </div>
         <RouterLink class="btn btn-soft" :to="{ name: 'orders-invite-preview', params: { id: order.id } }">
           <AppIcon name="play" />Abrir em tela cheia
@@ -22,7 +22,7 @@
 
       <div class="details">
         <article class="card">
-          <ShareInvite v-if="state === 'completed' && order.slug" :slug="order.slug" :name="order.name" />
+          <ShareInvite v-if="state === 'completed' && order.slug" :slug="order.slug" :name="order.name" :when="formatPartySchedule(order)" />
           <div v-else class="next">
             <h2 class="title-sm">{{ nextStep.title }}</h2>
             <p>{{ nextStep.text }}</p>
@@ -52,6 +52,8 @@
           <p v-else class="muted">Quem confirmar pelo convite aparece aqui.</p>
         </article>
 
+        <PartyDateCard :order="order" @updated="order = $event" />
+
         <GiftListCard v-if="order.id" :order-id="order.id" />
 
         <article class="card">
@@ -78,6 +80,7 @@ import { useRoute } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
 import GiftListCard from '@/components/GiftListCard.vue';
 import InvitePhone from '@/components/InvitePhone.vue';
+import PartyDateCard from '@/components/PartyDateCard.vue';
 import ShareInvite from '@/components/ShareInvite.vue';
 import type { Order, OrderRsvp } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
@@ -90,6 +93,7 @@ import {
   getOrderTitle,
   resolveOrderUiState,
 } from '@/utils/orderPresentation';
+import { formatPartySchedule } from '@/utils/partyDate';
 import { getErrorMessage } from '@/utils/requestError';
 
 const route = useRoute();

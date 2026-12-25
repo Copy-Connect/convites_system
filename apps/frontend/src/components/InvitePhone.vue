@@ -7,6 +7,7 @@
           <div class="heading">
             <h3 :key="displayName" v-fit-heading>{{ displayName }}</h3>
           </div>
+          <p v-if="when" class="when">{{ when }}</p>
           <p v-if="age">{{ theme.copy.age(age) }}</p>
           <p v-else>Você foi convidado para a minha festa!</p>
           <img v-if="photo" class="photo" :src="photo" alt="" />
@@ -30,6 +31,8 @@ const props = defineProps<{
   name?: string;
   age?: number | null;
   photo?: string;
+  /** Data já escrita por extenso. */
+  when?: string;
   /** Pausa as animações, para listas com vários celulares. */
   still?: boolean;
 }>();
@@ -116,6 +119,8 @@ h3 {
 }
 
 p { margin: 0; max-width: 24ch; font-size: 5.2cqw; line-height: 1.35; text-shadow: 0 1px 6px #000; }
+p.when { font-weight: 800; text-wrap: balance; }
+.when::first-letter { text-transform: uppercase; }
 .photo { width: 40cqw; aspect-ratio: 1; object-fit: cover; border: 3px solid #fff; border-radius: var(--photo-radius); }
 .button { width: 92%; padding: 0; background: none; }
 

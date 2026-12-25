@@ -19,10 +19,10 @@
 import { computed, ref } from 'vue';
 import AppIcon from './AppIcon.vue';
 
-const props = defineProps<{ slug: string; name: string }>();
+const props = defineProps<{ slug: string; name: string; when?: string }>();
 const url = computed(() => `${window.location.origin}/i/${props.slug}`);
 const whatsapp = computed(
-  () => `https://wa.me/?text=${encodeURIComponent(`Você foi convidado para a festa de ${props.name}! ${url.value}`)}`,
+  () => `https://wa.me/?text=${encodeURIComponent(`Você foi convidado para a festa de ${props.name}${props.when ? `: ${props.when}` : ''}! ${url.value}`)}`,
 );
 const copied = ref(false);
 const failed = ref(false);

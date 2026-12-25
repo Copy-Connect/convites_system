@@ -36,6 +36,10 @@ export class Order {
   stateCode = '';
   complement = '';
   referencePoint = '';
+  /** AAAA-MM-DD e HH:MM, no horário do local da festa. */
+  partyDate = '';
+  partyTime = '';
+  partyEndTime = '';
   inviteImageUrl = '';
   giftIdeas = '';
   giftListUrl = '';

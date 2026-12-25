@@ -49,6 +49,9 @@ model Order {
   stateCode      String   @default("")
   complement     String   @default("")
   referencePoint String   @default("")
+  partyDate      String   @default("") // AAAA-MM-DD, no horário do local da festa
+  partyTime      String   @default("") // HH:MM
+  partyEndTime   String   @default("") // HH:MM, opcional; antes do início = dia seguinte
   inviteImageUrl String   @default("")
   giftIdeas      String   @default("") // ideias em texto, de convites anteriores à lista de presentes
   giftListUrl    String   @default("") // lista pronta em uma loja (Amazon, Mercado Livre...)

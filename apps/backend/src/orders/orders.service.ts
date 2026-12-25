@@ -4,6 +4,7 @@ import { randomInt } from 'crypto';
 import { PaymentStatus } from '../payments/payment.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeGiftList, normalizeUrl } from './gift-list';
+import { normalizePartySchedule, PartySchedule } from './party-schedule';
 
 type CreateOrderInput = {
   userId: string;
@@ -21,6 +22,9 @@ type CreateOrderInput = {
   inviteImageUrl?: string;
   themeSlug?: string;
   giftIdeas?: string;
+  partyDate?: unknown;
+  partyTime?: unknown;
+  partyEndTime?: unknown;
   giftListUrl?: unknown;
   gifts?: unknown;
   possibleGuests?: Array<{ name?: string; age?: number }>;
@@ -80,6 +84,7 @@ export class OrdersService {
     const inviteImageUrl = this.normalizeInviteImage(input.inviteImageUrl);
     const giftIdeas = this.normalizeGiftIdeas(input.giftIdeas);
     const possibleGuests = this.normalizePossibleGuests(input.possibleGuests);
+    const schedule = normalizePartySchedule(input);
     const giftListUrl = normalizeUrl(input.giftListUrl);
     const gifts = normalizeGiftList(input.gifts).map(({ name: giftName, url }, position) => ({
       name: giftName,
@@ -101,6 +106,7 @@ export class OrdersService {
         stateCode: normalizedAddress.stateCode,
         complement: normalizedAddress.complement,
         referencePoint: normalizedAddress.referencePoint,
+        ...schedule,
         inviteImageUrl,
         giftIdeas,
         giftListUrl,
@@ -170,6 +176,19 @@ export class OrdersService {
     return order.rsvps;
   }
 
+  async updateSchedule(userId: string, orderId: string, input: Partial<Record<keyof PartySchedule, unknown>>) {
+    const { count } = await this.prisma.order.updateMany({
+      where: { id: orderId, userId },
+      data: normalizePartySchedule(input),
+    });
+
+    if (!count) {
+      throw new NotFoundException('Pedido não encontrado');
+    }
+
+    return this.getById(userId, orderId);
+  }
+
   async getGiftList(userId: string, orderId: string) {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, userId },
@@ -228,7 +247,7 @@ export class OrdersService {
     return this.getGiftList(userId, orderId);
   }
 
-  private serializeOrder(order: {
+  private serializeOrder(order: PartySchedule & {
     id: string;
     name: string;
     age: number;
@@ -267,6 +286,9 @@ export class OrdersService {
       stateCode: order.stateCode,
       complement: order.complement,
       referencePoint: order.referencePoint,
+      partyDate: order.partyDate,
+      partyTime: order.partyTime,
+      partyEndTime: order.partyEndTime,
       inviteImageUrl: order.inviteImageUrl,
       giftIdeas: order.giftIdeas,
       giftListUrl: order.giftListUrl,

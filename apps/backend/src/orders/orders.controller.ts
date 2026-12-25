@@ -32,6 +32,9 @@ export class OrdersController {
       inviteImageUrl?: string;
       themeSlug?: string;
       giftIdeas?: string;
+      partyDate?: unknown;
+      partyTime?: unknown;
+      partyEndTime?: unknown;
       giftListUrl?: unknown;
       gifts?: unknown;
       possibleGuests?: Array<{ name?: string; age?: number }>;
@@ -53,6 +56,9 @@ export class OrdersController {
       inviteImageUrl: body.inviteImageUrl,
       themeSlug: body.themeSlug,
       giftIdeas: body.giftIdeas,
+      partyDate: body.partyDate,
+      partyTime: body.partyTime,
+      partyEndTime: body.partyEndTime,
       giftListUrl: body.giftListUrl,
       gifts: body.gifts,
       possibleGuests: body.possibleGuests,
@@ -67,6 +73,15 @@ export class OrdersController {
   @Get(':id/rsvps')
   listRsvps(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.orders.listRsvps(user.sub, id);
+  }
+
+  @Put(':id/schedule')
+  updateSchedule(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+    @Body() body: { partyDate?: unknown; partyTime?: unknown; partyEndTime?: unknown },
+  ) {
+    return this.orders.updateSchedule(user.sub, id, body ?? {});
   }
 
   @Get(':id/gifts')

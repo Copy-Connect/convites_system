@@ -28,6 +28,9 @@ export const OrdersService = {
       | 'stateCode'
       | 'complement'
       | 'referencePoint'
+      | 'partyDate'
+      | 'partyTime'
+      | 'partyEndTime'
       | 'inviteImageUrl'
       | 'themeSlug'
       | 'giftListUrl'
@@ -42,6 +45,9 @@ export const OrdersService = {
   },
   listRsvps(id: string) {
     return api.get<OrderRsvp[]>(`/orders/${id}/rsvps`);
+  },
+  updateSchedule(id: string, input: Pick<Order, 'partyDate' | 'partyTime' | 'partyEndTime'>) {
+    return api.put<Order>(`/orders/${id}/schedule`, input);
   },
   getGiftList(id: string) {
     return api.get<GiftList>(`/orders/${id}/gifts`);
