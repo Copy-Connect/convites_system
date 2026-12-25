@@ -7,7 +7,7 @@
     <div class="overlay" />
     <div class="theme-atmosphere" aria-hidden="true" />
 
-    <audio ref="musicRef" :src="theme.musicUrl" preload="auto" loop />
+    <audio ref="musicRef" :src="theme.musicUrl || undefined" preload="auto" loop />
     <audio ref="clickRef" :src="theme.clickSoundUrl" preload="auto" />
 
     <div v-if="!inviteOpen" class="entry-screen">

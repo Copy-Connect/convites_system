@@ -1,5 +1,8 @@
 import type { SuperheroThemeSlug } from '../catalog';
+import { animeButtonArt } from './animes';
 import { cartoonButtonArt } from './cartoons';
+import { disneyButtonArt } from './disney';
+import { gameButtonArt } from './games';
 import { range, star, rays, web, gem, bolt } from './shapes';
 
 /**
@@ -35,6 +38,9 @@ export type ButtonArt = {
 
 export const buttonArt: Record<SuperheroThemeSlug, ButtonArt> = {
   ...cartoonButtonArt,
+  ...disneyButtonArt,
+  ...animeButtonArt,
+  ...gameButtonArt,
   // Placa submersa: escamas, ondas, bolhas e tridente dourado.
   aquaman: {
     label: 'MERGULHAR', size: 42, x: 262, maxWidth: 270, tracking: 1,

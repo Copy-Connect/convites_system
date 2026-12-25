@@ -1,5 +1,8 @@
+import { animeThemes } from './animes';
 import { cartoonThemes } from './cartoons';
-import type { CartoonThemeSlug, HeroThemeSlug, SuperheroThemeSlug } from './catalog';
+import { disneyThemes } from './disney';
+import { gameThemes } from './games';
+import type { HeroThemeSlug, SuperheroThemeSlug } from './catalog';
 
 import aquamanBackground from '@/assets/images/Mobile/Super Heróis/Aquaman/bg1.png';
 import aranhaversoBackground from '@/assets/images/Mobile/Super Heróis/AranhaVerso/bg1.png';
@@ -90,6 +93,7 @@ export type SuperheroTheme = {
   name: string;
   backgroundUrl: string;
   desktopBackgroundUrl: string;
+  /** Vazio quando o tema ainda não tem música. */
   musicUrl: string;
   clickSoundUrl: string;
   fontFamily: string;
@@ -160,12 +164,16 @@ const theme = (
   config: Omit<SuperheroThemeConfig, 'desktopBackgroundUrl' | 'slug'> & { slug: HeroThemeSlug },
 ) => withCopy({ ...config, desktopBackgroundUrl: desktopBackgrounds[config.slug] });
 
-const cartoons = Object.fromEntries(
-  Object.entries(cartoonThemes).map(([slug, config]) => [slug, withCopy(config)]),
-) as Record<CartoonThemeSlug, SuperheroTheme>;
+/** Temas fora do grupo de heróis, já com as frases completas. */
+const otherThemes = Object.fromEntries(
+  Object.entries({ ...cartoonThemes, ...disneyThemes, ...animeThemes, ...gameThemes }).map(([slug, config]) => [
+    slug,
+    withCopy(config),
+  ]),
+) as Record<Exclude<SuperheroThemeSlug, HeroThemeSlug>, SuperheroTheme>;
 
 export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
-  ...cartoons,
+  ...otherThemes,
   aquaman: theme({
     slug: 'aquaman', name: 'Aquaman', backgroundUrl: aquamanBackground,
     musicUrl: aquamanMusic, clickSoundUrl: aquamanSound, fontFamily: "'Aquaman Invite', sans-serif",

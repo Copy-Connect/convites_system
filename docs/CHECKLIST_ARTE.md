@@ -31,26 +31,11 @@ As antigas estão em `apps/frontend/src/assets/fonts/fontes-antigas/`.
 - [x] Licenças em `apps/frontend/src/assets/fonts/desenhos/LICENCAS.md`
 - [ ] Aprovar as fontes dos 9 temas
 
-### Buscar: 54 temas sem fonte
+### Disney, Animes e Jogos: concluído
 
-Não é preciso achar 54 fontes. Cerca de 20 do Google Fonts, livres para uso comercial, cobrem tudo.
-São sugestões: teste cada uma com a frase do padrão de entrega.
-
-| Estilo | Fontes sugeridas | Temas |
-|---|---|---|
-| Princesa e conto de fadas | Cinzel Decorative, Great Vibes | Bela e a Fera, Branca de Neve, Cinderela, Rapunzel, Pequena Sereia, Frozen, Encanto, Peach |
-| Infantil arredondada | Fredoka, Baloo 2 | Divertida Mente |
-| Fofa | Pacifico, Chewy | Hello Kitty, Kuromi, My Melody, Minnie, Kirby, Totoro, Sailor Moon |
-| Cartoon | Luckiest Guy, Lilita One | Mickey, Pateta, Donald, Mario (3), Fall Guys, Brawl Stars, Crash, Toy Story |
-| Quadrinhos | Bangers | Aranhaverso, Homem-Aranha, Miles, One Punch Man, One Piece, Naruto, Dragon Ball Z, My Hero Academia |
-| Aventura | Boogaloo, Cinzel | Moana, Stitch, Aladdin, Rei Leão, Zelda, Mulher-Maravilha |
-| Tecnológica | Orbitron, Russo One | Buzz, Among Us, Digimon, Beyblade, Batman, Flash, Guardiões, Aquaman |
-| Impacto | Anton, Black Ops One | Vingadores, Capitão América, Liga da Justiça, Superman, Fortnite, Free Fire, Smash Bros, Jovens Titãs, Os Incríveis, Carros |
-| Pixel | Press Start 2P | Minecraft, Pac-Man, Roblox, Sonic, Pokémon |
-| Terror | Creepster | Luigi's Mansion, Demon Slayer, Jujutsu Kaisen, Yu-Gi-Oh |
-| Faroeste | Rye | Woody |
-
-- [ ] Aprovar a tabela ou indicar trocas
+- [x] 54 fontes gratuitas com acentos
+- [x] Licenças em `LICENCAS.md` nas pastas `disney`, `animes` e `jogos` de `apps/frontend/src/assets/fonts/`
+- [ ] Aprovar as fontes dos 54 temas
 
 ## 2. Músicas
 
@@ -73,7 +58,8 @@ São sugestões: teste cada uma com a frase do padrão de entrega.
 
 ### Buscar: 1 tema sem música
 
-- [ ] Hello Kitty (o arquivo da pasta Kuromi é a abertura de "Hello Kitty & Amigos" e pode servir aqui)
+- [x] Hello Kitty (usa a abertura de "Hello Kitty & Amigos", a mesma da Kuromi)
+- [ ] One Punch Man
 
 ### Ouvir e confirmar
 
@@ -134,11 +120,11 @@ Opcional: Toy Story e Woody usam o mesmo som; Homem-Aranha e Aranhaverso também
 
 ### Mobile
 
-- [ ] One Punch Man: não existe
+- [x] One Punch Man: recortado da imagem de computador; pode ser trocado por uma imagem própria
 - [ ] Homem-Aranha: o atual só tem teias, sem o personagem
-- [ ] Crash Bandicoot: já existe, só falta mover `Jogos/bg1.png` para uma pasta própria
+- [x] Crash Bandicoot: usa `Jogos/bg1.png`
 
-### Desktop: 59 de 63 prontos
+### Desktop: 63 de 63 prontos
 
 Ficam em `apps/frontend/src/assets/images/Desktop/<tema>/bg1.webp`, em 1920 x 1080.
 
@@ -152,7 +138,7 @@ Ficam em `apps/frontend/src/assets/images/Desktop/<tema>/bg1.webp`, em 1920 x 10
 - [x] Cinderela
 - [x] Divertida Mente
 - [x] Encanto
-- [ ] Frozen (trocar: é a cena triste, com a Anna congelada)
+- [x] Frozen (refeito com a arte do celular)
 - [x] Mickey
 - [x] Minnie
 - [x] Moana
@@ -202,7 +188,7 @@ Ficam em `apps/frontend/src/assets/images/Desktop/<tema>/bg1.webp`, em 1920 x 10
 - [x] Crash Bandicoot
 - [x] Fall Guys
 - [x] Fortnite
-- [ ] Free Fire (trocar: logotipo grande no centro, atrás do nome)
+- [x] Free Fire (refeito com a arte do celular)
 - [x] Kirby
 - [x] Luigi's Mansion
 - [x] Mario
@@ -214,28 +200,28 @@ Ficam em `apps/frontend/src/assets/images/Desktop/<tema>/bg1.webp`, em 1920 x 10
 - [x] Princesa Peach
 - [x] Roblox
 - [x] Sonic
-- [ ] Smash Bros (trocar: tem assinatura do autor e logotipo embaixo)
-- [ ] Zelda (trocar: logotipo entra atrás do nome)
+- [x] Smash Bros (refeito com a arte do celular)
+- [x] Zelda (refeito com a arte do celular)
 
 ## 5. Botões
 
-Os botões agora são vetoriais e ficam em `apps/frontend/src/invites/superheroes/buttons/` (`art.ts` para heróis, `cartoons.ts` para desenhos).
+Os botões agora são vetoriais e ficam em `apps/frontend/src/invites/superheroes/buttons/` (`art.ts` para heróis e um arquivo por grupo: `cartoons.ts`, `disney.ts`, `animes.ts` e `games.ts`).
 Os PNGs antigos estão em `apps/frontend/src/assets/images/botoes-antigos/`.
 
 - [x] Heróis: 20 botões exclusivos
 - [ ] Aprovar o estilo e as frases dos 20 botões
-- [ ] Disney: 20 botões
-- [ ] Animes: 15 botões
+- [x] Disney: 20 botões exclusivos
+- [x] Animes: 15 botões exclusivos
 - [x] Desenhos: 9 botões exclusivos
-- [ ] Aprovar o estilo e as frases dos 9 botões
-- [ ] Jogos: 19 botões
+- [ ] Aprovar o estilo e as frases dos 9 botões de desenhos e dos 54 de Disney, Animes e Jogos
+- [x] Jogos: 19 botões exclusivos
 
 ## 6. Direitos de uso
 
 - [ ] Personagens: autorização ou consulta jurídica, já que o convite é vendido
 - [ ] Músicas: licença ou troca por trilhas livres; há muitos arquivos baixados do YouTube
 - [ ] Sons de Pateta e Pato Donald: vieram do YouTube, trocar por sons gerados
-- [ ] Fontes: guardar a licença junto do arquivo
+- [x] Fontes: licença guardada junto do arquivo
 - [ ] Fotos de filmes: os fundos de heróis com atores também envolvem direito de imagem
 
 ## 7. Conferir em cada tema pronto

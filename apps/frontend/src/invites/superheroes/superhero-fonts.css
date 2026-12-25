@@ -172,3 +172,332 @@
   src: url('../../assets/fonts/desenhos/turma-da-monica/SuperJoyful.ttf') format('truetype');
   font-display: swap;
 }
+
+/* Disney */
+@font-face {
+  font-family: 'A Pequena Sereia Invite';
+  src: url('../../assets/fonts/disney/a-pequena-sereia/berkshire-swash-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'A Bela e a Fera Invite';
+  src: url('../../assets/fonts/disney/a-bela-e-a-fera/cinzel-decorative-latin-700-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Aladdin Invite';
+  src: url('../../assets/fonts/disney/aladdin/yatra-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Branca de Neve Invite';
+  src: url('../../assets/fonts/disney/branca-de-neve/uncial-antiqua-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Buzz Lightyear Invite';
+  src: url('../../assets/fonts/disney/buzz-lightyear/audiowide-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Carros Invite';
+  src: url('../../assets/fonts/disney/carros/racing-sans-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cinderela Invite';
+  src: url('../../assets/fonts/disney/cinderela/great-vibes-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Divertida Mente Invite';
+  src: url('../../assets/fonts/disney/divertida-mente/SuperPlayful.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Encanto Invite';
+  src: url('../../assets/fonts/disney/encanto/SuperCarnival.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Frozen Invite';
+  src: url('../../assets/fonts/disney/frozen/macondo-swash-caps-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mickey Invite';
+  src: url('../../assets/fonts/disney/mickey/SuperCartoon.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Minnie Invite';
+  src: url('../../assets/fonts/disney/minnie/SuperAmore.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Moana Invite';
+  src: url('../../assets/fonts/disney/moana/caesar-dressing-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pateta Invite';
+  src: url('../../assets/fonts/disney/pateta/SuperFuntime.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pato Donald Invite';
+  src: url('../../assets/fonts/disney/pato-donald/SuperWater.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rapunzel Invite';
+  src: url('../../assets/fonts/disney/rapunzel/emilys-candy-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'O Rei Leão Invite';
+  src: url('../../assets/fonts/disney/o-rei-leao/knewave-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Stitch Invite';
+  src: url('../../assets/fonts/disney/stitch/chewy-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Toy Story Invite';
+  src: url('../../assets/fonts/disney/toy-story/SuperComic.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Woody Invite';
+  src: url('../../assets/fonts/disney/woody/rye-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+
+/* Animes */
+@font-face {
+  font-family: 'Beyblade Invite';
+  src: url('../../assets/fonts/animes/beyblade/SuperPastry.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Demon Slayer Invite';
+  src: url('../../assets/fonts/animes/demon-slayer/shojumaru-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Digimon Invite';
+  src: url('../../assets/fonts/animes/digimon/russo-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Dragon Ball Z Invite';
+  src: url('../../assets/fonts/animes/dragon-ball-z/bangers-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Hello Kitty Invite';
+  src: url('../../assets/fonts/animes/hello-kitty/cherry-bomb-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jujutsu Kaisen Invite';
+  src: url('../../assets/fonts/animes/jujutsu-kaisen/reggae-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kuromi Invite';
+  src: url('../../assets/fonts/animes/kuromi/SuperChiby.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'My Melody Invite';
+  src: url('../../assets/fonts/animes/my-melody/SuperCroissant.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'My Hero Academia Invite';
+  src: url('../../assets/fonts/animes/my-hero-academia/dela-gothic-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Naruto Invite';
+  src: url('../../assets/fonts/animes/naruto/potta-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'One Piece Invite';
+  src: url('../../assets/fonts/animes/one-piece/pirata-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sailor Moon Invite';
+  src: url('../../assets/fonts/animes/sailor-moon/kaushan-script-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Totoro Invite';
+  src: url('../../assets/fonts/animes/totoro/yusei-magic-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Yu-Gi-Oh Invite';
+  src: url('../../assets/fonts/animes/yu-gi-oh/new-rocker-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'One Punch Man Invite';
+  src: url('../../assets/fonts/animes/one-punch-man/permanent-marker-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+
+/* Jogos */
+@font-face {
+  font-family: 'Among Us Invite';
+  src: url('../../assets/fonts/jogos/among-us/boogaloo-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Brawl Stars Invite';
+  src: url('../../assets/fonts/jogos/brawl-stars/lilita-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Crash Bandicoot Invite';
+  src: url('../../assets/fonts/jogos/crash-bandicoot/SuperWoobly.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fall Guys Invite';
+  src: url('../../assets/fonts/jogos/fall-guys/chango-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fortnite Invite';
+  src: url('../../assets/fonts/jogos/fortnite/SuperFoods.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Free Fire Invite';
+  src: url('../../assets/fonts/jogos/free-fire/black-ops-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kirby Invite';
+  src: url('../../assets/fonts/jogos/kirby/SuperBubble.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Luigis Mansion Invite';
+  src: url('../../assets/fonts/jogos/luigi-s-mansion/creepster-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Super Mario Invite';
+  src: url('../../assets/fonts/jogos/super-mario/SuperMilk.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mario Kart Invite';
+  src: url('../../assets/fonts/jogos/mario-kart/carter-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mario World Invite';
+  src: url('../../assets/fonts/jogos/mario-world/rammetto-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Minecraft Invite';
+  src: url('../../assets/fonts/jogos/minecraft/pixelify-sans-latin-700-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pac-Man Invite';
+  src: url('../../assets/fonts/jogos/pac-man/press-start-2p-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pokémon Invite';
+  src: url('../../assets/fonts/jogos/pokemon/SuperPeace.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Princesa Peach Invite';
+  src: url('../../assets/fonts/jogos/princesa-peach/SuperLobster.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Roblox Invite';
+  src: url('../../assets/fonts/jogos/roblox/tilt-warp-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sonic Invite';
+  src: url('../../assets/fonts/jogos/sonic/SuperFeel.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Super Smash Bros Invite';
+  src: url('../../assets/fonts/jogos/smash-bros/bungee-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Zelda Invite';
+  src: url('../../assets/fonts/jogos/zelda/metamorphous-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}

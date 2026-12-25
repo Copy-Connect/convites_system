@@ -1,14 +1,6 @@
 import type { CartoonThemeSlug } from '../catalog';
 import type { ButtonArt } from './art';
-import { paw, pill, range, rays, star } from './shapes';
-
-const flower = (x: number, y: number, r: number, petal: string, middle: string) =>
-  `<g stroke="#1c1030" stroke-width="2">${range(5)
-    .map((i) => {
-      const a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
-      return `<circle cx="${(x + r * 0.62 * Math.cos(a)).toFixed(1)}" cy="${(y + r * 0.62 * Math.sin(a)).toFixed(1)}" r="${r * 0.44}" fill="${petal}"/>`;
-    })
-    .join('')}<circle cx="${x}" cy="${y}" r="${r * 0.34}" fill="${middle}"/></g>`;
+import { flower, paw, pill, range, rays, star } from './shapes';
 
 /** Botões dos desenhos animados. Mesmas regras de `art.ts`. */
 export const cartoonButtonArt: Record<CartoonThemeSlug, ButtonArt> = {

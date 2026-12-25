@@ -48,7 +48,15 @@ defineProps<{ modelValue: string }>();
 defineEmits<{ 'update:modelValue': [slug: string] }>();
 
 /** Temas em que os personagens ficam na parte de baixo do fundo. */
-const lowArt = new Set<string>(['bluey', 'galinha-pintadinha', 'peppa-pig']);
+const lowArt = new Set<string>([
+  'bluey',
+  'galinha-pintadinha',
+  'peppa-pig',
+  'divertida-mente',
+  'toy-story',
+  'minecraft',
+  'roblox',
+]);
 
 const term = ref('');
 const groups = [{ id: 'todos', label: 'Todos', themes: superheroThemeOptions }, ...themeGroups];

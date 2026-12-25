@@ -1,4 +1,5 @@
 import type { CartoonThemeSlug } from './catalog';
+import { partyCopy, tint } from './themeKit';
 import type { SuperheroThemeConfig } from './themes';
 import blueyBackground from '@/assets/images/Mobile/Desenhos Animados/Bluey/bg1.png';
 import blueyDesktop from '@/assets/images/Desktop/bluey/bg1.webp';
@@ -37,15 +38,6 @@ import monicaDesktop from '@/assets/images/Desktop/turma-da-monica/bg1.webp';
 import monicaMusic from '@/assets/music/Desenhos/Turma da Mônica/Música da Mônica.mp3';
 import monicaSound from '@/assets/sound/Desenhos/Turma da Mônica/clique.mp3';
 
-/** Fundo colorido e transparente: o desenho continua alegre e o texto, atrás do qual ele é mais forte, legível. */
-const tint = (rgb: string) =>
-  `radial-gradient(ellipse 70% 42% at 40% 38%, rgba(${rgb}, .95), rgba(${rgb}, 0)), linear-gradient(180deg, rgba(${rgb}, .72), rgba(${rgb}, .6) 45%, rgba(${rgb}, .96))`;
-
-const cartoonCopy = {
-  entry: 'Oi! Você foi convidado para a minha festa. Toque no botão abaixo para confirmar sua presença.',
-  confirmation: (name: string) => `Oba! Sua presença está confirmada na festa de ${name}.`,
-};
-
 export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
   bluey: {
     slug: 'bluey', name: 'Bluey', backgroundUrl: blueyBackground, desktopBackgroundUrl: blueyDesktop,
@@ -54,7 +46,7 @@ export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
     panelStrong: 'rgba(20, 48, 92, .92)', line: 'rgba(168, 216, 245, .34)',
     overlay: tint('20, 48, 92'), glow: 'rgba(70, 149, 204, .42)',
     cardRadius: '34px', photoRadius: '50%', headingTracking: '.02em', backgroundPosition: 'center', visual: 'toon',
-    copy: { ...cartoonCopy, heroEyebrow: 'Dia de brincar em família', age: (age) => `${age} anos de muita brincadeira no quintal.` },
+    copy: { ...partyCopy, heroEyebrow: 'Dia de brincar em família', age: (age) => `${age} anos de muita brincadeira no quintal.` },
   },
   'bob-esponja': {
     slug: 'bob-esponja', name: 'Bob Esponja', backgroundUrl: bobEsponjaBackground, desktopBackgroundUrl: bobEsponjaDesktop,
@@ -63,7 +55,7 @@ export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
     panelStrong: 'rgba(4, 62, 98, .92)', line: 'rgba(140, 232, 250, .34)',
     overlay: tint('4, 62, 98'), glow: 'rgba(0, 178, 226, .42)',
     cardRadius: '40px 18px', photoRadius: '50%', headingTracking: '.01em', backgroundPosition: 'center', visual: 'ocean',
-    copy: { ...cartoonCopy, heroEyebrow: 'Direto da Fenda do Biquíni', age: (age) => `${age} anos de festa no fundo do mar.` },
+    copy: { ...partyCopy, heroEyebrow: 'Direto da Fenda do Biquíni', age: (age) => `${age} anos de festa no fundo do mar.` },
   },
   'galinha-pintadinha': {
     slug: 'galinha-pintadinha', name: 'Galinha Pintadinha', backgroundUrl: galinhaBackground, desktopBackgroundUrl: galinhaDesktop,
@@ -72,7 +64,7 @@ export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
     panelStrong: 'rgba(10, 48, 116, .92)', line: 'rgba(150, 212, 255, .34)',
     overlay: tint('10, 48, 116'), glow: 'rgba(29, 143, 232, .42)',
     cardRadius: '40px', photoRadius: '50%', headingTracking: '.01em', backgroundPosition: 'center', visual: 'dots',
-    copy: { ...cartoonCopy, heroEyebrow: 'Festa no galinheiro', age: (age) => `${age} anos de muita cantoria.` },
+    copy: { ...partyCopy, heroEyebrow: 'Festa no galinheiro', age: (age) => `${age} anos de muita cantoria.` },
   },
   minions: {
     slug: 'minions', name: 'Minions', backgroundUrl: minionsBackground, desktopBackgroundUrl: minionsDesktop,
@@ -81,7 +73,7 @@ export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
     panelStrong: 'rgba(18, 38, 78, .92)', line: 'rgba(255, 218, 80, .34)',
     overlay: tint('18, 38, 78'), glow: 'rgba(255, 200, 30, .42)',
     cardRadius: '46px', photoRadius: '50%', headingTracking: '.01em', backgroundPosition: 'center', visual: 'toon',
-    copy: { ...cartoonCopy, heroEyebrow: 'Bello! Vai ter festa', age: (age) => `${age} anos de muita bagunça e banana.` },
+    copy: { ...partyCopy, heroEyebrow: 'Bello! Vai ter festa', age: (age) => `${age} anos de muita bagunça e banana.` },
   },
   'mundo-bita': {
     slug: 'mundo-bita', name: 'Mundo Bita', backgroundUrl: mundoBitaBackground, desktopBackgroundUrl: mundoBitaDesktop,
@@ -90,7 +82,7 @@ export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
     panelStrong: 'rgba(50, 18, 94, .92)', line: 'rgba(214, 170, 255, .34)',
     overlay: tint('50, 18, 94'), glow: 'rgba(150, 80, 225, .42)',
     cardRadius: '36px', photoRadius: '50%', headingTracking: '.01em', backgroundPosition: 'center', visual: 'dots',
-    copy: { ...cartoonCopy, heroEyebrow: 'Um mundo de imaginação', age: (age) => `${age} anos de música, dança e fantasia.` },
+    copy: { ...partyCopy, heroEyebrow: 'Um mundo de imaginação', age: (age) => `${age} anos de música, dança e fantasia.` },
   },
   'patrulha-canina': {
     slug: 'patrulha-canina', name: 'Patrulha Canina', backgroundUrl: patrulhaBackground, desktopBackgroundUrl: patrulhaDesktop,
@@ -99,7 +91,7 @@ export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
     panelStrong: 'rgba(6, 34, 88, .92)', line: 'rgba(150, 196, 250, .34)',
     overlay: tint('6, 34, 88'), glow: 'rgba(40, 128, 235, .42)',
     cardRadius: '14px 34px', photoRadius: '28px', headingTracking: '.03em', backgroundPosition: 'center', visual: 'shield',
-    copy: { ...cartoonCopy, heroEyebrow: 'Filhotes, preparar para a festa', age: (age) => `${age} anos prontos para qualquer resgate.` },
+    copy: { ...partyCopy, heroEyebrow: 'Filhotes, preparar para a festa', age: (age) => `${age} anos prontos para qualquer resgate.` },
   },
   'peppa-pig': {
     slug: 'peppa-pig', name: 'Peppa Pig', backgroundUrl: peppaBackground, desktopBackgroundUrl: peppaDesktop,
@@ -108,7 +100,7 @@ export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
     panelStrong: 'rgba(112, 26, 72, .92)', line: 'rgba(255, 190, 214, .34)',
     overlay: tint('112, 26, 72'), glow: 'rgba(240, 101, 154, .42)',
     cardRadius: '44px', photoRadius: '50%', headingTracking: '.02em', backgroundPosition: 'center', visual: 'toon',
-    copy: { ...cartoonCopy, heroEyebrow: 'Pulos na poça de lama', age: (age) => `${age} anos de muitas risadas em família.` },
+    copy: { ...partyCopy, heroEyebrow: 'Pulos na poça de lama', age: (age) => `${age} anos de muitas risadas em família.` },
   },
   'scooby-doo': {
     slug: 'scooby-doo', name: 'Scooby-Doo', backgroundUrl: scoobyBackground, desktopBackgroundUrl: scoobyDesktop,
@@ -117,7 +109,7 @@ export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
     panelStrong: 'rgba(34, 16, 70, .92)', line: 'rgba(166, 227, 46, .34)',
     overlay: tint('34, 16, 70'), glow: 'rgba(125, 60, 201, .42)',
     cardRadius: '28px 10px', photoRadius: '30px', headingTracking: '.03em', backgroundPosition: 'center', visual: 'retro',
-    copy: { ...cartoonCopy, heroEyebrow: 'Um mistério para resolver', age: (age) => `${age} anos e nenhuma pista sobre o tamanho do bolo.` },
+    copy: { ...partyCopy, heroEyebrow: 'Um mistério para resolver', age: (age) => `${age} anos e nenhuma pista sobre o tamanho do bolo.` },
   },
   'turma-da-monica': {
     slug: 'turma-da-monica', name: 'Turma da Mônica', backgroundUrl: monicaBackground, desktopBackgroundUrl: monicaDesktop,
@@ -126,6 +118,6 @@ export const cartoonThemes: Record<CartoonThemeSlug, SuperheroThemeConfig> = {
     panelStrong: 'rgba(98, 12, 24, .92)', line: 'rgba(255, 214, 120, .34)',
     overlay: tint('98, 12, 24'), glow: 'rgba(226, 60, 60, .42)',
     cardRadius: '10px 30px', photoRadius: '22px', headingTracking: '.01em', backgroundPosition: 'center', visual: 'comic',
-    copy: { ...cartoonCopy, heroEyebrow: 'Festa no bairro do Limoeiro', age: (age) => `${age} anos de planos infalíveis e muita alegria.` },
+    copy: { ...partyCopy, heroEyebrow: 'Festa no bairro do Limoeiro', age: (age) => `${age} anos de planos infalíveis e muita alegria.` },
   },
 };

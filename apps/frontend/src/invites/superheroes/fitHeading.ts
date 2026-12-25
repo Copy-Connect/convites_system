@@ -14,6 +14,9 @@ function fit(element: HTMLElement) {
     return;
   }
 
+  // Com "reduzir animações", o site aplica uma transição mínima em tudo. Sem desligá-la aqui,
+  // a medida partiria do tamanho já reduzido e o título encolheria a cada ajuste.
+  element.style.transition = 'none';
   element.style.fontSize = '';
   const style = getComputedStyle(element);
   const box = getComputedStyle(container);
