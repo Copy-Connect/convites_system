@@ -1,437 +1,379 @@
 <template>
-  <section class="new-order-page">
-    <header class="intro-card">
-      <div>
-        <span class="eyebrow">Novo pedido</span>
-        <h1>Montar convite mobile</h1>
-        <p>Cadastre os dados da festa e escolha o universo do convite mobile.</p>
-      </div>
+  <section class="builder">
+    <header class="top">
+      <h1 class="title">{{ steps[step].title }}</h1>
+      <ol class="steps">
+        <li v-for="(item, index) in steps" :key="item.label">
+          <button
+            type="button"
+            :class="{ current: index === step, done: index < step }"
+            :disabled="index > furthest || loading"
+            :aria-current="index === step ? 'step' : undefined"
+            @click="goTo(index)"
+          >
+            <b><AppIcon v-if="index < step" name="check" /><template v-else>{{ index + 1 }}</template></b>
+            <span>{{ item.label }}</span>
+          </button>
+        </li>
+      </ol>
     </header>
 
-    <form class="form-card" @submit.prevent="submit">
-      <div class="field-grid">
-        <label class="field">
-          <span>Nome do aniversariante</span>
-          <input v-model.trim="name" required />
-        </label>
-
-        <label class="field">
-          <span>Idade</span>
-          <input v-model.number="age" type="number" min="1" required />
-        </label>
+    <form ref="formRef" novalidate @submit.prevent="next">
+      <div v-show="step === 0" class="panel">
+        <ThemePicker v-model="themeSlug" />
       </div>
 
-      <section class="media-section">
-        <div class="media-header">
-          <div>
-            <h2>Imagem de abertura</h2>
-            <p>Upload opcional para aparecer entre o texto e o botao na abertura do convite.</p>
-          </div>
+      <div v-show="step === 1" class="panel card">
+        <div class="pair name-age">
+          <label class="field">
+            Nome do aniversariante
+            <input v-model="name" maxlength="80" autocomplete="off" placeholder="Ex.: Alice" required />
+          </label>
+          <label class="field">
+            Idade que vai fazer
+            <input v-model.number="age" type="number" inputmode="numeric" min="1" max="120" required />
+          </label>
         </div>
 
+        <div class="photo-row">
+          <img v-if="photo" :src="photo" alt="Foto escolhida" />
+          <div>
+            <strong>Foto do aniversariante (opcional)</strong>
+            <p>Aparece na abertura do convite. Prefira uma foto com o rosto no centro.</p>
+            <div class="photo-actions">
+              <label class="btn btn-soft">
+                {{ photo ? 'Trocar foto' : 'Escolher foto' }}
+                <input class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" @change="choosePhoto" />
+              </label>
+              <button v-if="photo" class="link" type="button" @click="photo = ''">Remover</button>
+            </div>
+            <p v-if="photoError" class="notice notice-error" role="alert">{{ photoError }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div v-show="step === 2" class="panel card">
+        <p class="lede">O convidado abre o mapa com este endereço direto no convite.</p>
+        <div class="address">
+          <label class="field w2">
+            CEP
+            <input :value="address.zipCode" inputmode="numeric" maxlength="9" pattern="\d{5}-\d{3}" title="Use os 8 números do CEP" placeholder="00000-000" autocomplete="postal-code" required @input="updateZipCode" />
+          </label>
+          <label class="field w4">
+            Rua
+            <input v-model.trim="address.street" placeholder="Ex.: Rua das Flores" required />
+          </label>
+          <label class="field w2">
+            Número
+            <input v-model.trim="address.addressNumber" placeholder="Ex.: 120" required />
+          </label>
+          <label class="field w4">
+            Bairro
+            <input v-model.trim="address.neighborhood" placeholder="Ex.: Centro" required />
+          </label>
+          <label class="field w4">
+            Cidade
+            <input v-model.trim="address.city" placeholder="Ex.: São Paulo" required />
+          </label>
+          <label class="field w2">
+            Estado
+            <input :value="address.stateCode" maxlength="2" pattern="[A-Z]{2}" title="Use a sigla do estado, como SP" placeholder="SP" required @input="updateStateCode" />
+          </label>
+          <label class="field w3">
+            Complemento (opcional)
+            <input v-model.trim="address.complement" placeholder="Ex.: Salão 2" />
+          </label>
+          <label class="field w3">
+            Ponto de referência (opcional)
+            <input v-model.trim="address.referencePoint" placeholder="Ex.: Em frente à praça" />
+          </label>
+        </div>
+      </div>
+
+      <div v-show="step === 3" class="panel card">
         <label class="field">
-          <span>Imagem do aniversariante</span>
-          <input type="file" accept="image/png,image/jpeg,image/webp" @change="updateInviteImage" />
-          <small>Dimensao recomendada: 1080 x 1080 px ou superior, com foco centralizado.</small>
+          Ideias de presentes (opcional)
+          <textarea v-model.trim="giftIdeas" rows="4" placeholder="Escreva uma ideia por linha" />
+          <small>Os convidados veem esta lista no convite.</small>
         </label>
 
-        <div v-if="inviteImageUrl" class="image-preview">
-          <img :src="inviteImageUrl" alt="Previa da imagem de abertura" />
-          <button class="remove-image-button" type="button" @click="removeInviteImage">
-            Remover imagem
-          </button>
-        </div>
-      </section>
-
-      <section class="address-section">
-        <div class="address-header">
+        <dl class="review">
           <div>
-            <h2>Endereco da festa</h2>
-            <p>Preencha os campos completos para melhorar a precisao do mapa e do Street View.</p>
+            <dt>Tema</dt>
+            <dd>{{ getSuperheroTheme(themeSlug).name }}</dd>
+            <button class="link" type="button" aria-label="Mudar tema" @click="goTo(0)">Mudar</button>
           </div>
-        </div>
+          <div>
+            <dt>Festa de</dt>
+            <dd>{{ name }}, {{ age }} {{ age === 1 ? 'ano' : 'anos' }}</dd>
+            <button class="link" type="button" aria-label="Mudar aniversariante" @click="goTo(1)">Mudar</button>
+          </div>
+          <div>
+            <dt>Local</dt>
+            <dd class="multiline">{{ formattedAddress }}</dd>
+            <button class="link" type="button" aria-label="Mudar local" @click="goTo(2)">Mudar</button>
+          </div>
+        </dl>
+        <p v-if="error" class="notice notice-error" role="alert">{{ error }}</p>
+      </div>
 
-        <div class="address-grid">
-          <label class="field">
-            <span>CEP</span>
-            <input
-              :model-value="zipCode"
-              inputmode="numeric"
-              maxlength="9"
-              placeholder="00000-000"
-              required
-              @input="updateZipCode"
-            />
-          </label>
-
-          <label class="field">
-            <span>UF</span>
-            <input
-              :model-value="stateCode"
-              maxlength="2"
-              placeholder="SP"
-              required
-              @input="updateStateCode"
-            />
-          </label>
-
-          <label class="field field-span-2">
-            <span>Rua</span>
-            <input v-model.trim="street" placeholder="Ex.: Rua das Flores" required />
-          </label>
-
-          <label class="field">
-            <span>Numero</span>
-            <input v-model.trim="addressNumber" placeholder="Ex.: 120" required />
-          </label>
-
-          <label class="field">
-            <span>Bairro</span>
-            <input v-model.trim="neighborhood" placeholder="Ex.: Centro" required />
-          </label>
-
-          <label class="field">
-            <span>Cidade</span>
-            <input v-model.trim="city" placeholder="Ex.: Sao Paulo" required />
-          </label>
-
-          <label class="field field-span-2">
-            <span>Complemento</span>
-            <input v-model.trim="complement" placeholder="Ex.: Salao 2, fundos, casa azul..." />
-          </label>
-
-          <label class="field field-span-2">
-            <span>Ponto de referencia</span>
-            <input
-              v-model.trim="referencePoint"
-              placeholder="Ex.: Em frente a praca principal"
-            />
-          </label>
-        </div>
-      </section>
-
-      <label class="field">
-        <span>Tema do convite</span>
-        <select v-model="themeSlug" required>
-          <option v-for="theme in superheroThemeOptions" :key="theme.slug" :value="theme.slug">
-            {{ theme.name }}
-          </option>
-        </select>
-        <small>Cada tema utiliza seu próprio fundo, botão, fonte, música e efeito sonoro.</small>
-      </label>
-
-      <label class="field">
-        <span>Ideias de presentes</span>
-        <textarea
-          v-model.trim="giftIdeas"
-          rows="4"
-          placeholder="Separe cada sugestao em uma nova linha."
-        />
-      </label>
-
-      <button class="submit" :disabled="loading">
-        {{ loading ? 'Criando pedido...' : 'Salvar e seguir para o pagamento' }}
-      </button>
-
-      <p v-if="error" class="error">{{ error }}</p>
+      <footer class="actions">
+        <button v-if="step > 0" class="btn" type="button" :disabled="loading" @click="goTo(step - 1)">
+          <AppIcon name="back" />Voltar
+        </button>
+        <button v-if="!wide" class="btn btn-soft" type="button" @click="openPreview">
+          <AppIcon name="phone" />Ver prévia
+        </button>
+        <button class="btn btn-primary next" :disabled="loading">
+          {{ step < 3 ? 'Continuar' : loading ? 'Criando...' : 'Criar convite' }}
+        </button>
+      </footer>
     </form>
+
+    <component :is="wide ? 'aside' : 'dialog'" ref="stageRef" class="stage" @click.self="closePreview">
+      <div class="stage-inner">
+        <div class="stage-phone">
+          <InvitePhone :theme-slug="themeSlug" :name="name" :age="age || null" :photo="photo" />
+        </div>
+        <button class="btn btn-soft" type="button" @click="music.toggle(themeSlug)">
+          <AppIcon :name="music.playingSlug.value ? 'stop' : 'play'" />
+          {{ music.playingSlug.value ? 'Parar música' : 'Ouvir música' }}
+        </button>
+        <p v-if="music.message.value">{{ music.message.value }}</p>
+        <button v-if="!wide" class="btn btn-primary" type="button" @click="closePreview">Fechar prévia</button>
+      </div>
+    </component>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import AppIcon from '@/components/AppIcon.vue';
+import InvitePhone from '@/components/InvitePhone.vue';
+import ThemePicker from '@/components/ThemePicker.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery';
+import { useThemeMusic } from '@/composables/useThemeMusic';
+import { defaultSuperheroThemeSlug, isSuperheroThemeSlug } from '@/invites/superheroes/catalog';
+import { getSuperheroTheme } from '@/invites/superheroes/themes';
 import { OrdersService } from '@/services/OrdersService';
-import { useRouter } from 'vue-router';
 import { formatOrderAddress, formatZipCode } from '@/utils/orderInvite';
-import {
-  defaultSuperheroThemeSlug,
-  superheroThemeOptions,
-} from '@/invites/superheroes/catalog';
+import { readPhoto } from '@/utils/photo';
+import { getErrorMessage } from '@/utils/requestError';
 
-const themeSlug = ref(defaultSuperheroThemeSlug);
+const steps = [
+  { label: 'Tema', title: 'Qual é o tema da festa?' },
+  { label: 'Aniversariante', title: 'Quem está fazendo aniversário?' },
+  { label: 'Local', title: 'Onde vai ser a festa?' },
+  { label: 'Revisão', title: 'Tudo certo com o convite?' },
+];
+
+const route = useRoute();
+const router = useRouter();
+const music = useThemeMusic();
+const wide = useMediaQuery('(min-width: 1000px)');
+
+const requested = String(route.query.tema || '');
+const startsWithTheme = isSuperheroThemeSlug(requested);
+
+const themeSlug = ref<string>(startsWithTheme ? requested : defaultSuperheroThemeSlug);
+// Quem chega com o tema escolhido vai direto para o nome.
+const step = ref(startsWithTheme ? 1 : 0);
+const furthest = ref(step.value);
 const name = ref('');
-const age = ref<number | undefined>();
-const zipCode = ref('');
-const street = ref('');
-const addressNumber = ref('');
-const neighborhood = ref('');
-const city = ref('');
-const stateCode = ref('');
-const complement = ref('');
-const referencePoint = ref('');
-const inviteImageUrl = ref('');
+const age = ref<number | ''>('');
+const photo = ref('');
+const photoError = ref('');
 const giftIdeas = ref('');
+const address = reactive({
+  zipCode: '',
+  street: '',
+  addressNumber: '',
+  neighborhood: '',
+  city: '',
+  stateCode: '',
+  complement: '',
+  referencePoint: '',
+});
+const formattedAddress = computed(() => formatOrderAddress(address));
 const loading = ref(false);
 const error = ref('');
-const router = useRouter();
+const formRef = ref<HTMLFormElement | null>(null);
+const stageRef = ref<HTMLElement | null>(null);
+
+watch(themeSlug, () => {
+  music.stop();
+  music.message.value = '';
+});
 
 function updateZipCode(event: Event) {
-  const target = event.target as HTMLInputElement;
-  zipCode.value = formatZipCode(target.value);
+  const input = event.target as HTMLInputElement;
+  address.zipCode = input.value = formatZipCode(input.value);
 }
 
 function updateStateCode(event: Event) {
-  const target = event.target as HTMLInputElement;
-  stateCode.value = target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+  const input = event.target as HTMLInputElement;
+  address.stateCode = input.value = input.value.toUpperCase().replace(/[^A-Z]/g, '');
 }
 
-async function updateInviteImage(event: Event) {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-
+async function choosePhoto(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  photoError.value = '';
   if (!file) {
-    inviteImageUrl.value = '';
     return;
   }
 
-  const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
-  if (!allowedTypes.includes(file.type)) {
-    target.value = '';
-    throw new Error('Use apenas imagens PNG, JPG ou WEBP.');
+  try {
+    photo.value = await readPhoto(file);
+  } catch (readError) {
+    photoError.value = (readError as Error).message;
+  } finally {
+    input.value = '';
+  }
+}
+
+/** Valida só os campos da etapa e leva o foco ao primeiro com problema. */
+function isStepValid(index: number) {
+  const panel = formRef.value?.querySelectorAll('.panel')[index];
+  const fields = [...(panel?.querySelectorAll<HTMLInputElement>('input, textarea') ?? [])];
+  const invalid = fields.find((field) => !field.checkValidity());
+  if (invalid) {
+    invalid.focus();
+    invalid.reportValidity();
+  }
+  return !invalid;
+}
+
+function goTo(index: number) {
+  if (index > step.value && !isStepValid(step.value)) {
+    return;
   }
 
-  inviteImageUrl.value = await readFileAsDataUrl(file);
+  step.value = index;
+  furthest.value = Math.max(furthest.value, index);
+  void nextTick(() => window.scrollTo({ top: 0 }));
 }
 
-function readFileAsDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('Nao foi possivel carregar a imagem.'));
-    reader.readAsDataURL(file);
-  });
-}
+async function next() {
+  if (step.value < steps.length - 1) {
+    goTo(step.value + 1);
+    return;
+  }
 
-function removeInviteImage() {
-  inviteImageUrl.value = '';
+  // Uma etapa anterior pode ter sido alterada depois de validada.
+  for (const index of [1, 2]) {
+    step.value = index;
+    await nextTick();
+    if (!isStepValid(index)) {
+      return;
+    }
+  }
+  step.value = steps.length - 1;
+  await submit();
 }
 
 async function submit() {
   loading.value = true;
   error.value = '';
 
-  const formattedAddress = formatOrderAddress({
-    zipCode: zipCode.value,
-    street: street.value,
-    addressNumber: addressNumber.value,
-    neighborhood: neighborhood.value,
-    city: city.value,
-    stateCode: stateCode.value,
-    complement: complement.value,
-    referencePoint: referencePoint.value,
-  });
-
   try {
     const order = await OrdersService.create({
-      name: name.value,
-      age: age.value!,
-      address: formattedAddress,
-      zipCode: zipCode.value,
-      street: street.value,
-      addressNumber: addressNumber.value,
-      neighborhood: neighborhood.value,
-      city: city.value,
-      stateCode: stateCode.value,
-      complement: complement.value,
-      referencePoint: referencePoint.value,
-      inviteImageUrl: inviteImageUrl.value,
+      ...address,
+      name: name.value.trim(),
+      age: Number(age.value),
+      address: formattedAddress.value,
+      inviteImageUrl: photo.value,
       themeSlug: themeSlug.value,
       giftIdeas: giftIdeas.value,
       possibleGuests: [],
     });
-
     await router.push({ name: 'orders-checkout', params: { id: order.id } });
-  } catch (requestError: any) {
-    error.value =
-      requestError?.response?.data?.message ||
-      requestError?.message ||
-      'Erro ao criar pedido.';
+  } catch (requestError) {
+    error.value = getErrorMessage(requestError, 'Não foi possível criar o convite. Tente de novo.');
   } finally {
     loading.value = false;
+  }
+}
+
+function openPreview() {
+  (stageRef.value as HTMLDialogElement | null)?.showModal();
+}
+
+function closePreview() {
+  if (!wide.value) {
+    music.stop();
+    (stageRef.value as HTMLDialogElement | null)?.close();
   }
 }
 </script>
 
 <style scoped>
-.new-order-page {
-  display: grid;
-  gap: 22px;
-}
+.builder { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 26px 40px; align-items: start; }
+.top { grid-column: 1 / -1; display: grid; gap: 20px; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.steps button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 0 0; border-top: 6px solid var(--line); font-weight: 700; color: var(--muted); transition: border-color 300ms ease; }
+.steps b { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--grape-100); }
+.steps .done { border-color: var(--grape-600); color: var(--ink); }
+.steps .done b { color: #fff; background: var(--grape-600); }
+.steps .current { border-color: var(--pumpkin); color: var(--ink); }
+.steps .current b { background: var(--pumpkin); }
 
-.intro-card,
-.form-card {
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  border-radius: 28px;
-  background: rgba(255, 251, 247, 0.78);
-  box-shadow: 0 28px 60px rgba(31, 45, 82, 0.12);
-  backdrop-filter: blur(16px);
-}
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.panel { animation: arrive 300ms ease both; }
+.panel.card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+@keyframes arrive { from { opacity: 0; transform: translateX(24px); } }
 
-.intro-card {
-  padding: 34px;
-}
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 18px; }
+.photo-row { display: flex; align-items: center; gap: 20px; padding: 20px; border: 3px dashed var(--grape-300); border-radius: 20px; }
+.photo-row img { width: 116px; height: 116px; object-fit: cover; border-radius: 18px; }
+.photo-row p { margin: 4px 0 14px; color: var(--muted); }
+.photo-row .notice-error { margin: 16px 0 0; color: var(--bad); }
+.photo-actions { display: flex; align-items: center; gap: 18px; }
+.photo-actions label:focus-within { outline: 3px solid var(--pumpkin); outline-offset: 3px; }
 
-.eyebrow {
-  display: inline-flex;
-  width: fit-content;
-  padding: 0.56rem 0.88rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #c25540;
-  background: rgba(255, 118, 92, 0.12);
-}
+.address { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+.w2 { grid-column: span 2; }
+.w3 { grid-column: span 3; }
+.w4 { grid-column: span 4; }
 
-.intro-card h1 {
-  margin: 16px 0 12px;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(2.6rem, 4vw, 3.4rem);
-  line-height: 1;
-  color: #15274a;
-}
+.review { display: grid; gap: 0; margin: 0; }
+.review div { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 0; border-top: 2px solid var(--line); }
+dt { color: var(--muted); }
+dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.multiline { white-space: pre-line; }
 
-.intro-card p,
-.field small,
-.address-header p,
-.media-header p {
-  margin: 0;
-  line-height: 1.7;
-  color: #62708b;
-}
+.actions { position: sticky; z-index: 5; bottom: 0; display: flex; gap: 12px; padding: 14px 0 20px; background: var(--grape-50); }
+.next { min-width: 190px; margin-left: auto; }
 
-.form-card {
-  display: grid;
-  gap: 18px;
-  padding: 30px;
-}
+.stage { color: #fff; }
+.stage-inner { display: grid; justify-items: center; gap: 22px; padding: 28px 24px; border-radius: 32px; background: var(--grape-700); }
+.stage-phone { width: min(236px, 32vh); }
+.stage p { margin: 0; text-align: center; }
+.stage .btn-soft { --edge: var(--grape-300); }
+.stage .btn-primary { --edge: #a94300; }
+aside.stage { position: sticky; top: 92px; }
+dialog.stage { width: min(340px, calc(100vw - 28px)); max-height: 96dvh; padding: 0; border: none; border-radius: 32px; background: none; }
+dialog.stage::backdrop { background: rgba(29, 10, 56, 0.75); }
+dialog.stage[open] { animation: rise 320ms var(--spring); }
+@keyframes rise { from { opacity: 0; transform: translateY(60px) scale(0.94); } }
 
-.field-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+@media (max-width: 999px) {
+  .builder { grid-template-columns: minmax(0, 1fr); }
+  .stage-phone { width: min(230px, 34vh); }
 }
-
-.address-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.field {
-  display: grid;
-  gap: 8px;
-}
-
-.field-span-2 {
-  grid-column: span 2;
-}
-
-.field span,
-.address-header h2,
-.media-header h2 {
-  margin: 0;
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: #30405e;
-}
-
-.media-section,
-.address-section {
-  display: grid;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 22px;
-  background: rgba(241, 244, 251, 0.78);
-}
-
-.address-header,
-.media-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.image-preview {
-  display: grid;
-  gap: 12px;
-}
-
-.image-preview img {
-  width: min(220px, 100%);
-  border-radius: 22px;
-  object-fit: cover;
-  box-shadow: 0 18px 30px rgba(31, 45, 82, 0.14);
-}
-
-.remove-image-button,
-.submit {
-  min-height: 52px;
-  border-radius: 18px;
-  font-weight: 800;
-}
-
-.remove-image-button {
-  padding: 0 1rem;
-  color: #20345d;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: inset 0 0 0 1px rgba(31, 47, 87, 0.08);
-}
-
-.submit {
-  color: #fff9f4;
-  background: linear-gradient(135deg, #f36f5d 0%, #c4473d 100%);
-  box-shadow: 0 18px 30px rgba(196, 71, 61, 0.2);
-}
-
-.submit:disabled {
-  opacity: 0.72;
-  cursor: wait;
-}
-
-.error {
-  margin: 0;
-  padding: 0.92rem 1rem;
-  border-radius: 18px;
-  color: #9a231b;
-  background: rgba(216, 78, 56, 0.12);
-}
-
-@media (max-width: 980px) {
-  .address-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 860px) {
-  .field-grid,
-  .address-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .address-header,
-  .media-header {
-    flex-direction: column;
-  }
-
-  .field-span-2 {
-    max-width: none;
-    grid-column: auto;
-  }
+  .actions { bottom: calc(70px + env(safe-area-inset-bottom)); }
 }
-
-@media (max-width: 720px) {
-  .intro-card,
-  .form-card {
-    padding: 22px;
-    border-radius: 24px;
-  }
-
-  .media-section,
-  .address-section {
-    padding: 18px;
-  }
+@media (max-width: 560px) {
+  .steps { gap: 6px; }
+  .steps button { flex-direction: column; gap: 4px; font-size: 0.78rem; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .w3, .w4 { grid-column: 1 / -1; }
+  .w2 { grid-column: span 3; }
+  .photo-row { flex-direction: column; align-items: flex-start; }
+  .actions { gap: 8px; }
+  .actions .btn { flex: 1; min-width: 0; padding-inline: 0.5rem; font-size: 0.95rem; }
+  .actions .btn svg { display: none; }
 }
 </style>

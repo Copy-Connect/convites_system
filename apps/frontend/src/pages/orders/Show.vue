@@ -1,272 +1,152 @@
 <template>
-  <section v-if="order" class="details-page">
-    <header class="hero-card">
-      <div>
-        <span class="eyebrow">Detalhes do pedido</span>
-        <h1>{{ getOrderTitle(order) }}</h1>
-        <p>{{ getOrderThemeLabel(order) }}</p>
-      </div>
+  <section class="show">
+    <p v-if="error" class="notice notice-error" role="alert">
+      {{ error }} <RouterLink class="link" :to="{ name: 'orders-index' }">Voltar aos convites</RouterLink>
+    </p>
+    <p v-else-if="!order" class="notice">Carregando convite...</p>
 
-      <span class="status-pill" :class="getOrderStatusClass(order)">
-        {{ getOrderStatusLabel(order) }}
-      </span>
-    </header>
+    <template v-else>
+      <header>
+        <h1 class="title">{{ getOrderTitle(order) }}</h1>
+        <span class="status-pill" :class="getOrderStatusClass(order)">{{ getOrderStatusLabel(order) }}</span>
+      </header>
 
-    <section class="content-grid">
-      <article class="info-card">
-        <h2>Informações principais</h2>
-        <dl>
-          <div>
-            <dt>Código</dt>
-            <dd>{{ getOrderCode(order) }}</dd>
-          </div>
-          <div>
-            <dt>Aniversariante</dt>
-            <dd>{{ order.name }}</dd>
-          </div>
-          <div>
-            <dt>Idade</dt>
-            <dd>{{ order.age || '--' }}</dd>
-          </div>
-          <div>
-            <dt>Tema</dt>
-            <dd>{{ getOrderThemeLabel(order) }}</dd>
-          </div>
-          <div class="span-all">
-            <dt>Endereço</dt>
-            <dd class="multiline">{{ formattedAddress }}</dd>
-          </div>
-          <div class="span-all">
-            <dt>Ideias de presentes</dt>
-            <dd>{{ giftIdeasLabel }}</dd>
-          </div>
-          <div class="span-all">
-            <dt>Convidados sugeridos</dt>
-            <dd>{{ possibleGuestsLabel }}</dd>
-          </div>
-          <div>
-            <dt>Criado em</dt>
-            <dd>{{ formatDate(order.createdAt, true) }}</dd>
-          </div>
-        </dl>
-      </article>
-
-      <aside class="action-card">
-        <h2>Próximos passos</h2>
-        <p>Abra a prévia mobile do convite ou siga para o checkout para liberar a entrega final.</p>
-
-        <RouterLink
-          class="secondary-link"
-          :to="{ name: 'orders-invite-preview', params: { id: order.id } }"
-        >
-          Visualizar convite
-        </RouterLink>
-
-        <RouterLink class="primary-link" :to="{ name: 'orders-checkout', params: { id: order.id } }">
-          Ir para pagamento
+      <aside class="stage">
+        <div class="stage-phone">
+          <InvitePhone :theme-slug="order.themeSlug" :name="order.name" :age="order.age" :photo="order.inviteImageUrl" />
+        </div>
+        <RouterLink class="btn btn-soft" :to="{ name: 'orders-invite-preview', params: { id: order.id } }">
+          <AppIcon name="play" />Abrir em tela cheia
         </RouterLink>
       </aside>
-    </section>
-  </section>
 
-  <p v-else class="loading">Carregando pedido...</p>
+      <div class="details">
+        <article class="card">
+          <ShareInvite v-if="state === 'completed' && order.slug" :slug="order.slug" :name="order.name" />
+          <div v-else class="next">
+            <h2 class="title-sm">{{ nextStep.title }}</h2>
+            <p>{{ nextStep.text }}</p>
+            <RouterLink
+              v-if="state !== 'canceled'"
+              class="btn btn-primary"
+              :to="{ name: 'orders-checkout', params: { id: order.id } }"
+            >
+              {{ nextStep.action }}
+            </RouterLink>
+            <RouterLink v-else class="btn btn-primary" :to="{ name: 'orders-new', query: { tema: order.themeSlug } }">
+              Criar outro convite
+            </RouterLink>
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="title-sm">
+            {{ rsvps.length ? `${rsvps.length} ${rsvps.length === 1 ? 'presença confirmada' : 'presenças confirmadas'}` : 'Presenças' }}
+          </h2>
+          <p v-if="rsvpsError" class="notice notice-error">Não foi possível carregar as presenças.</p>
+          <ul v-else-if="rsvps.length" class="guests">
+            <li v-for="guest in rsvps" :key="guest.id">
+              <b>{{ guest.name }}</b> {{ guest.age }} {{ guest.age === 1 ? 'ano' : 'anos' }}
+            </li>
+          </ul>
+          <p v-else class="muted">Quem confirmar pelo convite aparece aqui.</p>
+        </article>
+
+        <article class="card">
+          <h2 class="title-sm">Dados da festa</h2>
+          <dl>
+            <div><dt>Tema</dt><dd>{{ getOrderThemeLabel(order) }}</dd></div>
+            <div><dt>Idade</dt><dd>{{ order.age || '--' }}</dd></div>
+            <div><dt>Local</dt><dd class="multiline">{{ formatOrderAddress(order) || 'Não informado' }}</dd></div>
+            <div><dt>Presentes</dt><dd>{{ gifts.length ? gifts.join(', ') : 'Nenhuma ideia cadastrada' }}</dd></div>
+            <div v-if="order.possibleGuests?.length">
+              <dt>Convidados</dt><dd>{{ order.possibleGuests.map(formatGuestLabel).join(', ') }}</dd>
+            </div>
+            <div><dt>Criado em</dt><dd>{{ formatDate(order.createdAt, true) }}</dd></div>
+          </dl>
+        </article>
+      </div>
+    </template>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import AppIcon from '@/components/AppIcon.vue';
+import InvitePhone from '@/components/InvitePhone.vue';
+import ShareInvite from '@/components/ShareInvite.vue';
+import type { Order, OrderRsvp } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
-import type { Order } from '@/models/Order';
+import { formatGuestLabel, formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
 import {
   formatDate,
-  getOrderCode,
   getOrderStatusClass,
   getOrderStatusLabel,
   getOrderThemeLabel,
   getOrderTitle,
+  resolveOrderUiState,
 } from '@/utils/orderPresentation';
-import { formatGuestLabel, formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
+import { getErrorMessage } from '@/utils/requestError';
 
 const route = useRoute();
 const order = ref<Order | null>(null);
+const rsvps = ref<OrderRsvp[]>([]);
+const rsvpsError = ref(false);
+const error = ref('');
 
-const formattedAddress = computed(() => formatOrderAddress(order.value));
-const giftIdeasLabel = computed(() => {
-  const items = parseGiftIdeas(order.value?.giftIdeas);
-  return items.length ? items.join(' • ') : 'Nenhuma sugestão cadastrada.';
-});
+const state = computed(() => (order.value ? resolveOrderUiState(order.value) : 'pending_payment'));
+const gifts = computed(() => parseGiftIdeas(order.value?.giftIdeas));
+const nextStep = computed(() => {
+  if (state.value === 'canceled') {
+    return { title: 'Este convite foi cancelado', text: 'O pagamento não foi concluído.', action: '' };
+  }
 
-const possibleGuestsLabel = computed(() => {
-  const guests = order.value?.possibleGuests ?? [];
-  return guests.length ? guests.map(formatGuestLabel).join(' • ') : 'Nenhum convidado sugerido.';
+  return state.value === 'in_progress'
+    ? { title: 'Pagamento confirmado', text: 'Agora gere o link para enviar aos convidados.', action: 'Gerar link' }
+    : { title: 'Falta só o pagamento', text: 'Depois de pago, você recebe o link para enviar aos convidados.', action: 'Ir para o pagamento' };
 });
 
 onMounted(async () => {
-  order.value = await OrdersService.get(String(route.params.id));
+  const orderId = String(route.params.id);
+
+  try {
+    order.value = await OrdersService.get(orderId);
+  } catch (requestError) {
+    error.value = getErrorMessage(requestError, 'Não foi possível abrir este convite.');
+    return;
+  }
+
+  try {
+    rsvps.value = await OrdersService.listRsvps(orderId);
+  } catch {
+    rsvpsError.value = true;
+  }
 });
 </script>
 
 <style scoped>
-.details-page {
-  display: grid;
-  gap: 22px;
-}
-
-.hero-card,
-.info-card,
-.action-card {
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  border-radius: 28px;
-  background: rgba(255, 251, 247, 0.78);
-  box-shadow: 0 28px 60px rgba(31, 45, 82, 0.12);
-  backdrop-filter: blur(16px);
-}
-
-.hero-card {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 30px;
-}
-
-.eyebrow {
-  display: inline-flex;
-  width: fit-content;
-  padding: 0.56rem 0.88rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #c25540;
-  background: rgba(255, 118, 92, 0.12);
-}
-
-.hero-card h1,
-.info-card h2,
-.action-card h2 {
-  margin: 16px 0 8px;
-  font-family: Georgia, 'Times New Roman', serif;
-  color: #15274a;
-}
-
-.hero-card p,
-.action-card p,
-.loading {
-  margin: 0;
-  line-height: 1.7;
-  color: #62708b;
-}
-
-.content-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-  gap: 22px;
-}
-
-.info-card,
-.action-card {
-  padding: 28px;
-}
-
-.info-card dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin: 0;
-}
-
-.span-all {
-  grid-column: 1 / -1;
-}
-
-.info-card dt {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #68748c;
-}
-
-.info-card dd {
-  margin: 8px 0 0;
-  line-height: 1.65;
-  color: #1c2e51;
-}
-
-.multiline {
-  white-space: pre-line;
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.56rem 0.84rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.is-progress {
-  color: #8b5f18;
-  background: rgba(248, 226, 178, 0.72);
-}
-
-.is-pending {
-  color: #b6423e;
-  background: rgba(252, 215, 213, 0.82);
-}
-
-.is-completed {
-  color: #4a63cb;
-  background: rgba(219, 225, 255, 0.88);
-}
-
-.is-canceled {
-  color: #92302d;
-  background: rgba(245, 216, 211, 0.88);
-}
-
-.secondary-link,
-.primary-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  margin-top: 18px;
-  padding: 0 1.2rem;
-  border-radius: 18px;
-  font-weight: 800;
-}
-
-.secondary-link {
-  color: #20345d;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: inset 0 0 0 1px rgba(31, 47, 87, 0.08);
-}
-
-.primary-link {
-  color: #fff9f4;
-  background: linear-gradient(135deg, #f36f5d 0%, #c4473d 100%);
-  box-shadow: 0 18px 30px rgba(196, 71, 61, 0.2);
-}
+.show { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px 40px; align-items: start; }
+.show > .notice, header { grid-column: 1 / -1; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.title { overflow-wrap: anywhere; }
+.stage { position: sticky; top: 92px; display: grid; justify-items: center; gap: 22px; padding: 28px 24px; border-radius: 32px; background: var(--grape-700); }
+.stage .btn-soft { --edge: var(--grape-300); }
+.stage-phone { width: min(230px, 34vh); }
+.details { display: grid; gap: 20px; }
+.next { display: grid; justify-items: start; gap: 8px; }
+.next p, .muted { margin: 0 0 8px; color: var(--muted); }
+.card > .title-sm { margin-bottom: 14px; }
+.guests { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.guests li { padding: 8px 14px; border-radius: 14px; background: var(--grape-100); overflow-wrap: anywhere; }
+dl { margin: 0; }
+dl div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 2px solid var(--line); }
+dt { color: var(--muted); }
+dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.multiline { white-space: pre-line; }
 
 @media (max-width: 860px) {
-  .hero-card,
-  .content-grid {
-    grid-template-columns: 1fr;
-    flex-direction: column;
-  }
-
-  .info-card dl {
-    grid-template-columns: 1fr;
-  }
-
-  .span-all {
-    grid-column: auto;
-  }
+  .show { grid-template-columns: minmax(0, 1fr); }
+  .stage { position: static; order: 1; }
 }
 </style>

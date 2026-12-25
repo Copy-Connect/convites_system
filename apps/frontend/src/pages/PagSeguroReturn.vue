@@ -1,119 +1,88 @@
 <template>
   <main class="wrap">
     <section class="card">
-      <h2>{{ title }}</h2>
-      <p class="muted">Transação: <code>{{ txid || '--' }}</code></p>
-      <p>{{ statusText }}</p>
-      <div v-if="details" class="meta">
-        <p><b>Pedido:</b> {{ details.orderId }}</p>
-        <p v-if="details.amount"><b>Valor:</b> R$ {{ (details.amount / 100).toFixed(2) }}</p>
-        <p v-if="details.updatedAt">
-          <b>Atualizado:</b> {{ new Date(details.updatedAt).toLocaleString() }}
-        </p>
-      </div>
-      <p class="hint">
-        Você pode fechar esta página; avisaremos dentro do app quando o pagamento confirmar.
-      </p>
+      <img class="sticker" :src="stickers[view.sticker]" alt="" />
+      <h1 class="title" aria-live="polite">{{ view.title }}</h1>
+      <p>{{ view.text }}</p>
+      <p v-if="payment?.amountCents" class="price">{{ formatMoney(payment.amountCents) }}</p>
+      <RouterLink
+        class="btn btn-primary"
+        :to="payment?.orderId ? { name: 'orders-checkout', params: { id: payment.orderId } } : { name: 'orders-index' }"
+      >
+        {{ payment?.orderId ? 'Voltar ao convite' : 'Ver meus convites' }}
+      </RouterLink>
     </section>
   </main>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { ApiClient } from '@/services/ApiClient';
+import { stickers } from '@/utils/artwork';
+import { formatMoney } from '@/utils/orderPresentation';
+
+type Payment = { orderId: string; amountCents?: number; status: 'PENDING' | 'PAID' | 'FAILED' };
 
 const route = useRoute();
 const api = new ApiClient();
+const transactionId = route.query.transaction_id || route.query.tid;
+const orderId = route.query.order_id || route.query.orderId || route.query.reference;
 
-const txid = (route.query.transaction_id as string) || (route.query.tid as string) || '';
-const orderId = (route.query.orderId as string) || '';
-const reference = (route.query.reference as string) || '';
-
-const title = ref('Conferindo pagamento...');
-const statusText = ref('Processando...');
-const details = ref<any>(null);
+const payment = ref<Payment | null>(null);
+const checked = ref(false);
+const failed = ref(false);
 let timer: number | undefined;
+
+const view = computed(() => {
+  if (payment.value?.status === 'PAID') {
+    return { title: 'Pagamento aprovado!', text: 'Volte ao convite para gerar o link e enviar aos convidados.', sticker: 'aranha-bolo' };
+  }
+  if (payment.value?.status === 'FAILED') {
+    return { title: 'O pagamento não foi aprovado', text: 'Nenhum link foi liberado. Você pode criar outro convite.', sticker: 'stitch' };
+  }
+  if (payment.value) {
+    return { title: 'Aguardando o pagamento', text: 'Assim que for confirmado, esta página avisa você.', sticker: 'sonic' };
+  }
+  if (failed.value) {
+    return { title: 'Não conseguimos consultar agora', text: 'Vamos tentar de novo em alguns segundos.', sticker: 'stitch' };
+  }
+  return checked.value
+    ? { title: 'Pagamento não encontrado', text: 'Confira a situação na lista dos seus convites.', sticker: 'stitch' }
+    : { title: 'Conferindo o pagamento...', text: 'Leva só um instante.', sticker: 'sonic' };
+});
 
 async function poll() {
   try {
-    const params: any = {};
-    if (txid) params.transaction_id = txid;
-    if (orderId) params.orderId = orderId;
-    if (reference) params.reference = reference;
-
-    const data = await api.get<any>('/payments/status', params);
-    details.value = data;
-
-    switch (data.status) {
-      case 'PAYMENT_PAID':
-        title.value = 'Pagamento aprovado';
-        statusText.value = 'Tudo certo! Seu convite será liberado em instantes.';
-        clearTimer();
-        break;
-      case 'PAYMENT_PENDING':
-        title.value = 'Pagamento pendente';
-        statusText.value = 'Ainda aguardando confirmação do PagSeguro.';
-        break;
-      case 'PAYMENT_CANCELED':
-        title.value = 'Pagamento cancelado';
-        statusText.value = 'Você pode tentar novamente pelo app.';
-        clearTimer();
-        break;
-      case 'PAYMENT_AUTHORIZED':
-        title.value = 'Pagamento autorizado';
-        statusText.value = 'Aguardando captura/confirmação final.';
-        break;
-      default:
-        title.value = 'Status do pagamento';
-        statusText.value = data.status || 'Desconhecido';
+    payment.value = await api.get<Payment | null>('/payments/status', {
+      transaction_id: transactionId,
+      order_id: orderId,
+    });
+    failed.value = false;
+    checked.value = true;
+    if (payment.value && payment.value.status !== 'PENDING') {
+      clearInterval(timer);
     }
-  } catch (e) {
-    statusText.value = 'Não foi possível consultar agora.';
+  } catch {
+    failed.value = true;
   }
 }
 
-function clearTimer() {
-  if (timer) clearInterval(timer);
-}
-
 onMounted(() => {
-  void poll();
+  if (!transactionId && !orderId) {
+    checked.value = true;
+    return;
+  }
   timer = window.setInterval(poll, 5000);
+  void poll();
 });
-
-onUnmounted(clearTimer);
+onUnmounted(() => clearInterval(timer));
 </script>
 
 <style scoped>
-.wrap {
-  min-height: 80vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-}
-
-.card {
-  width: 100%;
-  max-width: 560px;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-}
-
-.muted {
-  color: #666;
-}
-
-.hint {
-  color: #777;
-  font-size: 0.9rem;
-  margin-top: 8px;
-}
-
-.meta {
-  margin-top: 8px;
-  font-size: 0.95rem;
-  opacity: 0.9;
-}
+.wrap { display: grid; place-items: center; min-height: 100dvh; padding: 20px; background: var(--grape-700); }
+.card { display: grid; justify-items: center; gap: 14px; width: min(480px, 100%); text-align: center; }
+.card img { width: 150px; }
+p { margin: 0; }
+.price { font: 400 2rem / 1 var(--font-display); color: var(--grape-700); }
 </style>

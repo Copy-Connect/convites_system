@@ -13,7 +13,7 @@
     <div v-if="!inviteOpen" class="entry-screen">
       <div class="entry-copy reveal reveal-copy">
         <span class="entry-eyebrow">{{ theme.copy.entryEyebrow }}</span>
-        <h1>{{ order.name }}</h1>
+        <h1 v-fit-heading>{{ order.name }}</h1>
         <p>{{ theme.copy.entry }}</p>
       </div>
 
@@ -21,19 +21,17 @@
         <img class="entry-photo" :src="order.inviteImageUrl" alt="Imagem do aniversariante" />
       </div>
 
-      <button class="entry-button reveal reveal-button" type="button" @click="openInvite">
-        <img class="entry-button-art" :src="theme.buttonUrl" alt="Abrir convite" />
-      </button>
+      <HeroButton class="entry-button reveal reveal-button" :theme="theme" @click="openInvite" />
     </div>
 
     <main v-else class="invite-shell">
-      <RouterLink class="back-link" :to="{ name: 'orders-show', params: { id: order.id } }">
+      <RouterLink v-if="!publicSlug" class="back-link" :to="{ name: 'orders-show', params: { id: order.id } }">
         Voltar ao pedido
       </RouterLink>
 
       <header class="card hero-card invite-reveal">
         <span class="eyebrow">{{ theme.copy.heroEyebrow }}</span>
-        <h1>{{ order.name }}</h1>
+        <h1 v-fit-heading>{{ order.name }}</h1>
         <p>{{ theme.copy.age(order.age) }}</p>
       </header>
 
@@ -49,7 +47,7 @@
         <form class="incremental-form" @submit.prevent="advanceForm">
           <label v-if="currentStep === 'name'" class="field">
             <span>Nome do convidado</span>
-            <input v-model.trim="guestName" placeholder="Digite o nome" />
+            <input v-model.trim="guestName" maxlength="80" placeholder="Digite o nome" />
           </label>
 
           <label v-else-if="currentStep === 'age'" class="field">
@@ -58,6 +56,7 @@
               v-model="guestAge"
               type="number"
               min="1"
+              max="120"
               inputmode="numeric"
               placeholder="Digite a idade"
             />
@@ -114,10 +113,17 @@
           </div>
 
           <div v-if="confirmedGuests.length" class="confirm-actions">
-            <button class="confirm-guests-button" type="button" @click="confirmGuests">
-              Confirmar convidados
+            <button
+              class="confirm-guests-button"
+              type="button"
+              :disabled="sending"
+              @click="confirmGuests"
+            >
+              {{ sending ? 'Enviando...' : 'Confirmar convidados' }}
             </button>
           </div>
+
+          <p v-if="feedback" class="address-copy" role="status">{{ feedback }}</p>
         </form>
       </section>
 
@@ -133,7 +139,7 @@
         <div class="address-actions">
           <RouterLink
             class="primary-button link-button"
-            :to="{ name: 'orders-invite-map', params: { id: order.id } }"
+            :to="mapRoute"
           >
             Clique aqui para abrir o mapa
           </RouterLink>
@@ -166,7 +172,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import type { Order } from '@/models/Order';
+import { InvitesService } from '@/services/InvitesService';
 import { buildStreetViewUrl, formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
+import { vFitHeading } from './fitHeading';
+import HeroButton from './buttons/HeroButton.vue';
 import type { SuperheroTheme } from './themes';
 import './superhero-fonts.css';
 
@@ -179,6 +188,8 @@ type ConfirmedGuest = {
 const props = defineProps<{
   order: Order;
   theme: SuperheroTheme;
+  /** Presente apenas no link público; sem ele o convite é só uma prévia. */
+  publicSlug?: string;
 }>();
 
 const inviteOpen = ref(false);
@@ -189,6 +200,8 @@ const confirmedGuests = ref<ConfirmedGuest[]>([]);
 const musicRef = ref<HTMLAudioElement | null>(null);
 const clickRef = ref<HTMLAudioElement | null>(null);
 const backgroundReady = ref(false);
+const sending = ref(false);
+const feedback = ref('');
 
 const pageStyle = computed(() => ({
   '--invite-bg-mobile': `url('${props.theme.backgroundUrl}')`,
@@ -208,6 +221,11 @@ const pageStyle = computed(() => ({
   '--theme-bg-position': props.theme.backgroundPosition,
 }));
 
+const mapRoute = computed(() =>
+  props.publicSlug
+    ? { name: 'public-invite-map', params: { slug: props.publicSlug } }
+    : { name: 'orders-invite-map', params: { id: props.order.id } },
+);
 const giftIdeas = computed(() => parseGiftIdeas(props.order.giftIdeas));
 const streetViewUrl = computed(() => buildStreetViewUrl(props.order));
 const formattedAddress = computed(() => formatOrderAddress(props.order));
@@ -218,7 +236,7 @@ const canAdvance = computed(() => {
 
   if (currentStep.value === 'age') {
     const ageValue = Number(guestAge.value);
-    return Number.isInteger(ageValue) && ageValue > 0;
+    return Number.isInteger(ageValue) && ageValue > 0 && ageValue <= 120;
   }
 
   return true;
@@ -243,9 +261,39 @@ function removeConfirmedGuest(guestId: string) {
   confirmedGuests.value = confirmedGuests.value.filter((guest) => guest.id !== guestId);
 }
 
-function confirmGuests() {
-  confirmedGuests.value = [];
-  resetForm();
+async function confirmGuests() {
+  if (sending.value) {
+    return;
+  }
+
+  if (!props.publicSlug) {
+    feedback.value = 'Esta é uma prévia: as presenças só são salvas no link enviado aos convidados.';
+    return;
+  }
+
+  sending.value = true;
+  feedback.value = '';
+
+  // Só remove da lista o que foi enviado: o convidado pode adicionar outro durante o envio.
+  const sent = [...confirmedGuests.value];
+
+  try {
+    await InvitesService.confirmGuests(
+      props.publicSlug,
+      sent.map(({ name, age }) => ({ name, age })),
+    );
+    confirmedGuests.value = confirmedGuests.value.filter((guest) => !sent.includes(guest));
+    if (currentStep.value === 'done') {
+      resetForm();
+    }
+    feedback.value = 'Presença confirmada! Esperamos você na festa.';
+  } catch (requestError: any) {
+    feedback.value =
+      requestError?.response?.data?.message ||
+      'Não foi possível confirmar agora. Verifique a conexão e tente de novo.';
+  } finally {
+    sending.value = false;
+  }
 }
 
 function advanceForm() {
@@ -395,6 +443,7 @@ onUnmounted(() => {
 .overlay {
   z-index: -2;
   background: var(--theme-overlay);
+  opacity: 0.62;
 }
 
 .theme-atmosphere {
@@ -416,6 +465,7 @@ onUnmounted(() => {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto 1fr;
   justify-items: center;
   align-items: center;
@@ -427,8 +477,10 @@ onUnmounted(() => {
 .entry-copy {
   align-self: end;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 13px;
+  width: 100%;
   max-width: 430px;
 }
 
@@ -463,7 +515,7 @@ onUnmounted(() => {
 
 .entry-copy h1 {
   font-size: clamp(3.15rem, 14vw, 5.4rem);
-  line-height: 0.95;
+  line-height: 1.08;
 }
 
 .entry-copy p,
@@ -499,7 +551,6 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   width: min(320px, 100%);
-  min-height: 84px;
   padding: 0;
   color: var(--theme-text);
   background: transparent;
@@ -512,14 +563,6 @@ onUnmounted(() => {
 
 .entry-button:active {
   transform: scale(0.96);
-}
-
-.entry-button-art {
-  display: block;
-  width: min(76%, 250px);
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 12px var(--theme-glow));
 }
 
 .reveal {
@@ -539,6 +582,7 @@ onUnmounted(() => {
 }
 
 .invite-shell {
+  grid-template-columns: minmax(0, 1fr);
   width: min(460px, 100%);
   margin: 0 auto;
   padding: max(22px, env(safe-area-inset-top)) 18px max(34px, env(safe-area-inset-bottom));
@@ -582,6 +626,7 @@ onUnmounted(() => {
 
 .hero-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 12px;
   text-align: center;
@@ -590,7 +635,7 @@ onUnmounted(() => {
 
 .hero-card h1 {
   font-size: clamp(2.7rem, 11vw, 4.7rem);
-  line-height: 1;
+  line-height: 1.08;
 }
 
 .section-head {
@@ -925,7 +970,7 @@ onUnmounted(() => {
     z-index: 1;
     grid-area: auto;
     left: 50%;
-    bottom: calc(50% + 56px);
+    bottom: calc(50% + 88px);
     translate: -50% 0;
     width: min(560px, calc(100% - 72px));
     max-width: 560px;
@@ -934,7 +979,7 @@ onUnmounted(() => {
   }
 
   .entry-copy h1 {
-    font-size: clamp(4rem, 7vw, 6.8rem);
+    font-size: clamp(3rem, min(7vw, 8.6vh), 6.8rem);
   }
 
   .entry-copy p {
@@ -955,10 +1000,6 @@ onUnmounted(() => {
     left: 50%;
     translate: -50% -50%;
     width: min(360px, 100%);
-  }
-
-  .entry-button-art {
-    width: min(82%, 290px);
   }
 
   .invite-shell {
@@ -1043,5 +1084,12 @@ onUnmounted(() => {
   .background-ready .theme-atmosphere {
     animation: none;
   }
+}
+
+/* Fica legível sobre qualquer personagem, agora que o fundo é mais claro. */
+.entry-copy p {
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 1px 3px #000, 0 0 12px rgba(0, 0, 0, 0.9), 0 0 22px rgba(0, 0, 0, 0.7);
 }
 </style>

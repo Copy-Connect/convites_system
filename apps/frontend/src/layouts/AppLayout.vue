@@ -1,47 +1,43 @@
 <template>
   <div class="layout">
-    <div class="glow glow-left" />
-    <div class="glow glow-right" />
-
-    <header class="app-header">
-      <RouterLink class="brand" to="/">
-        <span class="brand-mark">CP</span>
-        <span class="brand-copy">
+    <header class="bar">
+      <div class="bar-inner">
+        <RouterLink class="brand" :to="{ name: 'dashboard' }">
+          <img :src="stickers['aranha-agachado']" alt="" />
           <strong>Convites Premium</strong>
-          <small>Painel de pedidos, pagamento e entrega</small>
-        </span>
-      </RouterLink>
-
-      <nav class="app-nav">
-        <RouterLink :class="{ 'is-current': route.name === 'dashboard' }" to="/">
-          Dashboard
         </RouterLink>
-        <RouterLink
-          :class="{ 'is-current': String(route.name || '').startsWith('orders-') }"
-          :to="{ name: 'orders-index' }"
-        >
-          Pedidos
-        </RouterLink>
-        <span aria-disabled="true">Temas</span>
-        <span aria-disabled="true">Histórico</span>
-      </nav>
 
-      <div class="header-actions">
-        <RouterLink class="new-order" :to="{ name: 'orders-new' }">+ Novo Pedido</RouterLink>
+        <nav class="nav" aria-label="Principal">
+          <RouterLink
+            v-for="item in items"
+            :key="item.name"
+            :to="{ name: item.name }"
+            :class="{ current: item.name === section }"
+            :aria-current="item.name === section ? 'page' : undefined"
+          >
+            <AppIcon :name="item.icon" />
+            <span>{{ item.label }}</span>
+          </RouterLink>
+          <RouterLink class="create" :to="{ name: 'orders-new' }">
+            <AppIcon name="plus" />
+            <span>Criar convite</span>
+          </RouterLink>
+        </nav>
 
-        <div class="divider" />
-
-        <div class="account-copy">
-          <span>Conta ativa</span>
-          <strong>{{ userLabel }}</strong>
-        </div>
-        <span class="avatar">{{ userInitials }}</span>
-        <button class="logout" @click="logout">Sair</button>
+        <button class="logout" type="button" @click="logout">
+          <span class="who">{{ auth.firstName || 'Minha conta' }}</span>
+          <AppIcon name="logout" />
+          Sair
+        </button>
       </div>
     </header>
 
     <main class="content">
-      <RouterView />
+      <RouterView v-slot="{ Component, route: current }">
+        <Transition name="page" mode="out-in">
+          <component :is="Component" :key="current.path" />
+        </Transition>
+      </RouterView>
     </main>
   </div>
 </template>
@@ -49,268 +45,61 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import AppIcon from '@/components/AppIcon.vue';
 import { useAuthStore } from '@/stores/auth';
+import { stickers } from '@/utils/artwork';
+
+const items = [
+  { name: 'dashboard', label: 'Início', icon: 'home' },
+  { name: 'orders-index', label: 'Convites', icon: 'invites' },
+  { name: 'themes', label: 'Temas', icon: 'themes' },
+] as const;
 
 const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
 
-const userLabel = computed(() => auth.user?.name || auth.user?.email || 'Administrador');
-const userInitials = computed(() => {
-  const value = auth.user?.name || auth.user?.email || 'CP';
-  const initials = value
-    .split(/[ .@_-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
-
-  return initials || 'CP';
+const section = computed(() => {
+  const name = String(route.name || '');
+  return name.startsWith('orders-') && name !== 'orders-new' ? 'orders-index' : name;
 });
 
-const logout = async () => {
+async function logout() {
   auth.logout();
   await router.replace({ name: 'login' });
-};
+}
 </script>
 
 <style scoped>
-.layout {
-  position: relative;
-  min-height: 100vh;
-  overflow: hidden;
-  padding: 18px 18px 34px;
-}
+.layout { min-height: 100dvh; overflow-x: clip; background: var(--grape-50); }
+.bar { position: sticky; z-index: 20; top: 0; color: #fff; background: var(--grape-900); }
+.bar-inner { display: flex; align-items: center; gap: 28px; width: min(1240px, 100%); min-height: 72px; margin: 0 auto; padding: 0 24px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.25rem; }
+.brand strong { font-weight: 400; white-space: nowrap; }
+.brand img { width: 42px; transition: transform 300ms var(--spring); }
+.brand:hover img { transform: rotate(-12deg) scale(1.12); }
 
-.glow {
-  position: absolute;
-  border-radius: 999px;
-  filter: blur(24px);
-  opacity: 0.65;
-  pointer-events: none;
-}
+.nav { display: flex; flex: 1; align-items: center; gap: 6px; }
+.nav a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border-radius: 13px; font-weight: 650; color: #dccbf8; transition: background 150ms ease, color 150ms ease; }
+.nav a:hover { color: #fff; background: var(--grape-700); }
+.nav a.current { color: var(--ink); background: #fff; }
+.nav a.create { margin-left: auto; font-weight: 750; color: var(--ink); background: var(--pumpkin); }
+.nav a.create:hover { background: #ff9c50; }
 
-.glow-left {
-  top: -40px;
-  left: -90px;
-  width: 260px;
-  height: 260px;
-  background: rgba(255, 171, 120, 0.22);
-}
+.logout { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; font-weight: 650; color: #dccbf8; }
+.logout:hover { color: #fff; }
+.who { max-width: 14ch; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
 
-.glow-right {
-  top: 120px;
-  right: -80px;
-  width: 280px;
-  height: 280px;
-  background: rgba(83, 128, 255, 0.16);
-}
+.content { width: min(1240px, 100%); margin: 0 auto; padding: 32px 24px 70px; }
 
-.app-header,
-.content {
-  position: relative;
-  z-index: 1;
-  width: min(1380px, 100%);
-  margin: 0 auto;
-}
+@media (max-width: 860px) {
+  .bar-inner { justify-content: space-between; min-height: 60px; padding: 0 16px; }
+  .who { display: none; }
+  .content { padding: 20px 16px calc(116px + env(safe-area-inset-bottom)); }
 
-.app-header {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 18px;
-  align-items: center;
-  padding: 14px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  border-radius: 30px;
-  background: rgba(255, 251, 246, 0.76);
-  box-shadow: 0 24px 55px rgba(30, 44, 80, 0.12);
-  backdrop-filter: blur(16px);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 48px;
-  border-radius: 16px;
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: #fffaf5;
-  background: linear-gradient(135deg, #ff7a66 0%, #d84752 52%, #3e74f2 100%);
-  box-shadow: 0 16px 26px rgba(193, 74, 74, 0.24);
-}
-
-.brand-copy {
-  display: grid;
-  min-width: 0;
-}
-
-.brand-copy strong,
-.account-copy strong {
-  color: #1a2848;
-}
-
-.brand-copy strong {
-  font-size: 1rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.brand-copy small,
-.account-copy span {
-  margin-top: 4px;
-  color: #67748f;
-}
-
-.app-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.app-nav a,
-.app-nav span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 0 1rem;
-  border-radius: 16px;
-  font-weight: 800;
-  color: #22345b;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: inset 0 0 0 1px rgba(31, 47, 87, 0.08);
-}
-
-.app-nav span {
-  opacity: 0.56;
-  cursor: default;
-}
-
-.app-nav a.is-current {
-  color: #fff8f3;
-  background: linear-gradient(135deg, #ff7a66 0%, #d84752 52%, #3e74f2 100%);
-  box-shadow: 0 18px 28px rgba(193, 74, 74, 0.18);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.new-order,
-.logout {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 1.1rem;
-  border-radius: 16px;
-  font-weight: 800;
-}
-
-.new-order {
-  color: #fff8f3;
-  background: linear-gradient(135deg, #f3705f 0%, #d1494c 100%);
-  box-shadow: 0 16px 28px rgba(209, 73, 76, 0.2);
-}
-
-.divider {
-  width: 1px;
-  height: 38px;
-  background: rgba(31, 47, 87, 0.12);
-}
-
-.account-copy {
-  display: grid;
-  text-align: right;
-}
-
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  font-size: 0.86rem;
-  font-weight: 800;
-  color: #5a2e22;
-  background: linear-gradient(180deg, #fff3ed 0%, #f4d7c8 100%);
-  box-shadow: inset 0 0 0 1px rgba(187, 122, 101, 0.16);
-}
-
-.logout {
-  color: #20345b;
-  background: rgba(255, 255, 255, 0.84);
-  box-shadow: inset 0 0 0 1px rgba(31, 47, 87, 0.08);
-}
-
-.content {
-  margin-top: 18px;
-}
-
-@media (max-width: 980px) {
-  .app-header {
-    grid-template-columns: 1fr;
-    justify-items: stretch;
-  }
-
-  .app-nav {
-    justify-content: flex-start;
-  }
-
-  .header-actions {
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-
-  .account-copy {
-    text-align: left;
-  }
-}
-
-@media (max-width: 640px) {
-  .layout {
-    padding: 14px 14px 24px;
-  }
-
-  .app-header {
-    padding: 14px;
-    border-radius: 24px;
-  }
-
-  .brand {
-    align-items: flex-start;
-  }
-
-  .app-nav,
-  .header-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .app-nav a,
-  .app-nav span,
-  .new-order,
-  .logout {
-    width: 100%;
-  }
-
-  .divider {
-    display: none;
-  }
-
-  .avatar {
-    align-self: center;
-  }
+  /* No celular a navegação fica ao alcance do polegar. */
+  .nav { position: fixed; z-index: 20; inset: auto 0 0; justify-content: space-around; gap: 2px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--grape-900); }
+  .nav a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 54px; padding: 0 4px; font-size: 0.8rem; white-space: nowrap; }
+  .nav a.create { margin: 0; }
 }
 </style>

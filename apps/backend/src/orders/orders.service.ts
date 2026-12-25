@@ -1,5 +1,6 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { InviteService } from '../invite/invite.service';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { randomInt } from 'crypto';
+import { PaymentStatus } from '../payments/payment.types';
 import { PrismaService } from '../prisma/prisma.service';
 
 type CreateOrderInput = {
@@ -48,10 +49,7 @@ type NormalizedAddress = {
 
 @Injectable()
 export class OrdersService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly inviteService: InviteService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async list(userId: string) {
     const orders = await this.prisma.order.findMany({
@@ -117,21 +115,41 @@ export class OrdersService {
   async generateInvite(userId: string, orderId: string) {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, userId },
-      include: { theme: true },
+      include: { payment: true },
     });
 
     if (!order) {
       throw new NotFoundException('Pedido não encontrado');
     }
 
-    const rendered = await this.inviteService.render(order);
+    if (order.payment?.status !== PaymentStatus.PAID) {
+      throw new ForbiddenException('O convite só é liberado após a confirmação do pagamento');
+    }
 
     await this.prisma.order.update({
       where: { id: order.id },
       data: { status: 'GENERATED' },
     });
 
-    return rendered;
+    return { path: `/i/${order.slug}` };
+  }
+
+  async listRsvps(userId: string, orderId: string) {
+    const order = await this.prisma.order.findFirst({
+      where: { id: orderId, userId },
+      select: {
+        rsvps: {
+          select: { id: true, name: true, age: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    if (!order) {
+      throw new NotFoundException('Pedido não encontrado');
+    }
+
+    return order.rsvps;
   }
 
   private serializeOrder(order: {
@@ -611,7 +629,8 @@ export class OrdersService {
         .slice(0, 36) || 'convite';
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
-      const suffix = Math.random().toString(36).slice(2, 8);
+      // O link dá acesso ao endereço da festa, então precisa ser difícil de adivinhar.
+      const suffix = Array.from({ length: 12 }, () => randomInt(36).toString(36)).join('');
       const slug = `${base}-${suffix}`;
       const existing = await this.prisma.order.findUnique({ where: { slug } });
       if (!existing) {

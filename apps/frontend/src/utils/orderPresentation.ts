@@ -29,13 +29,13 @@ export function resolveOrderUiState(order: Order): OrderUiState {
 export function getOrderStatusLabel(order: Order) {
   switch (resolveOrderUiState(order)) {
     case 'completed':
-      return 'Concluido';
+      return 'Convite pronto';
     case 'in_progress':
-      return 'Em andamento';
+      return 'Pago';
     case 'canceled':
       return 'Cancelado';
     default:
-      return 'Aguardando PIX';
+      return 'Aguardando pagamento';
   }
 }
 
@@ -49,6 +49,22 @@ export function getOrderStatusClass(order: Order) {
       return 'is-canceled';
     default:
       return 'is-pending';
+  }
+}
+
+/** O que o cliente deve fazer agora com este convite. */
+export function getOrderNextStep(order: Order) {
+  const params = { id: String(order.id) };
+
+  switch (resolveOrderUiState(order)) {
+    case 'pending_payment':
+      return { label: 'Pagar', to: { name: 'orders-checkout', params } };
+    case 'in_progress':
+      return { label: 'Gerar link', to: { name: 'orders-checkout', params } };
+    case 'completed':
+      return { label: 'Enviar convite', to: { name: 'orders-show', params } };
+    default:
+      return { label: 'Ver detalhes', to: { name: 'orders-show', params } };
   }
 }
 

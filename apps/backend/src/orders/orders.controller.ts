@@ -60,6 +60,11 @@ export class OrdersController {
     return this.orders.getById(user.sub, id);
   }
 
+  @Get(':id/rsvps')
+  listRsvps(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.orders.listRsvps(user.sub, id);
+  }
+
   @Post(':id/invite')
   generateInvite(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.orders.generateInvite(user.sub, id);

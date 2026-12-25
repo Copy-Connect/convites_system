@@ -1,0 +1,78 @@
+.hero-button {
+  border: 0;
+  cursor: pointer;
+}
+
+.hero-button:focus-visible {
+  outline: 3px solid var(--theme-highlight);
+  outline-offset: 8px;
+  border-radius: 18px;
+}
+
+/* Brilho em gradiente: um filter aqui redesenharia o SVG animado a cada quadro. */
+.hero-button-art {
+  display: block;
+  width: 100%;
+  background: radial-gradient(closest-side, var(--theme-glow), transparent) center / 100% 100% no-repeat;
+}
+
+.hb-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.hb-label {
+  font-family: var(--theme-font);
+}
+
+.hb-shine { animation: hb-shine 4.2s ease-in-out infinite; }
+.hb-pulse { animation: hb-pulse 2.2s ease-in-out infinite; }
+.hb-twinkle { animation: hb-twinkle 1.8s ease-in-out infinite; }
+.hb-flicker { animation: hb-flicker 2.6s linear infinite; }
+.hb-rise { animation: hb-rise 2.6s ease-in infinite; }
+.hb-dash { animation: hb-dash 700ms ease-in-out infinite alternate; }
+.hb-rope { animation: hb-rope 1.2s linear infinite; }
+
+.hb-spin,
+.hb-blink,
+.hb-sway,
+.hb-hang,
+.hb-bounce,
+.hb-shake,
+.hb-cape { transform-box: fill-box; }
+
+.hb-spin { transform-box: view-box; animation: hb-spin 7s linear infinite; }
+.hb-blink { transform-box: view-box; animation: hb-blink 4s linear infinite; }
+.hb-sway { transform-origin: 50% 100%; animation: hb-sway 3s ease-in-out infinite; }
+.hb-hang { transform-origin: 50% 0; animation: hb-hang 3.4s ease-in-out infinite; }
+.hb-bounce { animation: hb-bounce 1.6s ease-in-out infinite; }
+.hb-shake { animation: hb-shake 1.4s ease-in-out infinite; }
+.hb-cape { transform-origin: 50% 0; animation: hb-cape 3s ease-in-out infinite; }
+.hb-glitch-a { animation: hb-glitch 2.4s steps(2) infinite; }
+.hb-glitch-b { animation: hb-glitch 1.9s steps(2) infinite reverse; }
+.hb-claw { animation: hb-pulse 1.8s ease-in-out infinite; }
+.hb-draw { stroke-dasharray: 420; animation: hb-draw 3.6s ease-out infinite; }
+
+@keyframes hb-shine { 0%, 55% { transform: translateX(0); } 90%, 100% { transform: translateX(640px); } }
+@keyframes hb-pulse { 50% { opacity: 0.55; } }
+@keyframes hb-twinkle { 50% { opacity: 0.45; } }
+@keyframes hb-flicker { 0%, 40%, 46%, 70%, 76%, 100% { opacity: 1; } 43%, 73% { opacity: 0.25; } }
+@keyframes hb-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-86px); opacity: 0; } }
+@keyframes hb-dash { to { transform: translateX(-14px); } }
+@keyframes hb-rope { to { stroke-dashoffset: -26; } }
+@keyframes hb-spin { to { transform: rotate(360deg); } }
+@keyframes hb-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+@keyframes hb-sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(3deg); } }
+@keyframes hb-hang { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes hb-bounce { 50% { transform: translateY(-5px); } }
+@keyframes hb-shake { 0%, 80%, 100% { transform: none; } 85% { transform: translate(2px, -2px); } 92% { transform: translate(-2px, 1px); } }
+@keyframes hb-cape { 50% { transform: scale(1.025, 1.05); } }
+@keyframes hb-glitch { 0%, 80% { transform: none; } 85% { transform: translate(-6px, 3px); } 95% { transform: translate(5px, -2px); } }
+@keyframes hb-draw { 0% { stroke-dashoffset: 420; } 45%, 100% { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-svg * { animation: none !important; }
+  .hb-shine { display: none; }
+}

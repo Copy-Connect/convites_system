@@ -6,13 +6,13 @@
     <div v-else-if="error" class="state-card is-error">{{ error }}</div>
 
     <main v-else-if="order" class="map-shell">
-      <RouterLink class="back-link" :to="{ name: 'orders-invite-preview', params: { id: order.id } }">
+      <RouterLink class="back-link" :to="inviteRoute">
         Voltar ao convite
       </RouterLink>
 
       <header class="card hero-card">
         <span class="eyebrow">Mapa da festa</span>
-        <h1>{{ order.name }}</h1>
+        <h1 v-fit-heading>{{ order.name }}</h1>
         <p class="address-copy">{{ formattedAddress }}</p>
       </header>
 
@@ -38,13 +38,19 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { vFitHeading } from '@/invites/superheroes/fitHeading';
 import { getSuperheroTheme } from '@/invites/superheroes/themes';
 import type { Order } from '@/models/Order';
+import { InvitesService } from '@/services/InvitesService';
 import { OrdersService } from '@/services/OrdersService';
 import { buildMapEmbedUrl, buildStreetViewUrl, formatOrderAddress } from '@/utils/orderInvite';
 import '@/invites/superheroes/superhero-fonts.css';
 
 const route = useRoute();
+const publicSlug = route.params.slug ? String(route.params.slug) : undefined;
+const inviteRoute = publicSlug
+  ? { name: 'public-invite', params: { slug: publicSlug } }
+  : { name: 'orders-invite-preview', params: { id: String(route.params.id) } };
 const order = ref<Order | null>(null);
 const loading = ref(true);
 const error = ref('');
@@ -72,7 +78,9 @@ const streetViewUrl = computed(() => buildStreetViewUrl(order.value));
 
 onMounted(async () => {
   try {
-    order.value = await OrdersService.get(String(route.params.id));
+    order.value = publicSlug
+      ? await InvitesService.get(publicSlug)
+      : await OrdersService.get(String(route.params.id));
   } catch (requestError: any) {
     error.value =
       requestError?.response?.data?.message ||
@@ -131,6 +139,7 @@ onMounted(async () => {
 }
 
 .map-shell {
+  grid-template-columns: minmax(0, 1fr);
   width: min(460px, 100%);
   margin: 0 auto;
   padding: max(22px, env(safe-area-inset-top)) 18px max(34px, env(safe-area-inset-bottom));
@@ -183,6 +192,7 @@ onMounted(async () => {
 
 .hero-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 

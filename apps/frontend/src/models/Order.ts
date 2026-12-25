@@ -3,6 +3,11 @@ export type OrderGuest = {
   age: number;
 };
 
+export type OrderRsvp = OrderGuest & {
+  id: string;
+  createdAt: string;
+};
+
 export class Order {
   id?: string;
   name = '';

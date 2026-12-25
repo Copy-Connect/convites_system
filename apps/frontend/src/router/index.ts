@@ -15,6 +15,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/PagSeguroReturn.vue'),
   },
   {
+    path: '/i/:slug',
+    name: 'public-invite',
+    component: () => import('@/pages/orders/PreviewInvite.vue'),
+  },
+  {
+    path: '/i/:slug/map',
+    name: 'public-invite-map',
+    component: () => import('@/pages/orders/PreviewMap.vue'),
+  },
+  {
     path: '/orders/:id/preview',
     name: 'orders-invite-preview',
     component: () => import('@/pages/orders/PreviewInvite.vue'),
@@ -32,6 +42,7 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     children: [
       { path: '', name: 'dashboard', component: () => import('@/pages/Dashboard.vue') },
+      { path: 'temas', name: 'themes', component: () => import('@/pages/Themes.vue') },
       {
         path: 'orders',
         name: 'orders-index',
@@ -56,7 +67,11 @@ const routes: RouteRecordRaw[] = [
   },
 ];
 
-const router = createRouter({ history: createWebHistory(), routes });
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+});
 
 router.beforeEach((to) => {
   const auth = useAuthStore();

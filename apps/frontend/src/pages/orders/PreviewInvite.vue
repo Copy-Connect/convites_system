@@ -1,10 +1,10 @@
 <template>
   <section v-if="loading || error" class="preview-state-page">
-    <div v-if="loading" class="state-card">Carregando prévia do convite...</div>
+    <div v-if="loading" class="state-card">Carregando convite...</div>
     <div v-else class="state-card is-error">{{ error }}</div>
   </section>
 
-  <SuperheroInvite v-else-if="order" :order="order" :theme="theme" />
+  <SuperheroInvite v-else-if="order" :order="order" :theme="theme" :public-slug="publicSlug" />
 </template>
 
 <script setup lang="ts">
@@ -13,9 +13,12 @@ import { useRoute } from 'vue-router';
 import SuperheroInvite from '@/invites/superheroes/SuperheroInvite.vue';
 import { getSuperheroTheme } from '@/invites/superheroes/themes';
 import type { Order } from '@/models/Order';
+import { InvitesService } from '@/services/InvitesService';
 import { OrdersService } from '@/services/OrdersService';
 
 const route = useRoute();
+// Com slug é o link público do convidado; sem slug, a prévia do dono do pedido.
+const publicSlug = route.params.slug ? String(route.params.slug) : undefined;
 const order = ref<Order | null>(null);
 const loading = ref(true);
 const error = ref('');
@@ -24,12 +27,14 @@ const theme = computed(() => getSuperheroTheme(order.value?.themeSlug));
 
 onMounted(async () => {
   try {
-    order.value = await OrdersService.get(String(route.params.id));
+    order.value = publicSlug
+      ? await InvitesService.get(publicSlug)
+      : await OrdersService.get(String(route.params.id));
   } catch (requestError: any) {
     error.value =
       requestError?.response?.data?.message ||
       requestError?.message ||
-      'Não foi possível carregar a prévia do convite.';
+      'Não foi possível carregar o convite.';
   } finally {
     loading.value = false;
   }

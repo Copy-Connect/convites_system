@@ -1,5 +1,5 @@
 import { ApiClient } from './ApiClient';
-import { Order } from '@/models/Order';
+import type { Order, OrderRsvp } from '@/models/Order';
 
 const api = new ApiClient();
 
@@ -38,6 +38,9 @@ export const OrdersService = {
   },
   get(id: string) {
     return api.get<Order>(`/orders/${id}`);
+  },
+  listRsvps(id: string) {
+    return api.get<OrderRsvp[]>(`/orders/${id}/rsvps`);
   },
   generateInvite(id: string) {
     return api.post<{ path: string }>(`/orders/${id}/invite`);

@@ -1,43 +1,25 @@
 import type { SuperheroThemeSlug } from './catalog';
 
 import aquamanBackground from '@/assets/images/Mobile/Super Heróis/Aquaman/bg1.png';
-import aquamanButton from '@/assets/images/Mobile/Super Heróis/Aquaman/bt1.png';
 import aranhaversoBackground from '@/assets/images/Mobile/Super Heróis/AranhaVerso/bg1.png';
 import batmanBackground from '@/assets/images/Mobile/Super Heróis/Batman/bg1.png';
-import batmanButton from '@/assets/images/Mobile/Super Heróis/Batman/bt1.png';
 import captainBackground from '@/assets/images/Mobile/Super Heróis/Capitão América/bg1.png';
 import flashBackground from '@/assets/images/Mobile/Super Heróis/Flash/bg1.png';
-import flashButton from '@/assets/images/Mobile/Super Heróis/Flash/bt1.png';
 import guardiansBackground from '@/assets/images/Mobile/Super Heróis/Guardiões das Galáxias/bg1.png';
-import guardiansButton from '@/assets/images/Mobile/Super Heróis/Guardiões das Galáxias/bt1.png';
 import ironManBackground from '@/assets/images/Mobile/Super Heróis/Homem de Ferro/bg1.png';
-import ironManButton from '@/assets/images/Mobile/Super Heróis/Homem de Ferro/bt1.png';
 import spiderManBackground from '@/assets/images/Mobile/Super Heróis/Homem-Aranha/bg1.png';
-import spiderManButton from '@/assets/images/Mobile/Super Heróis/Homem-Aranha/bt1.png';
 import hulkBackground from '@/assets/images/Mobile/Super Heróis/Hulk/bg1.png';
-import hulkButton from '@/assets/images/Mobile/Super Heróis/Hulk/bt1.png';
 import teenTitansBackground from '@/assets/images/Mobile/Super Heróis/JovensTitãns/bg1.png';
-import teenTitansButton from '@/assets/images/Mobile/Super Heróis/JovensTitãns/bt1.png';
 import ladybugBackground from '@/assets/images/Mobile/Super Heróis/Ladybug/bg1.png';
-import ladybugButton from '@/assets/images/Mobile/Super Heróis/Ladybug/bt1.png';
 import justiceLeagueBackground from '@/assets/images/Mobile/Super Heróis/Liga da justiça/bg1.png';
-import justiceLeagueButton from '@/assets/images/Mobile/Super Heróis/Liga da justiça/bt1.png';
 import milesBackground from '@/assets/images/Mobile/Super Heróis/Miles Morales/bg1.png';
-import milesButton from '@/assets/images/Mobile/Super Heróis/Miles Morales/bt1.png';
 import wonderWomanBackground from '@/assets/images/Mobile/Super Heróis/Mulher-Maravilha/bg1.png';
-import wonderWomanButton from '@/assets/images/Mobile/Super Heróis/Mulher-Maravilha/bt1.png';
 import incrediblesBackground from '@/assets/images/Mobile/Super Heróis/OsIncríveis/bg1.png';
-import incrediblesButton from '@/assets/images/Mobile/Super Heróis/OsIncríveis/bt1.png';
 import blackPantherBackground from '@/assets/images/Mobile/Super Heróis/Pantera Negra/bg1.png';
-import blackPantherButton from '@/assets/images/Mobile/Super Heróis/Pantera Negra/bt1.png';
 import pjMasksBackground from '@/assets/images/Mobile/Super Heróis/PJMask/Bg1.png';
-import pjMasksButton from '@/assets/images/Mobile/Super Heróis/PJMask/bt1.png';
 import supermanBackground from '@/assets/images/Mobile/Super Heróis/SuperMan/bg1.png';
-import supermanButton from '@/assets/images/Mobile/Super Heróis/SuperMan/bt1.png';
 import thorBackground from '@/assets/images/Mobile/Super Heróis/Thor/bg.png';
-import thorButton from '@/assets/images/Mobile/Super Heróis/Thor/bt1.png';
 import avengersBackground from '@/assets/images/Mobile/Super Heróis/Vingadores/bg1.png';
-import avengersButton from '@/assets/images/Mobile/Super Heróis/Vingadores/bt1.png';
 
 import aquamanDesktopBackground from '@/assets/images/Desktop/Aquaman/bg1.png';
 import aranhaversoDesktopBackground from '@/assets/images/Desktop/Aranhaverso/bg1.png';
@@ -106,7 +88,6 @@ export type SuperheroTheme = {
   name: string;
   backgroundUrl: string;
   desktopBackgroundUrl: string;
-  buttonUrl: string;
   musicUrl: string;
   clickSoundUrl: string;
   fontFamily: string;
@@ -177,7 +158,7 @@ function theme(
 
 export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
   aquaman: theme({
-    slug: 'aquaman', name: 'Aquaman', backgroundUrl: aquamanBackground, buttonUrl: aquamanButton,
+    slug: 'aquaman', name: 'Aquaman', backgroundUrl: aquamanBackground,
     musicUrl: aquamanMusic, clickSoundUrl: justiceLeagueSound, fontFamily: "'Aquaman Invite', sans-serif",
     primary: '#00a9c9', secondary: '#004b6b', highlight: '#f4c84a', panel: 'rgba(0, 34, 49, 0.76)',
     panelStrong: 'rgba(0, 25, 38, 0.9)', line: 'rgba(105, 225, 238, 0.28)',
@@ -186,7 +167,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Chamado dos sete mares', age: (age) => `${age} anos em uma aventura oceânica.` },
   }),
   aranhaverso: theme({
-    slug: 'aranhaverso', name: 'Aranhaverso', backgroundUrl: aranhaversoBackground, buttonUrl: milesButton,
+    slug: 'aranhaverso', name: 'Aranhaverso', backgroundUrl: aranhaversoBackground,
     musicUrl: aranhaversoMusic, clickSoundUrl: aranhaversoSound, fontFamily: "'Aranhaverso Invite', sans-serif",
     primary: '#ff2b82', secondary: '#35256f', highlight: '#37dcf5', panel: 'rgba(22, 9, 41, .78)',
     panelStrong: 'rgba(14, 5, 30, .9)', line: 'rgba(55, 220, 245, .28)',
@@ -195,7 +176,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Salto pelo Aranhaverso', age: (age) => `${age} anos entre dimensões e muita aventura.` },
   }),
   batman: theme({
-    slug: 'batman', name: 'Batman', backgroundUrl: batmanBackground, buttonUrl: batmanButton,
+    slug: 'batman', name: 'Batman', backgroundUrl: batmanBackground,
     musicUrl: batmanMusic, clickSoundUrl: batmanSound, fontFamily: "'Batman Invite', sans-serif",
     primary: '#f3cf20', secondary: '#17191d', highlight: '#fff1a0', panel: 'rgba(9, 10, 12, .82)',
     panelStrong: 'rgba(4, 5, 7, .94)', line: 'rgba(243, 207, 32, .25)',
@@ -204,7 +185,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'O sinal foi aceso', age: (age) => `${age} anos protegendo a cidade.` },
   }),
   'capitao-america': theme({
-    slug: 'capitao-america', name: 'Capitão América', backgroundUrl: captainBackground, buttonUrl: avengersButton,
+    slug: 'capitao-america', name: 'Capitão América', backgroundUrl: captainBackground,
     musicUrl: captainMusic, clickSoundUrl: captainSound, fontFamily: "'Captain Invite', sans-serif",
     primary: '#cf2637', secondary: '#173b68', highlight: '#f2f1e9', panel: 'rgba(8, 29, 55, .78)',
     panelStrong: 'rgba(6, 22, 43, .92)', line: 'rgba(255, 255, 255, .22)',
@@ -213,7 +194,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Heróis, avante', age: (age) => `${age} anos de coragem e lealdade.` },
   }),
   flash: theme({
-    slug: 'flash', name: 'Flash', backgroundUrl: flashBackground, buttonUrl: flashButton,
+    slug: 'flash', name: 'Flash', backgroundUrl: flashBackground,
     musicUrl: flashMusic, clickSoundUrl: flashSound, fontFamily: "'Flash Invite', sans-serif",
     primary: '#e31d2b', secondary: '#7c0710', highlight: '#ffd83d', panel: 'rgba(55, 3, 8, .77)',
     panelStrong: 'rgba(42, 2, 6, .91)', line: 'rgba(255, 216, 61, .28)',
@@ -222,7 +203,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'A festa mais rápida do mundo', age: (age) => `${age} anos na velocidade da luz.` },
   }),
   'guardioes-da-galaxia': theme({
-    slug: 'guardioes-da-galaxia', name: 'Guardiões da Galáxia', backgroundUrl: guardiansBackground, buttonUrl: guardiansButton,
+    slug: 'guardioes-da-galaxia', name: 'Guardiões da Galáxia', backgroundUrl: guardiansBackground,
     musicUrl: guardiansMusic, clickSoundUrl: guardiansSound, fontFamily: "'Guardians Invite', sans-serif",
     primary: '#f05a28', secondary: '#43216f', highlight: '#41d3e8', panel: 'rgba(23, 8, 47, .76)',
     panelStrong: 'rgba(14, 5, 35, .91)', line: 'rgba(65, 211, 232, .24)',
@@ -231,7 +212,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Uma festa fora deste mundo', age: (age) => `${age} anos viajando pela galáxia.` },
   }),
   'homem-de-ferro': theme({
-    slug: 'homem-de-ferro', name: 'Homem de Ferro', backgroundUrl: ironManBackground, buttonUrl: ironManButton,
+    slug: 'homem-de-ferro', name: 'Homem de Ferro', backgroundUrl: ironManBackground,
     musicUrl: ironManMusic, clickSoundUrl: ironManSound, fontFamily: "'Iron Man Invite', sans-serif",
     primary: '#c7232d', secondary: '#5a070c', highlight: '#ffc84a', panel: 'rgba(44, 5, 9, .79)',
     panelStrong: 'rgba(31, 3, 6, .92)', line: 'rgba(255, 200, 74, .27)',
@@ -240,7 +221,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Sistema da festa ativado', age: (age) => `${age} anos de genialidade em alta potência.` },
   }),
   'homem-aranha': theme({
-    slug: 'homem-aranha', name: 'Homem-Aranha', backgroundUrl: spiderManBackground, buttonUrl: spiderManButton,
+    slug: 'homem-aranha', name: 'Homem-Aranha', backgroundUrl: spiderManBackground,
     musicUrl: spiderManMusic, clickSoundUrl: spiderSound, fontFamily: "'Spider-Man Invite', sans-serif",
     primary: '#e41f32', secondary: '#700812', highlight: '#56bde8', panel: 'rgba(9, 11, 20, .74)',
     panelStrong: 'rgba(5, 7, 14, .88)', line: 'rgba(255, 255, 255, .14)',
@@ -249,7 +230,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Aniversário em missão', age: (age) => `${age} anos de aventura aracnídea.` },
   }),
   hulk: theme({
-    slug: 'hulk', name: 'Hulk', backgroundUrl: hulkBackground, buttonUrl: hulkButton,
+    slug: 'hulk', name: 'Hulk', backgroundUrl: hulkBackground,
     musicUrl: hulkMusic, clickSoundUrl: hulkSound, fontFamily: "'Hulk Invite', sans-serif",
     primary: '#68b939', secondary: '#392054', highlight: '#b9ff70', panel: 'rgba(21, 38, 13, .8)',
     panelStrong: 'rgba(14, 28, 8, .93)', line: 'rgba(185, 255, 112, .24)',
@@ -258,7 +239,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Hulk festa!', age: (age) => `${age} anos de força para comemorar.` },
   }),
   'jovens-titans': theme({
-    slug: 'jovens-titans', name: 'Jovens Titãs', backgroundUrl: teenTitansBackground, buttonUrl: teenTitansButton,
+    slug: 'jovens-titans', name: 'Jovens Titãs', backgroundUrl: teenTitansBackground,
     musicUrl: teenTitansMusic, clickSoundUrl: teenTitansSound, fontFamily: "'Teen Titans Invite', sans-serif",
     primary: '#ef2f8c', secondary: '#54237b', highlight: '#32d5d2', panel: 'rgba(35, 13, 58, .77)',
     panelStrong: 'rgba(27, 7, 47, .9)', line: 'rgba(50, 213, 210, .27)',
@@ -267,7 +248,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Titãs, juntos!', age: (age) => `${age} anos em uma missão superdivertida.` },
   }),
   ladybug: theme({
-    slug: 'ladybug', name: 'Ladybug', backgroundUrl: ladybugBackground, buttonUrl: ladybugButton,
+    slug: 'ladybug', name: 'Ladybug', backgroundUrl: ladybugBackground,
     musicUrl: ladybugMusic, clickSoundUrl: ladybugSound, fontFamily: "'Ladybug Invite', cursive",
     primary: '#ec1c3b', secondary: '#770315', highlight: '#ffffff', panel: 'rgba(61, 2, 13, .76)',
     panelStrong: 'rgba(43, 1, 9, .91)', line: 'rgba(255, 255, 255, .2)',
@@ -276,7 +257,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Hora de transformar', age: (age) => `${age} anos de magia e coragem.` },
   }),
   'liga-da-justica': theme({
-    slug: 'liga-da-justica', name: 'Liga da Justiça', backgroundUrl: justiceLeagueBackground, buttonUrl: justiceLeagueButton,
+    slug: 'liga-da-justica', name: 'Liga da Justiça', backgroundUrl: justiceLeagueBackground,
     musicUrl: justiceLeagueMusic, clickSoundUrl: justiceLeagueSound, fontFamily: "'Justice League Invite', sans-serif",
     primary: '#275f9f', secondary: '#102b52', highlight: '#d8b34a', panel: 'rgba(8, 25, 48, .79)',
     panelStrong: 'rgba(5, 17, 35, .92)', line: 'rgba(216, 179, 74, .25)',
@@ -285,7 +266,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'A Liga foi convocada', age: (age) => `${age} anos reunindo grandes heróis.` },
   }),
   'miles-morales': theme({
-    slug: 'miles-morales', name: 'Miles Morales', backgroundUrl: milesBackground, buttonUrl: milesButton,
+    slug: 'miles-morales', name: 'Miles Morales', backgroundUrl: milesBackground,
     musicUrl: milesMusic, clickSoundUrl: milesSound, fontFamily: "'Miles Morales Invite', sans-serif",
     primary: '#e51835', secondary: '#111111', highlight: '#21cbe5', panel: 'rgba(8, 8, 12, .82)',
     panelStrong: 'rgba(3, 3, 6, .94)', line: 'rgba(33, 203, 229, .25)',
@@ -294,7 +275,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Todo mundo pode usar a máscara', age: (age) => `${age} anos dando o próprio salto de fé.` },
   }),
   'mulher-maravilha': theme({
-    slug: 'mulher-maravilha', name: 'Mulher-Maravilha', backgroundUrl: wonderWomanBackground, buttonUrl: wonderWomanButton,
+    slug: 'mulher-maravilha', name: 'Mulher-Maravilha', backgroundUrl: wonderWomanBackground,
     musicUrl: wonderWomanMusic, clickSoundUrl: wonderWomanSound, fontFamily: "'Wonder Woman Invite', serif",
     primary: '#bc2334', secondary: '#183969', highlight: '#e8bb45', panel: 'rgba(35, 10, 23, .77)',
     panelStrong: 'rgba(27, 5, 16, .92)', line: 'rgba(232, 187, 69, .3)',
@@ -303,7 +284,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Uma celebração lendária', age: (age) => `${age} anos de verdade, força e coragem.` },
   }),
   'os-incriveis': theme({
-    slug: 'os-incriveis', name: 'Os Incríveis', backgroundUrl: incrediblesBackground, buttonUrl: incrediblesButton,
+    slug: 'os-incriveis', name: 'Os Incríveis', backgroundUrl: incrediblesBackground,
     musicUrl: incrediblesMusic, clickSoundUrl: incrediblesSound, fontFamily: "'Incredibles Invite', sans-serif",
     primary: '#e32820', secondary: '#f07b1d', highlight: '#ffd349', panel: 'rgba(52, 8, 5, .78)',
     panelStrong: 'rgba(35, 4, 3, .92)', line: 'rgba(255, 211, 73, .25)',
@@ -312,7 +293,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Uma família incrível', age: (age) => `${age} anos de poderes extraordinários.` },
   }),
   'pantera-negra': theme({
-    slug: 'pantera-negra', name: 'Pantera Negra', backgroundUrl: blackPantherBackground, buttonUrl: blackPantherButton,
+    slug: 'pantera-negra', name: 'Pantera Negra', backgroundUrl: blackPantherBackground,
     musicUrl: blackPantherMusic, clickSoundUrl: blackPantherSound, fontFamily: "'Black Panther Invite', sans-serif",
     primary: '#7137ad', secondary: '#1b1027', highlight: '#d9d5df', panel: 'rgba(16, 8, 24, .82)',
     panelStrong: 'rgba(9, 4, 15, .94)', line: 'rgba(181, 134, 226, .27)',
@@ -321,7 +302,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Wakanda para sempre', age: (age) => `${age} anos de força e tradição.` },
   }),
   'pj-masks': theme({
-    slug: 'pj-masks', name: 'PJ Masks', backgroundUrl: pjMasksBackground, buttonUrl: pjMasksButton,
+    slug: 'pj-masks', name: 'PJ Masks', backgroundUrl: pjMasksBackground,
     musicUrl: pjMasksMusic, clickSoundUrl: pjMasksSound, fontFamily: "'PJ Masks Invite', sans-serif",
     primary: '#1487db', secondary: '#17386c', highlight: '#54dc72', panel: 'rgba(7, 30, 59, .76)',
     panelStrong: 'rgba(4, 22, 47, .9)', line: 'rgba(84, 220, 114, .25)',
@@ -330,7 +311,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'É hora de ser herói', age: (age) => `${age} anos em uma aventura noturna.` },
   }),
   superman: theme({
-    slug: 'superman', name: 'Superman', backgroundUrl: supermanBackground, buttonUrl: supermanButton,
+    slug: 'superman', name: 'Superman', backgroundUrl: supermanBackground,
     musicUrl: supermanMusic, clickSoundUrl: supermanSound, fontFamily: "'Superman Invite', sans-serif",
     primary: '#d52231', secondary: '#14559a', highlight: '#ffd43d', panel: 'rgba(7, 31, 64, .76)',
     panelStrong: 'rgba(4, 22, 49, .91)', line: 'rgba(255, 212, 61, .26)',
@@ -339,7 +320,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Para o alto e avante', age: (age) => `${age} anos voando rumo à aventura.` },
   }),
   thor: theme({
-    slug: 'thor', name: 'Thor', backgroundUrl: thorBackground, buttonUrl: thorButton,
+    slug: 'thor', name: 'Thor', backgroundUrl: thorBackground,
     musicUrl: thorMusic, clickSoundUrl: thorSound, fontFamily: "'Thor Invite', sans-serif",
     primary: '#3575a9', secondary: '#162d4a', highlight: '#e0b84d', panel: 'rgba(7, 24, 42, .8)',
     panelStrong: 'rgba(4, 16, 30, .93)', line: 'rgba(179, 218, 244, .27)',
@@ -348,7 +329,7 @@ export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
     copy: { heroEyebrow: 'Digno de erguer o martelo', age: (age) => `${age} anos em uma festa de outro reino.` },
   }),
   vingadores: theme({
-    slug: 'vingadores', name: 'Vingadores', backgroundUrl: avengersBackground, buttonUrl: avengersButton,
+    slug: 'vingadores', name: 'Vingadores', backgroundUrl: avengersBackground,
     musicUrl: avengersMusic, clickSoundUrl: avengersSound, fontFamily: "'Avengers Invite', sans-serif",
     primary: '#2d62a3', secondary: '#172b4b', highlight: '#d5dae0', panel: 'rgba(7, 20, 39, .79)',
     panelStrong: 'rgba(4, 13, 29, .93)', line: 'rgba(181, 201, 225, .25)',
