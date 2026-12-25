@@ -154,16 +154,19 @@
         <div class="section-head">
           <span class="section-index">03</span>
           <div>
-            <h2>Ideias de presentes</h2>
-            <p>Sugestões cadastradas no pedido para ajudar os convidados.</p>
+            <h2>{{ hasGiftList ? 'Lista de presentes' : 'Ideias de presentes' }}</h2>
+            <p v-if="hasGiftList">Escolha um presente e avise aqui, para ninguém repetir.</p>
+            <p v-else>Sugestões para ajudar os convidados.</p>
           </div>
         </div>
+
+        <InviteGifts v-if="hasGiftList" :order="order" :public-slug="publicSlug" />
 
         <div v-if="giftIdeas.length" class="gift-grid">
           <span v-for="gift in giftIdeas" :key="gift" class="gift-chip">{{ gift }}</span>
         </div>
 
-        <p v-else class="empty-copy">Nenhuma ideia de presente cadastrada ainda.</p>
+        <p v-else-if="!hasGiftList" class="empty-copy">Nenhuma ideia de presente cadastrada ainda.</p>
       </section>
     </main>
   </section>
@@ -175,6 +178,7 @@ import type { Order } from '@/models/Order';
 import { InvitesService } from '@/services/InvitesService';
 import { buildStreetViewUrl, formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
 import { vFitHeading } from './fitHeading';
+import InviteGifts from './InviteGifts.vue';
 import HeroButton from './buttons/HeroButton.vue';
 import type { SuperheroTheme } from './themes';
 import './superhero-fonts.css';
@@ -226,6 +230,7 @@ const mapRoute = computed(() =>
     ? { name: 'public-invite-map', params: { slug: props.publicSlug } }
     : { name: 'orders-invite-map', params: { id: props.order.id } },
 );
+const hasGiftList = computed(() => Boolean(props.order.giftListUrl || props.order.gifts?.length));
 const giftIdeas = computed(() => parseGiftIdeas(props.order.giftIdeas));
 const streetViewUrl = computed(() => buildStreetViewUrl(props.order));
 const formattedAddress = computed(() => formatOrderAddress(props.order));

@@ -8,6 +8,21 @@ export type OrderRsvp = OrderGuest & {
   createdAt: string;
 };
 
+export type Gift = {
+  id?: string;
+  name: string;
+  url: string;
+};
+
+/** Visão do convidado: sabe que está reservado, mas não por quem. */
+export type PublicGift = Gift & { id: string; claimed: boolean };
+
+/** Visão do dono do convite. */
+export type GiftList = {
+  giftListUrl: string;
+  gifts: Array<Gift & { id: string; claimedBy: string | null }>;
+};
+
 export class Order {
   id?: string;
   name = '';
@@ -23,6 +38,8 @@ export class Order {
   referencePoint = '';
   inviteImageUrl = '';
   giftIdeas = '';
+  giftListUrl = '';
+  gifts: Array<Gift & Partial<PublicGift>> = [];
   possibleGuests: OrderGuest[] = [];
   themeSlug = '';
   themeName?: string | null;

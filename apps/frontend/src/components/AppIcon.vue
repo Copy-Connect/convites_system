@@ -24,6 +24,7 @@ const paths = {
   copy: 'M9 9h11v11H9ZM5 15H4V4h11v1',
   logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   back: 'M19 12H5M11 6l-6 6 6 6',
+  close: 'M6 6l12 12M18 6 6 18',
   phone: 'M7 3h10v18H7ZM11 18h2',
 } as const;
 

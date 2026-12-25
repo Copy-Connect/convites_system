@@ -14,4 +14,16 @@ export const InvitesService = {
       guests,
     });
   },
+  claimGift(slug: string, giftId: string, name: string) {
+    return api.post<{ token: string }>(
+      `/public/invites/${encodeURIComponent(slug)}/gifts/${encodeURIComponent(giftId)}/claim`,
+      { name },
+    );
+  },
+  releaseGift(slug: string, giftId: string, token: string) {
+    return api.post<{ released: boolean }>(
+      `/public/invites/${encodeURIComponent(slug)}/gifts/${encodeURIComponent(giftId)}/release`,
+      { token },
+    );
+  },
 };

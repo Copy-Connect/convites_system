@@ -1,7 +1,9 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { randomInt } from 'crypto';
 import { PaymentStatus } from '../payments/payment.types';
 import { PrismaService } from '../prisma/prisma.service';
+import { normalizeGiftList, normalizeUrl } from './gift-list';
 
 type CreateOrderInput = {
   userId: string;
@@ -19,6 +21,8 @@ type CreateOrderInput = {
   inviteImageUrl?: string;
   themeSlug?: string;
   giftIdeas?: string;
+  giftListUrl?: unknown;
+  gifts?: unknown;
   possibleGuests?: Array<{ name?: string; age?: number }>;
 };
 
@@ -47,6 +51,12 @@ type NormalizedAddress = {
   referencePoint: string;
 };
 
+const ORDER_INCLUDE = {
+  theme: true,
+  payment: true,
+  gifts: { orderBy: { position: 'asc' } },
+} satisfies Prisma.OrderInclude;
+
 @Injectable()
 export class OrdersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -54,7 +64,7 @@ export class OrdersService {
   async list(userId: string) {
     const orders = await this.prisma.order.findMany({
       where: { userId },
-      include: { theme: true, payment: true },
+      include: ORDER_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
 
@@ -70,6 +80,12 @@ export class OrdersService {
     const inviteImageUrl = this.normalizeInviteImage(input.inviteImageUrl);
     const giftIdeas = this.normalizeGiftIdeas(input.giftIdeas);
     const possibleGuests = this.normalizePossibleGuests(input.possibleGuests);
+    const giftListUrl = normalizeUrl(input.giftListUrl);
+    const gifts = normalizeGiftList(input.gifts).map(({ name: giftName, url }, position) => ({
+      name: giftName,
+      url,
+      position,
+    }));
 
     const order = await this.prisma.order.create({
       data: {
@@ -87,13 +103,15 @@ export class OrdersService {
         referencePoint: normalizedAddress.referencePoint,
         inviteImageUrl,
         giftIdeas,
+        giftListUrl,
+        gifts: { create: gifts },
         possibleGuests: JSON.stringify(possibleGuests),
         slug,
         themeId: theme?.id,
         status: 'PENDING',
         amountCents: 1990,
       },
-      include: { theme: true, payment: true },
+      include: ORDER_INCLUDE,
     });
 
     return this.serializeOrder(order);
@@ -102,7 +120,7 @@ export class OrdersService {
   async getById(userId: string, orderId: string) {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, userId },
-      include: { theme: true, payment: true },
+      include: ORDER_INCLUDE,
     });
 
     if (!order) {
@@ -152,6 +170,64 @@ export class OrdersService {
     return order.rsvps;
   }
 
+  async getGiftList(userId: string, orderId: string) {
+    const order = await this.prisma.order.findFirst({
+      where: { id: orderId, userId },
+      select: {
+        giftListUrl: true,
+        gifts: {
+          select: { id: true, name: true, url: true, claimedBy: true },
+          orderBy: { position: 'asc' },
+        },
+      },
+    });
+
+    if (!order) {
+      throw new NotFoundException('Pedido não encontrado');
+    }
+
+    return order;
+  }
+
+  /** Substitui a lista, preservando as reservas dos presentes que continuam nela. */
+  async updateGiftList(
+    userId: string,
+    orderId: string,
+    input: { giftListUrl?: unknown; gifts?: unknown },
+  ) {
+    const giftListUrl = normalizeUrl(input.giftListUrl);
+    const gifts = normalizeGiftList(input.gifts);
+    const current = await this.getGiftList(userId, orderId);
+    const knownIds = new Set(current.gifts.map((gift) => gift.id));
+    const keptIds = gifts.flatMap((gift) => (gift.id && knownIds.has(gift.id) ? [gift.id] : []));
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.order.update({ where: { id: orderId }, data: { giftListUrl } });
+      await tx.gift.deleteMany({ where: { orderId, id: { notIn: keptIds } } });
+
+      for (const [position, { id, name, url }] of gifts.entries()) {
+        const data = { name, url, position };
+        if (id && knownIds.has(id)) {
+          await tx.gift.updateMany({ where: { id, orderId }, data });
+        } else {
+          await tx.gift.create({ data: { ...data, orderId } });
+        }
+      }
+    });
+
+    return this.getGiftList(userId, orderId);
+  }
+
+  /** O dono libera a reserva quando o convidado não consegue mais desfazer. */
+  async releaseGift(userId: string, orderId: string, giftId: string) {
+    await this.prisma.gift.updateMany({
+      where: { id: giftId, order: { id: orderId, userId } },
+      data: { claimedBy: null, claimToken: null, claimedAt: null },
+    });
+
+    return this.getGiftList(userId, orderId);
+  }
+
   private serializeOrder(order: {
     id: string;
     name: string;
@@ -167,6 +243,8 @@ export class OrdersService {
     referencePoint: string;
     inviteImageUrl: string;
     giftIdeas: string;
+    giftListUrl: string;
+    gifts: Array<{ id: string; name: string; url: string; claimedAt: Date | null }>;
     possibleGuests: string;
     slug: string;
     status: string;
@@ -191,6 +269,14 @@ export class OrdersService {
       referencePoint: order.referencePoint,
       inviteImageUrl: order.inviteImageUrl,
       giftIdeas: order.giftIdeas,
+      giftListUrl: order.giftListUrl,
+      // O nome de quem reservou só sai em getGiftList, para a prévia mostrar o que o convidado vê.
+      gifts: order.gifts.map(({ id, name: giftName, url, claimedAt }) => ({
+        id,
+        name: giftName,
+        url,
+        claimed: claimedAt !== null,
+      })),
       possibleGuests: this.parsePossibleGuests(order.possibleGuests),
       slug: order.slug,
       status: order.status,

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { CurrentUser, CurrentUserPayload } from '../auth/current-user';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { OrdersService } from './orders.service';
@@ -32,6 +32,8 @@ export class OrdersController {
       inviteImageUrl?: string;
       themeSlug?: string;
       giftIdeas?: string;
+      giftListUrl?: unknown;
+      gifts?: unknown;
       possibleGuests?: Array<{ name?: string; age?: number }>;
     },
   ) {
@@ -51,6 +53,8 @@ export class OrdersController {
       inviteImageUrl: body.inviteImageUrl,
       themeSlug: body.themeSlug,
       giftIdeas: body.giftIdeas,
+      giftListUrl: body.giftListUrl,
+      gifts: body.gifts,
       possibleGuests: body.possibleGuests,
     });
   }
@@ -63,6 +67,29 @@ export class OrdersController {
   @Get(':id/rsvps')
   listRsvps(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.orders.listRsvps(user.sub, id);
+  }
+
+  @Get(':id/gifts')
+  getGiftList(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.orders.getGiftList(user.sub, id);
+  }
+
+  @Put(':id/gifts')
+  updateGiftList(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+    @Body() body: { giftListUrl?: unknown; gifts?: unknown },
+  ) {
+    return this.orders.updateGiftList(user.sub, id, body ?? {});
+  }
+
+  @Post(':id/gifts/:giftId/release')
+  releaseGift(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+    @Param('giftId') giftId: string,
+  ) {
+    return this.orders.releaseGift(user.sub, id, giftId);
   }
 
   @Post(':id/invite')

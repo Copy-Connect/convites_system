@@ -52,13 +52,15 @@
           <p v-else class="muted">Quem confirmar pelo convite aparece aqui.</p>
         </article>
 
+        <GiftListCard v-if="order.id" :order-id="order.id" />
+
         <article class="card">
           <h2 class="title-sm">Dados da festa</h2>
           <dl>
             <div><dt>Tema</dt><dd>{{ getOrderThemeLabel(order) }}</dd></div>
             <div><dt>Idade</dt><dd>{{ order.age || '--' }}</dd></div>
             <div><dt>Local</dt><dd class="multiline">{{ formatOrderAddress(order) || 'Não informado' }}</dd></div>
-            <div><dt>Presentes</dt><dd>{{ gifts.length ? gifts.join(', ') : 'Nenhuma ideia cadastrada' }}</dd></div>
+            <div v-if="gifts.length"><dt>Ideias de presentes</dt><dd>{{ gifts.join(', ') }}</dd></div>
             <div v-if="order.possibleGuests?.length">
               <dt>Convidados</dt><dd>{{ order.possibleGuests.map(formatGuestLabel).join(', ') }}</dd>
             </div>
@@ -74,6 +76,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
+import GiftListCard from '@/components/GiftListCard.vue';
 import InvitePhone from '@/components/InvitePhone.vue';
 import ShareInvite from '@/components/ShareInvite.vue';
 import type { Order, OrderRsvp } from '@/models/Order';

@@ -50,7 +50,8 @@ model Order {
   complement     String   @default("")
   referencePoint String   @default("")
   inviteImageUrl String   @default("")
-  giftIdeas      String   @default("") // ideias de presentes
+  giftIdeas      String   @default("") // ideias em texto, de convites anteriores à lista de presentes
+  giftListUrl    String   @default("") // lista pronta em uma loja (Amazon, Mercado Livre...)
   possibleGuests String   @default("[]") // lista JSON de convidados sugeridos
   slug           String   @unique      // usado para o link público: /i/<slug>
 
@@ -65,6 +66,22 @@ model Order {
 
   payment        Payment?
   rsvps          Rsvp[]
+  gifts          Gift[]
+}
+
+// presente sugerido, que um convidado pode reservar no link público
+model Gift {
+  id         String    @id @default(cuid())
+  orderId    String
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  name       String
+  url        String    @default("")
+  position   Int
+  claimedBy  String?   // nome de quem reservou; só o dono do convite vê
+  claimToken String?   // permite que só quem reservou desfaça a reserva
+  claimedAt  DateTime?
+
+  @@index([orderId, position])
 }
 
 // presença confirmada pelo convidado no link público

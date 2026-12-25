@@ -91,11 +91,11 @@
       </div>
 
       <div v-show="step === 3" class="panel card">
-        <label class="field">
-          Ideias de presentes (opcional)
-          <textarea v-model.trim="giftIdeas" rows="4" placeholder="Escreva uma ideia por linha" />
-          <small>Os convidados veem esta lista no convite.</small>
-        </label>
+        <div>
+          <h2 class="title-sm">Lista de presentes (opcional)</h2>
+          <p class="lede">Os convidados reservam no convite e ninguém repete presente. Dá para mudar depois.</p>
+        </div>
+        <GiftListEditor v-model="giftList" />
 
         <dl class="review">
           <div>
@@ -150,12 +150,14 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
+import GiftListEditor from '@/components/GiftListEditor.vue';
 import InvitePhone from '@/components/InvitePhone.vue';
 import ThemePicker from '@/components/ThemePicker.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useThemeMusic } from '@/composables/useThemeMusic';
 import { defaultSuperheroThemeSlug, isSuperheroThemeSlug } from '@/invites/superheroes/catalog';
 import { getSuperheroTheme } from '@/invites/superheroes/themes';
+import type { Gift } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
 import { formatOrderAddress, formatZipCode } from '@/utils/orderInvite';
 import { readPhoto } from '@/utils/photo';
@@ -184,7 +186,7 @@ const name = ref('');
 const age = ref<number | ''>('');
 const photo = ref('');
 const photoError = ref('');
-const giftIdeas = ref('');
+const giftList = ref<{ giftListUrl: string; gifts: Gift[] }>({ giftListUrl: '', gifts: [] });
 const address = reactive({
   zipCode: '',
   street: '',
@@ -261,15 +263,14 @@ async function next() {
     return;
   }
 
-  // Uma etapa anterior pode ter sido alterada depois de validada.
-  for (const index of [1, 2]) {
+  // Inclui as etapas anteriores, que podem ter mudado depois de validadas.
+  for (const index of [1, 2, 3]) {
     step.value = index;
     await nextTick();
     if (!isStepValid(index)) {
       return;
     }
   }
-  step.value = steps.length - 1;
   await submit();
 }
 
@@ -285,7 +286,8 @@ async function submit() {
       address: formattedAddress.value,
       inviteImageUrl: photo.value,
       themeSlug: themeSlug.value,
-      giftIdeas: giftIdeas.value,
+      giftListUrl: giftList.value.giftListUrl,
+      gifts: giftList.value.gifts.filter((gift) => gift.name.trim()),
       possibleGuests: [],
     });
     await router.push({ name: 'orders-checkout', params: { id: order.id } });

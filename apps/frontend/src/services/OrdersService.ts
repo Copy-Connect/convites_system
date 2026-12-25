@@ -1,5 +1,5 @@
 import { ApiClient } from './ApiClient';
-import type { Order, OrderRsvp } from '@/models/Order';
+import type { Gift, GiftList, Order, OrderRsvp } from '@/models/Order';
 
 const api = new ApiClient();
 
@@ -30,7 +30,8 @@ export const OrdersService = {
       | 'referencePoint'
       | 'inviteImageUrl'
       | 'themeSlug'
-      | 'giftIdeas'
+      | 'giftListUrl'
+      | 'gifts'
       | 'possibleGuests'
     >,
   ) {
@@ -41,6 +42,15 @@ export const OrdersService = {
   },
   listRsvps(id: string) {
     return api.get<OrderRsvp[]>(`/orders/${id}/rsvps`);
+  },
+  getGiftList(id: string) {
+    return api.get<GiftList>(`/orders/${id}/gifts`);
+  },
+  updateGiftList(id: string, input: { giftListUrl: string; gifts: Gift[] }) {
+    return api.put<GiftList>(`/orders/${id}/gifts`, input);
+  },
+  releaseGift(id: string, giftId: string) {
+    return api.post<GiftList>(`/orders/${id}/gifts/${giftId}/release`);
   },
   generateInvite(id: string) {
     return api.post<{ path: string }>(`/orders/${id}/invite`);
