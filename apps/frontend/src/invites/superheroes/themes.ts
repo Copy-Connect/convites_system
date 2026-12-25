@@ -1,4 +1,5 @@
-import type { SuperheroThemeSlug } from './catalog';
+import { cartoonThemes } from './cartoons';
+import type { CartoonThemeSlug, HeroThemeSlug, SuperheroThemeSlug } from './catalog';
 
 import aquamanBackground from '@/assets/images/Mobile/Super Heróis/Aquaman/bg1.png';
 import aranhaversoBackground from '@/assets/images/Mobile/Super Heróis/AranhaVerso/bg1.png';
@@ -114,7 +115,12 @@ export type SuperheroTheme = {
   };
 };
 
-const desktopBackgrounds: Record<SuperheroThemeSlug, string> = {
+/** O que cada tema informa; as frases que faltarem vêm do texto padrão. */
+export type SuperheroThemeConfig = Omit<SuperheroTheme, 'copy'> & {
+  copy?: Partial<SuperheroTheme['copy']>;
+};
+
+const desktopBackgrounds: Record<HeroThemeSlug, string> = {
   aquaman: aquamanDesktopBackground,
   aranhaverso: aranhaversoDesktopBackground,
   batman: batmanDesktopBackground,
@@ -145,19 +151,21 @@ const commonCopy = {
   confirmation: (name: string) => `Missão confirmada para você. Agora se prepare para a festa de ${name}.`,
 };
 
-function theme(
-  config: Omit<SuperheroTheme, 'copy' | 'desktopBackgroundUrl'> & {
-    copy?: Partial<SuperheroTheme['copy']>;
-  },
-): SuperheroTheme {
-  return {
-    ...config,
-    desktopBackgroundUrl: desktopBackgrounds[config.slug],
-    copy: { ...commonCopy, ...config.copy },
-  };
-}
+const withCopy = (config: SuperheroThemeConfig): SuperheroTheme => ({
+  ...config,
+  copy: { ...commonCopy, ...config.copy },
+});
+
+const theme = (
+  config: Omit<SuperheroThemeConfig, 'desktopBackgroundUrl' | 'slug'> & { slug: HeroThemeSlug },
+) => withCopy({ ...config, desktopBackgroundUrl: desktopBackgrounds[config.slug] });
+
+const cartoons = Object.fromEntries(
+  Object.entries(cartoonThemes).map(([slug, config]) => [slug, withCopy(config)]),
+) as Record<CartoonThemeSlug, SuperheroTheme>;
 
 export const superheroThemes: Record<SuperheroThemeSlug, SuperheroTheme> = {
+  ...cartoons,
   aquaman: theme({
     slug: 'aquaman', name: 'Aquaman', backgroundUrl: aquamanBackground,
     musicUrl: aquamanMusic, clickSoundUrl: aquamanSound, fontFamily: "'Aquaman Invite', sans-serif",

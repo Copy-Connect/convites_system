@@ -1,4 +1,4 @@
-export const superheroThemeOptions = [
+export const heroThemeOptions = [
   { slug: 'aquaman', name: 'Aquaman' },
   { slug: 'aranhaverso', name: 'Aranhaverso' },
   { slug: 'batman', name: 'Batman' },
@@ -20,6 +20,30 @@ export const superheroThemeOptions = [
   { slug: 'thor', name: 'Thor' },
   { slug: 'vingadores', name: 'Vingadores' },
 ] as const;
+
+export const cartoonThemeOptions = [
+  { slug: 'bluey', name: 'Bluey' },
+  { slug: 'bob-esponja', name: 'Bob Esponja' },
+  { slug: 'galinha-pintadinha', name: 'Galinha Pintadinha' },
+  { slug: 'minions', name: 'Minions' },
+  { slug: 'mundo-bita', name: 'Mundo Bita' },
+  { slug: 'patrulha-canina', name: 'Patrulha Canina' },
+  { slug: 'peppa-pig', name: 'Peppa Pig' },
+  { slug: 'scooby-doo', name: 'Scooby-Doo' },
+  { slug: 'turma-da-monica', name: 'Turma da Mônica' },
+] as const;
+
+/** Grupos na ordem em que aparecem para quem escolhe o tema. */
+export const themeGroups = [
+  { id: 'herois', label: 'Super-heróis', themes: heroThemeOptions },
+  { id: 'desenhos', label: 'Desenhos', themes: cartoonThemeOptions },
+] as const;
+
+/** Todos os temas, de todos os grupos. */
+export const superheroThemeOptions = [...heroThemeOptions, ...cartoonThemeOptions] as const;
+
+export type HeroThemeSlug = (typeof heroThemeOptions)[number]['slug'];
+export type CartoonThemeSlug = (typeof cartoonThemeOptions)[number]['slug'];
 
 export type SuperheroThemeSlug = (typeof superheroThemeOptions)[number]['slug'];
 

@@ -3,7 +3,7 @@
     <header class="intro">
       <strong class="brand"><img :src="stickers['aranha-agachado']" alt="" />Convites Premium</strong>
       <h1>A festa começa no convite</h1>
-      <p>Escolha o herói, coloque o nome e envie o link. O convite abre com música e recebe as confirmações.</p>
+      <p>Escolha o personagem, coloque o nome e envie o link. O convite abre com música e recebe as confirmações.</p>
     </header>
 
     <main class="form-side">

@@ -1,7 +1,7 @@
 <template>
   <section class="themes">
     <header>
-      <h1 class="title">Escolha o herói da festa</h1>
+      <h1 class="title">Escolha o tema da festa</h1>
       <p class="lede">Cada tema tem fundo, letra, botão e música próprios. Toque em um para ver.</p>
     </header>
 

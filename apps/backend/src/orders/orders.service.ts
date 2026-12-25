@@ -364,6 +364,15 @@ export class OrdersService {
       'pantera negra': 'pantera-negra',
       pjmask: 'pj-masks',
       'pj masks': 'pj-masks',
+      'bob esponja': 'bob-esponja',
+      'galinha pintadinha': 'galinha-pintadinha',
+      minion: 'minions',
+      'mundo bita': 'mundo-bita',
+      'patrulha canina': 'patrulha-canina',
+      'peppa pig': 'peppa-pig',
+      peppa: 'peppa-pig',
+      'scooby doo': 'scooby-doo',
+      'turma da monica': 'turma-da-monica',
     };
 
     return aliases[normalized] ?? normalized;
@@ -561,6 +570,69 @@ export class OrdersService {
 
   private getThemeCatalog(): Record<string, ThemeCatalogItem> {
     return {
+      bluey: {
+        name: 'Bluey',
+        slug: 'bluey',
+        bgUrl: null,
+        musicUrl: null,
+        fontUrl: null,
+      },
+      'bob-esponja': {
+        name: 'Bob Esponja',
+        slug: 'bob-esponja',
+        bgUrl: null,
+        musicUrl: null,
+        fontUrl: null,
+      },
+      'galinha-pintadinha': {
+        name: 'Galinha Pintadinha',
+        slug: 'galinha-pintadinha',
+        bgUrl: null,
+        musicUrl: null,
+        fontUrl: null,
+      },
+      minions: {
+        name: 'Minions',
+        slug: 'minions',
+        bgUrl: null,
+        musicUrl: null,
+        fontUrl: null,
+      },
+      'mundo-bita': {
+        name: 'Mundo Bita',
+        slug: 'mundo-bita',
+        bgUrl: null,
+        musicUrl: null,
+        fontUrl: null,
+      },
+      'patrulha-canina': {
+        name: 'Patrulha Canina',
+        slug: 'patrulha-canina',
+        bgUrl: null,
+        musicUrl: null,
+        fontUrl: null,
+      },
+      'peppa-pig': {
+        name: 'Peppa Pig',
+        slug: 'peppa-pig',
+        bgUrl: null,
+        musicUrl: null,
+        fontUrl: null,
+      },
+      'scooby-doo': {
+        name: 'Scooby-Doo',
+        slug: 'scooby-doo',
+        bgUrl: null,
+        musicUrl: null,
+        fontUrl: null,
+      },
+      'turma-da-monica': {
+        name: 'Turma da Mônica',
+        slug: 'turma-da-monica',
+        bgUrl: null,
+        musicUrl: null,
+        fontUrl: null,
+      },
       'super-mario': {
         name: 'Super Mario',
         slug: 'super-mario',

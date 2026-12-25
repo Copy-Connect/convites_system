@@ -25,23 +25,29 @@ Uma pasta por tema, com o mesmo nome em imagens, músicas, sons e fontes.
 
 As antigas estão em `apps/frontend/src/assets/fonts/fontes-antigas/`.
 
-### Buscar: 63 temas sem fonte
+### Desenhos: concluído
 
-Não é preciso achar 63 fontes. Cerca de 20 do Google Fonts, livres para uso comercial, cobrem tudo.
+- [x] 9 fontes gratuitas com acentos
+- [x] Licenças em `apps/frontend/src/assets/fonts/desenhos/LICENCAS.md`
+- [ ] Aprovar as fontes dos 9 temas
+
+### Buscar: 54 temas sem fonte
+
+Não é preciso achar 54 fontes. Cerca de 20 do Google Fonts, livres para uso comercial, cobrem tudo.
 São sugestões: teste cada uma com a frase do padrão de entrega.
 
 | Estilo | Fontes sugeridas | Temas |
 |---|---|---|
 | Princesa e conto de fadas | Cinzel Decorative, Great Vibes | Bela e a Fera, Branca de Neve, Cinderela, Rapunzel, Pequena Sereia, Frozen, Encanto, Peach |
-| Infantil arredondada | Fredoka, Baloo 2 | Bluey, Peppa, Galinha Pintadinha, Mundo Bita, Patrulha Canina, Divertida Mente, Minions |
+| Infantil arredondada | Fredoka, Baloo 2 | Divertida Mente |
 | Fofa | Pacifico, Chewy | Hello Kitty, Kuromi, My Melody, Minnie, Kirby, Totoro, Sailor Moon |
-| Cartoon | Luckiest Guy, Lilita One | Mickey, Pateta, Donald, Bob Esponja, Turma da Mônica, Mario (3), Fall Guys, Brawl Stars, Crash, Toy Story |
+| Cartoon | Luckiest Guy, Lilita One | Mickey, Pateta, Donald, Mario (3), Fall Guys, Brawl Stars, Crash, Toy Story |
 | Quadrinhos | Bangers | Aranhaverso, Homem-Aranha, Miles, One Punch Man, One Piece, Naruto, Dragon Ball Z, My Hero Academia |
 | Aventura | Boogaloo, Cinzel | Moana, Stitch, Aladdin, Rei Leão, Zelda, Mulher-Maravilha |
 | Tecnológica | Orbitron, Russo One | Buzz, Among Us, Digimon, Beyblade, Batman, Flash, Guardiões, Aquaman |
 | Impacto | Anton, Black Ops One | Vingadores, Capitão América, Liga da Justiça, Superman, Fortnite, Free Fire, Smash Bros, Jovens Titãs, Os Incríveis, Carros |
 | Pixel | Press Start 2P | Minecraft, Pac-Man, Roblox, Sonic, Pokémon |
-| Terror | Creepster | Scooby-Doo, Luigi's Mansion, Demon Slayer, Jujutsu Kaisen, Yu-Gi-Oh |
+| Terror | Creepster | Luigi's Mansion, Demon Slayer, Jujutsu Kaisen, Yu-Gi-Oh |
 | Faroeste | Rye | Woody |
 
 - [ ] Aprovar a tabela ou indicar trocas
@@ -132,7 +138,7 @@ Opcional: Toy Story e Woody usam o mesmo som; Homem-Aranha e Aranhaverso também
 - [ ] Homem-Aranha: o atual só tem teias, sem o personagem
 - [ ] Crash Bandicoot: já existe, só falta mover `Jogos/bg1.png` para uma pasta própria
 
-### Desktop: 58 de 63 prontos
+### Desktop: 59 de 63 prontos
 
 Ficam em `apps/frontend/src/assets/images/Desktop/<tema>/bg1.webp`, em 1920 x 1080.
 
@@ -182,7 +188,7 @@ Ficam em `apps/frontend/src/assets/images/Desktop/<tema>/bg1.webp`, em 1920 x 10
 - [x] Bluey
 - [x] Bob Esponja
 - [x] Galinha Pintadinha
-- [ ] Minions (trocar: aparece só a perna da vilã, cortada)
+- [x] Minions (perna da vilã removida da imagem)
 - [x] Mundo Bita
 - [x] Patrulha Canina
 - [x] Peppa Pig
@@ -213,14 +219,15 @@ Ficam em `apps/frontend/src/assets/images/Desktop/<tema>/bg1.webp`, em 1920 x 10
 
 ## 5. Botões
 
-Os botões agora são vetoriais e ficam em `apps/frontend/src/invites/superheroes/buttons/art.ts`.
+Os botões agora são vetoriais e ficam em `apps/frontend/src/invites/superheroes/buttons/` (`art.ts` para heróis, `cartoons.ts` para desenhos).
 Os PNGs antigos estão em `apps/frontend/src/assets/images/botoes-antigos/`.
 
 - [x] Heróis: 20 botões exclusivos
 - [ ] Aprovar o estilo e as frases dos 20 botões
 - [ ] Disney: 20 botões
 - [ ] Animes: 15 botões
-- [ ] Desenhos: 9 botões
+- [x] Desenhos: 9 botões exclusivos
+- [ ] Aprovar o estilo e as frases dos 9 botões
 - [ ] Jogos: 19 botões
 
 ## 6. Direitos de uso

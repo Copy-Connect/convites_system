@@ -117,3 +117,58 @@
   src: url('../../assets/fonts/herois/vingadores/CDTBivaque-Regular.ttf') format('truetype');
   font-display: swap;
 }
+
+/* Desenhos */
+@font-face {
+  font-family: 'Bluey Invite';
+  src: url('../../assets/fonts/desenhos/bluey/Zyzol-Bold.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bob Esponja Invite';
+  src: url('../../assets/fonts/desenhos/bob-esponja/SuperStarfish.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Galinha Invite';
+  src: url('../../assets/fonts/desenhos/galinha-pintadinha/MatchaCih.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Minions Invite';
+  src: url('../../assets/fonts/desenhos/minions/titan-one-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mundo Bita Invite';
+  src: url('../../assets/fonts/desenhos/mundo-bita/SuperNugget.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Patrulha Invite';
+  src: url('../../assets/fonts/desenhos/patrulha-canina/luckiest-guy-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Peppa Invite';
+  src: url('../../assets/fonts/desenhos/peppa-pig/SuperChildish.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Scooby Invite';
+  src: url('../../assets/fonts/desenhos/scooby-doo/SuperShake.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Monica Invite';
+  src: url('../../assets/fonts/desenhos/turma-da-monica/SuperJoyful.ttf') format('truetype');
+  font-display: swap;
+}
