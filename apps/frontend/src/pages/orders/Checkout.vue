@@ -17,21 +17,17 @@
         <article class="card stage-card" :class="{ done: paid }">
           <span class="number"><AppIcon v-if="paid" name="check" /><template v-else>1</template></span>
           <div class="stage-body">
-            <h2 class="title-sm">{{ paid ? 'Pagamento confirmado' : 'Pagar com PIX' }}</h2>
+            <h2 class="title-sm">{{ paid ? 'Pagamento confirmado' : 'Pagar o convite' }}</h2>
             <template v-if="!paid">
               <p class="price">{{ formatMoney(order.amountCents) }}</p>
-              <p v-if="paymentStatus === 'FAILED'" class="notice notice-error">
-                O pagamento não foi aprovado. Crie outro convite para tentar de novo.
-              </p>
-              <template v-else-if="payment">
-                <p class="waiting"><i /> Aguardando a confirmação do pagamento</p>
-                <img v-if="payment.qrCodeUrl" class="qr" :src="payment.qrCodeUrl" alt="QR Code do PIX" />
-                <a v-if="payment.checkoutUrl" class="btn btn-primary" :href="payment.checkoutUrl">Abrir pagamento</a>
-                <p class="muted">Esta página se atualiza sozinha. Código: {{ payment.transactionId || payment.id }}</p>
-              </template>
-              <button v-else class="btn btn-primary" type="button" :disabled="busy" @click="createPix">
-                {{ busy ? 'Gerando PIX...' : 'Gerar PIX' }}
+              <p class="muted">Cartão, PIX ou boleto, à vista, na página segura do PagBank.</p>
+              <p v-if="payment" class="waiting"><i /> Aguardando a confirmação do pagamento</p>
+              <button class="btn btn-primary" type="button" :disabled="busy" @click="openPayment">
+                {{ busy ? 'Abrindo o PagBank...' : payment ? 'Abrir pagamento de novo' : 'Ir para o pagamento' }}
               </button>
+              <p v-if="payment" class="muted">
+                Esta página se atualiza sozinha. PIX e cartão costumam confirmar em instantes; o boleto pode levar alguns dias úteis.
+              </p>
             </template>
           </div>
         </article>
@@ -76,18 +72,10 @@ import InvitePhone from '@/components/InvitePhone.vue';
 import ShareInvite from '@/components/ShareInvite.vue';
 import type { Order } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
-import { PaymentsService } from '@/services/PaymentsService';
+import { PaymentsService, type Payment } from '@/services/PaymentsService';
 import { formatMoney, getOrderThemeLabel, getOrderTitle } from '@/utils/orderPresentation';
 import { formatPartySchedule } from '@/utils/partyDate';
 import { getErrorMessage } from '@/utils/requestError';
-
-type Payment = {
-  id: string;
-  status: string;
-  transactionId?: string | null;
-  qrCodeUrl?: string | null;
-  checkoutUrl?: string | null;
-};
 
 const route = useRoute();
 const orderId = String(route.params.id);
@@ -124,12 +112,8 @@ function stopPolling() {
 
 async function pollStatus() {
   try {
-    const status = await PaymentsService.getStatusByOrder(orderId);
-    if (status) {
-      // O QR Code só vem na criação: a consulta não pode apagá-lo.
-      payment.value = { ...payment.value, ...status };
-      paymentStatus.value = status.status;
-    }
+    payment.value = await PaymentsService.getStatusByOrder(orderId);
+    paymentStatus.value = payment.value?.status ?? 'PENDING';
 
     if (paymentStatus.value !== 'PENDING') {
       stopPolling();
@@ -142,7 +126,7 @@ async function pollStatus() {
 
 function startPolling() {
   stopPolling();
-  timer = window.setInterval(pollStatus, 4000);
+  timer = window.setInterval(pollStatus, 5000);
 }
 
 async function run(action: () => Promise<void>, fallback: string) {
@@ -158,12 +142,26 @@ async function run(action: () => Promise<void>, fallback: string) {
   }
 }
 
-const createPix = () =>
+const openPayment = () =>
   run(async () => {
-    payment.value = await PaymentsService.createPix(orderId, order.value?.amountCents ?? 1990);
+    payment.value = await PaymentsService.checkout(orderId);
     paymentStatus.value = payment.value.status;
+
+    const { checkoutUrl, returnsToSite } = payment.value;
+    if (!checkoutUrl) {
+      await loadOrder();
+      return;
+    }
+
     startPolling();
-  }, 'Não foi possível gerar o PIX. Tente de novo.');
+    // Quando o PagBank não traz o cliente de volta, o pagamento abre em outra aba e esta continua aqui.
+    const tab = returnsToSite ? null : window.open(checkoutUrl, '_blank');
+    if (tab) {
+      tab.opener = null;
+    } else {
+      window.location.assign(checkoutUrl);
+    }
+  }, 'Não foi possível abrir o pagamento. Tente de novo.');
 
 const generateInvite = () =>
   run(async () => {
@@ -207,7 +205,6 @@ header { display: grid; gap: 6px; }
 .waiting { display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 700; }
 .waiting i { width: 14px; height: 14px; flex: none; border-radius: 50%; background: var(--pumpkin); animation: pulse 1.2s ease-in-out infinite alternate; }
 @keyframes pulse { to { transform: scale(0.5); opacity: 0.4; } }
-.qr { width: 220px; }
 .stage { display: grid; justify-items: center; gap: 22px; padding: 28px 24px; border-radius: 32px; background: var(--grape-700); }
 .stage .btn-soft { --edge: var(--grape-300); }
 .stage-phone { width: min(230px, 34vh); }

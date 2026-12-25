@@ -18,16 +18,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { ApiClient } from '@/services/ApiClient';
+import { PaymentsService, type Payment } from '@/services/PaymentsService';
 import { stickers } from '@/utils/artwork';
 import { formatMoney } from '@/utils/orderPresentation';
 
-type Payment = { orderId: string; amountCents?: number; status: 'PENDING' | 'PAID' | 'FAILED' };
-
 const route = useRoute();
-const api = new ApiClient();
-const transactionId = route.query.transaction_id || route.query.tid;
-const orderId = route.query.order_id || route.query.orderId || route.query.reference;
+const orderId = String(route.query.order_id || route.query.orderId || route.query.reference || '');
 
 const payment = ref<Payment | null>(null);
 const checked = ref(false);
@@ -54,10 +50,7 @@ const view = computed(() => {
 
 async function poll() {
   try {
-    payment.value = await api.get<Payment | null>('/payments/status', {
-      transaction_id: transactionId,
-      order_id: orderId,
-    });
+    payment.value = await PaymentsService.getStatusByOrder(orderId);
     failed.value = false;
     checked.value = true;
     if (payment.value && payment.value.status !== 'PENDING') {
@@ -69,7 +62,7 @@ async function poll() {
 }
 
 onMounted(() => {
-  if (!transactionId && !orderId) {
+  if (!orderId) {
     checked.value = true;
     return;
   }

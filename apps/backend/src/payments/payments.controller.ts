@@ -1,31 +1,36 @@
-import { Controller, Post, Get, Body, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Post, Query, UseGuards } from '@nestjs/common';
+import { CurrentUser, CurrentUserPayload } from '../auth/current-user';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { PaymentsService } from './payments.service';
-import { CheckoutInput, PaymentMethod } from './payment.types';
-
 
 @Controller('payments')
 export class PaymentsController {
   constructor(private readonly payments: PaymentsService) {}
 
-// no controller, só pra diagnosticar
-@Post('checkout')
-async checkout(@Body() body: CheckoutInput) {
-  console.log('checkout body:', body, typeof body.amountCents);
-  const { orderId, amountCents, method } = body;
-  return this.payments.checkout({ orderId, amountCents, method });
-}
-
-
-  @Get('status')
-  async status(
-    @Query('transaction_id') transactionId?: string,
-    @Query('order_id')      orderId?: string,
-  ) {
-    return this.payments.getStatus({ transactionId, orderId });
+  @UseGuards(JwtAuthGuard)
+  @Post('checkout')
+  checkout(@CurrentUser() user: CurrentUserPayload, @Body() body: { orderId?: unknown }) {
+    return this.payments.checkout(user.sub, this.requireOrderId(body?.orderId));
   }
 
-  @Post('pagseguro/notify')
-  async notify(@Body() payload: any) {
+  @UseGuards(JwtAuthGuard)
+  @Get('status')
+  async status(@CurrentUser() user: CurrentUserPayload, @Query('order_id') orderId?: unknown) {
+    // Resposta sempre em JSON, também quando ainda não há pagamento.
+    return { payment: await this.payments.getStatus(user.sub, this.requireOrderId(orderId)) };
+  }
+
+  @Post('pagbank/notify')
+  @HttpCode(200)
+  notify(@Body() payload: unknown) {
     return this.payments.handleWebhook(payload);
+  }
+
+  private requireOrderId(value: unknown): string {
+    if (typeof value !== 'string' || !value.trim()) {
+      throw new BadRequestException('Informe o pedido');
+    }
+
+    return value.trim();
   }
 }

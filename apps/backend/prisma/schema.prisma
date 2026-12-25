@@ -100,10 +100,12 @@ model Rsvp {
 }
 
 model Payment {
-  id            String   @id @default(cuid())
-  method        String
-  status        String   @default("PENDING")
-  transactionId String   @unique
+  id            String    @id @default(cuid())
+  method        String    // CHECKOUT até o cliente pagar; depois PIX, CREDIT_CARD, DEBIT_CARD, BOLETO...
+  status        String    @default("PENDING")
+  transactionId String    @unique // código do checkout no PagBank (CHEC_...)
+  checkoutUrl   String    @default("") // página de pagamento do PagBank
+  expiresAt     DateTime? // validade da página de pagamento
   amountCents   Int
   orderId       String   @unique
   createdAt     DateTime @default(now())

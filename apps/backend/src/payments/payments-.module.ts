@@ -1,14 +1,19 @@
-// src/payments/payments.module.ts
 import { Module } from '@nestjs/common';
-import { PaymentsService } from './payments.service';
-import { PagSeguroGateway } from './gateway/pagseguro.gateway';
-import { PrismaService } from '../prisma/prisma.service';
+import { JwtModule } from '@nestjs/jwt';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PrismaModule } from '../prisma/prisma.module';
+import { PagBankGateway } from './gateway/pagbank.gateway';
 import { PaymentsController } from './payments.controller';
-
+import { PaymentsService } from './payments.service';
 
 @Module({
+  imports: [
+    PrismaModule,
+    JwtModule.register({
+      secret: process.env.JWT_SECRET ?? 'dev-secret-change-me',
+    }),
+  ],
   controllers: [PaymentsController],
-  providers: [PaymentsService, PagSeguroGateway, PrismaService],
-  exports: [PaymentsService],
+  providers: [PaymentsService, PagBankGateway, JwtAuthGuard],
 })
 export class PaymentsModule {}

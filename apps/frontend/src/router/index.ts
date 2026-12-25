@@ -8,11 +8,13 @@ const routes: RouteRecordRaw[] = [
     path: '/pagseguro/return',
     name: 'pagseguro-return',
     component: () => import('@/pages/PagSeguroReturn.vue'),
+    meta: { requiresAuth: true },
   },
   {
     path: '/pagamento/retorno',
     name: 'payment-return',
     component: () => import('@/pages/PagSeguroReturn.vue'),
+    meta: { requiresAuth: true },
   },
   {
     path: '/i/:slug',

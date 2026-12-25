@@ -1,26 +1,22 @@
-export type PaymentMethod = 'PIX' | 'CARD';
-
 export enum PaymentStatus {
   PENDING = 'PENDING',
   PAID = 'PAID',
   FAILED = 'FAILED',
-  
 }
 
 export type CheckoutInput = {
   orderId: string;
   amountCents: number;
-  method: PaymentMethod;
 };
 
-export type GatewayTx = {
+export type GatewayCheckout = {
   id: string;
-  status: PaymentStatus;
-  checkoutUrl?: string | null;
-  qrCodeUrl?: string | null;
+  url: string;
+  expiresAt: Date;
 };
 
-export type CheckoutOutput = {
-  id: string;
-  status: PaymentStatus;
+/** Cobrança já paga, confirmada pela API do PagBank. */
+export type PaidCharge = {
+  method: string;
+  amountCents: number;
 };

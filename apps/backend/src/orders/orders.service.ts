@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomInt } from 'crypto';
+import { getInvitePriceCents } from '../payments/payment.config';
 import { PaymentStatus } from '../payments/payment.types';
 import { PrismaService } from '../prisma/prisma.service';
 import { normalizeGiftList, normalizeUrl } from './gift-list';
@@ -115,7 +116,7 @@ export class OrdersService {
         slug,
         themeId: theme?.id,
         status: 'PENDING',
-        amountCents: 1990,
+        amountCents: getInvitePriceCents(),
       },
       include: ORDER_INCLUDE,
     });
@@ -302,7 +303,8 @@ export class OrdersService {
       possibleGuests: this.parsePossibleGuests(order.possibleGuests),
       slug: order.slug,
       status: order.status,
-      amountCents: order.amountCents,
+      // Enquanto não foi pago, vale o preço atual.
+      amountCents: order.payment?.status === PaymentStatus.PAID ? order.amountCents : getInvitePriceCents(),
       themeSlug: order.theme?.slug ?? '',
       themeName: order.theme?.name ?? null,
       paymentStatus: order.payment?.status ?? null,
