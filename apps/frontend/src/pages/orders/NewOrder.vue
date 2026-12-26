@@ -378,6 +378,7 @@ dialog.stage[open] { animation: rise 320ms var(--spring); }
 }
 @media (max-width: 860px) {
   .actions { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .typing .actions { position: static; }
 }
 @media (max-width: 560px) {
   .steps { gap: 6px; }

@@ -16,7 +16,7 @@ export type Payment = {
   cardInReview: boolean;
 };
 
-export type Payer = { name: string; taxId: string };
+export type Payer = { name: string; taxId: string; email?: string };
 
 export const PaymentsService = {
   /** Abre a cobrança ou devolve a que já está aberta. O preço é definido pela API. */

@@ -78,8 +78,9 @@ const style = computed(() => ({
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   justify-items: center;
-  gap: 4cqw;
-  padding: 7cqw;
+  gap: 2.6cqw;
+  /* Como no convite: tudo no alto, e os personagens livres embaixo. */
+  padding: 5cqw 7cqw 84cqw;
   color: #fff;
   text-align: center;
   background-position: center;
@@ -111,18 +112,18 @@ const style = computed(() => ({
 h3 {
   margin: 0;
   font-family: var(--theme-font);
-  font-size: 15cqw;
+  font-size: 13cqw;
   font-weight: 400;
   line-height: 1.1;
   text-wrap: balance;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
 }
 
-p { margin: 0; max-width: 24ch; font-size: 5.2cqw; line-height: 1.35; text-shadow: 0 1px 6px #000; }
+p { margin: 0; max-width: 24ch; font-size: 4.8cqw; line-height: 1.3; text-shadow: 0 1px 6px #000; }
 p.when { font-weight: 800; text-wrap: balance; }
 .when::first-letter { text-transform: uppercase; }
-.photo { width: 40cqw; aspect-ratio: 1; object-fit: cover; border: 3px solid #fff; border-radius: var(--photo-radius); }
-.button { width: 92%; padding: 0; background: none; }
+.photo { order: -1; width: 32cqw; aspect-ratio: 1; object-fit: cover; border: 3px solid #fff; border-radius: var(--photo-radius); }
+.button { width: 66%; padding: 0; background: none; }
 
 .still :deep(.hb-svg *) { animation-play-state: paused; }
 

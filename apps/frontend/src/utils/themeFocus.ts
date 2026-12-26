@@ -85,3 +85,13 @@ export const themeFocus: Record<string, [number, number, number, number]> = {
   'yu-gi-oh': [35, 63, 63, 97],
   zelda: [20, 55, 79, 94],
 };
+
+/** Altura da tela, em %, em que os personagens começam. O limite garante espaço para a foto, o texto e o botão do convite. */
+export function getCharacterTop(slug: string): number {
+  return Math.min(62, Math.max(56, themeFocus[slug]?.[1] ?? 56));
+}
+
+/** Nestes fundos os rostos ficam no meio da tela: o botão do convite desce para o pé. */
+export function hasFacesInMiddle(slug: string): boolean {
+  return slug === 'scooby-doo' || slug === 'sailor-moon';
+}

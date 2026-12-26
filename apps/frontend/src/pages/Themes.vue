@@ -58,6 +58,7 @@ header { grid-column: 1 / -1; display: grid; gap: 8px; }
 @media (max-width: 860px) {
   .themes { grid-template-columns: minmax(0, 1fr); }
   .stage { position: fixed; z-index: 10; top: auto; right: 10px; bottom: calc(80px + env(safe-area-inset-bottom)); left: 10px; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; padding: 12px 14px; border-radius: 24px; }
+  .typing .stage { display: none; }
   .stage-phone { width: 76px; }
   .stage-copy { grid-template-columns: 1fr 1fr; align-content: center; gap: 12px 9px; text-align: left; }
   .stage-copy h2, .music-note { grid-column: 1 / -1; }

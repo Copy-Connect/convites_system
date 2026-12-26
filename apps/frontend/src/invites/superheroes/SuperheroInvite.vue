@@ -1,7 +1,7 @@
 <template>
   <section
     class="invite-preview"
-    :class="[`theme-${theme.visual}`, { 'background-ready': backgroundReady, 'is-entry': !inviteOpen }]"
+    :class="[`theme-${theme.visual}`, { 'background-ready': backgroundReady, 'is-entry': !inviteOpen, 'button-low': hasFacesInMiddle(theme.slug) }]"
     :style="pageStyle"
   >
     <div class="overlay" />
@@ -183,6 +183,7 @@ import { InvitesService } from '@/services/InvitesService';
 import { useStreetView } from '@/composables/useStreetView';
 import { formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
 import { formatPartySchedule } from '@/utils/partyDate';
+import { getCharacterTop, hasFacesInMiddle } from '@/utils/themeFocus';
 import { vFitHeading } from './fitHeading';
 import InviteDate from './InviteDate.vue';
 import InviteGifts from './InviteGifts.vue';
@@ -232,6 +233,7 @@ const pageStyle = computed(() => ({
   '--theme-photo-radius': props.theme.photoRadius,
   '--theme-heading-tracking': props.theme.headingTracking,
   '--theme-bg-position': props.theme.backgroundPosition,
+  '--character-top': `${getCharacterTop(props.theme.slug)}dvh`,
 }));
 
 const mapRoute = computed(() =>
@@ -958,19 +960,11 @@ onUnmounted(() => {
   }
 }
 
-/* Em pé, o personagem fica na metade de baixo: texto e foto em cima, botão no rodapé. */
+/* Em pé, o fundo escurece só atrás do texto; o personagem fica na metade de baixo. */
 @media (max-width: 767px), (orientation: portrait) {
   .is-entry .overlay {
     background: linear-gradient(180deg, var(--theme-panel-strong), var(--theme-panel) 42%, transparent 74%);
     opacity: 0.8;
-  }
-
-  .entry-screen {
-    grid-template-rows: auto auto 1fr;
-  }
-
-  .entry-button {
-    align-self: end;
   }
 }
 
@@ -1170,29 +1164,55 @@ onUnmounted(() => {
   text-shadow: 0 1px 3px #000, 0 0 12px rgba(0, 0, 0, 0.9), 0 0 22px rgba(0, 0, 0, 0.7);
 }
 
-/* Em pé, texto e foto ficam acima de 62% da tela: dali para baixo aparece o rosto do personagem. */
+/* Em pé: foto, texto e botão ficam no alto, e os personagens aparecem inteiros embaixo. */
 @media (max-width: 767px), (orientation: portrait) {
   .entry-screen {
-    gap: 1.6vh;
-    padding-top: max(2.6vh, env(safe-area-inset-top));
+    grid-template-rows: none;
+    align-content: safe center;
+    height: 100vh;
+    height: 100dvh;
+    gap: 1.5vh;
+    padding-top: max(2vh, env(safe-area-inset-top));
+    padding-bottom: calc(100vh - var(--character-top));
+    padding-bottom: calc(100dvh - var(--character-top));
+  }
+
+  .entry-photo-wrap {
+    order: -1;
+    width: min(17vh, 46vw);
+  }
+
+  .background-ready .reveal-photo {
+    animation-delay: 1.35s;
+  }
+
+  .background-ready .reveal-copy {
+    animation-delay: 1.5s;
   }
 
   .entry-copy {
-    gap: 1.1vh;
+    align-self: auto;
+    gap: 0.9vh;
   }
 
   .entry-copy h1 {
-    font-size: clamp(2.3rem, min(13vw, 6.6vh), 5.4rem);
+    font-size: clamp(2rem, min(13vw, 6vh), 5.4rem);
   }
 
   .entry-copy p {
     font-size: 0.97rem;
-    line-height: 1.4;
+    line-height: 1.35;
     text-wrap: balance;
   }
 
-  .entry-photo-wrap {
-    width: min(16.5vh, 46vw);
+  .entry-button {
+    align-self: auto;
+    width: min(270px, 32vh, 100%);
+  }
+
+  .button-low .entry-button {
+    position: absolute;
+    bottom: max(3vh, env(safe-area-inset-bottom));
   }
 }
 </style>

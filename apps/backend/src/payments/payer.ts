@@ -2,6 +2,18 @@ import { BadRequestException } from '@nestjs/common';
 
 export type Payer = { name: string; taxId: string };
 
+/** Outro e-mail para o recibo, quando o PagBank não aceita o da conta. */
+export function parsePayerEmail(value: unknown, accountEmail: string): string {
+  if (value === undefined || value === '') {
+    return accountEmail;
+  }
+  if (typeof value !== 'string' || value.length > 60 || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(value.trim())) {
+    throw new BadRequestException('Confira o e-mail do recibo');
+  }
+
+  return value.trim().toLowerCase();
+}
+
 /** Quem paga. O CPF é exigido pelo PagBank: vai direto para ele e não fica guardado aqui. */
 export function parsePayer(rawName: unknown, rawTaxId: unknown): Payer {
   const name = typeof rawName === 'string' ? rawName.trim().replace(/\s+/g, ' ') : '';

@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { PagBankGateway } from './gateway/pagbank.gateway';
-import { parsePayer } from './payer';
+import { parsePayer, parsePayerEmail } from './payer';
 import { getInvitePriceCents, isDirectPaymentEnabled } from './payment.config';
 import { AttemptStatus, ChargeResult, PaymentStatus } from './payment.types';
 import { cardInReview, PaymentsService } from './payments.service';
@@ -13,7 +13,7 @@ const PIX_MARGIN_MS = 5 * MINUTE;
 // Freia quem usa o site para testar cartões roubados.
 const MAX_CARD_ATTEMPTS_PER_DAY = 10;
 
-type PixInput = { orderId: string; name?: unknown; taxId?: unknown };
+type PixInput = { orderId: string; name?: unknown; taxId?: unknown; email?: unknown };
 type CardInput = PixInput & { encryptedCard?: unknown };
 
 /** Pix e cartão de crédito pagos na janela do próprio site. */
@@ -31,9 +31,9 @@ export class DirectPaymentsService {
     return this.gateway.getCardKey();
   }
 
-  payWithPix(userId: string, { orderId, name, taxId }: PixInput) {
+  payWithPix(userId: string, { orderId, name, taxId, email: receiptEmail }: PixInput) {
     return this.once(orderId, async () => {
-      const email = await this.requirePayable(userId, orderId);
+      const email = parsePayerEmail(receiptEmail, await this.requirePayable(userId, orderId));
       const amountCents = getInvitePriceCents();
       const open = await this.prisma.paymentAttempt.findFirst({
         where: {
@@ -59,14 +59,14 @@ export class DirectPaymentsService {
     });
   }
 
-  payWithCard(userId: string, { orderId, name, taxId, encryptedCard }: CardInput) {
+  payWithCard(userId: string, { orderId, name, taxId, email: receiptEmail, encryptedCard }: CardInput) {
     return this.once(orderId, async () => {
       if (typeof encryptedCard !== 'string' || !/^[A-Za-z0-9+/=]{100,2000}$/.test(encryptedCard)) {
         throw new BadRequestException('Confira os dados do cartão');
       }
 
       const payer = parsePayer(name, taxId);
-      const email = await this.requirePayable(userId, orderId);
+      const email = parsePayerEmail(receiptEmail, await this.requirePayable(userId, orderId));
       await this.checkCardAttempts(userId, orderId);
 
       const amountCents = getInvitePriceCents();

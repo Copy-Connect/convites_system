@@ -54,6 +54,11 @@
             <small>O PagBank exige o CPF para fazer a cobrança. O ConviPlay não guarda.</small>
           </label>
 
+          <label v-if="askEmail" class="field">
+            Outro e-mail para o recibo
+            <input v-model.trim="email" type="email" autocomplete="email" maxlength="60" required />
+          </label>
+
           <p v-if="error || otherError" class="notice notice-error" role="alert">{{ error || otherError }}</p>
           <button class="btn btn-primary btn-block" :disabled="sending || busy">{{ submitLabel }}</button>
         </form>
@@ -76,7 +81,7 @@ import { PaymentsService, type Payment } from '@/services/PaymentsService';
 import { useAuthStore } from '@/stores/auth';
 import { formatMoney } from '@/utils/orderPresentation';
 import { encryptCard, loadPagBank } from '@/utils/pagbank';
-import { getErrorMessage } from '@/utils/requestError';
+import { getErrorMessage, isPayerEmailRefused } from '@/utils/requestError';
 
 const props = defineProps<{ orderId: string; amountCents: number; payment: Payment | null; busy: boolean; otherError: string }>();
 const emit = defineEmits<{ change: [payment: Payment]; other: []; close: [] }>();
@@ -85,6 +90,8 @@ const dialog = ref<HTMLDialogElement>();
 const method = ref<'pix' | 'card'>('pix');
 const name = ref(useAuthStore().user?.name ?? '');
 const taxId = ref('');
+const email = ref('');
+const askEmail = ref(false);
 const card = reactive({ number: '', expiry: '', securityCode: '' });
 const sending = ref(false);
 const error = ref('');
@@ -169,7 +176,7 @@ async function submit() {
   error.value = '';
 
   try {
-    const payer = { name: name.value, taxId: taxId.value };
+    const payer = { name: name.value, taxId: taxId.value, ...(askEmail.value && { email: email.value }) };
     const payment =
       method.value === 'pix'
         ? await PaymentsService.payWithPix(props.orderId, payer)
@@ -177,6 +184,7 @@ async function submit() {
     clearCard();
     emit('change', payment);
   } catch (requestError) {
+    askEmail.value ||= isPayerEmailRefused(requestError);
     const local = requestError instanceof Error && !('response' in requestError) && !('isAxiosError' in requestError);
     error.value = local
       ? requestError.message

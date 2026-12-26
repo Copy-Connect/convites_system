@@ -105,6 +105,8 @@ async function logout() {
 .content { width: min(1240px, 100%); margin: 0 auto; padding: 32px 24px 70px; }
 
 @media (max-width: 860px) {
+  /* A navegação de baixo fica dentro do topo: com ele preso à tela, o iPhone move as duas durante a rolagem. */
+  .bar { position: static; }
   .bar-inner { justify-content: space-between; min-height: 60px; padding: 0 16px; }
   .brand { --logo-height: 34px; }
   .content { padding: 20px 16px 48px; }
@@ -114,6 +116,7 @@ async function logout() {
 
   /* No celular a navegação fica ao alcance do polegar. */
   .nav { position: fixed; z-index: 20; inset: auto 0 0; justify-content: space-around; gap: 2px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--grape-900); }
+  .typing .nav { display: none; }
   .nav a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 54px; padding: 0 4px; font-size: 0.8rem; white-space: nowrap; }
   .nav a.create { margin: 0; }
 }

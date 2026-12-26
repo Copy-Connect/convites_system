@@ -228,7 +228,11 @@ export class PagBankGateway {
     if (error instanceof PagBankError && error.status === 400) {
       this.logger.warn(error.message);
       if (error.message.includes('customer.email')) {
-        return new BadRequestException('O PagBank não aceitou o e-mail desta conta. Ele não pode ser o mesmo de quem recebe o pagamento');
+        return new BadRequestException({
+          statusCode: 400,
+          code: 'PAYER_EMAIL_REFUSED',
+          message: 'O PagBank não aceitou este e-mail. Informe outro para receber o recibo. Ele não pode ser o de quem recebe o pagamento',
+        });
       }
       return new BadRequestException('O PagBank não aceitou os dados. Confira o nome, o CPF e o cartão');
     }

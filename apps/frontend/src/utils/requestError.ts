@@ -8,6 +8,11 @@ export function getErrorMessage(error: unknown, fallback: string): string {
   return message && !/^(internal server error|not found)$/i.test(message) ? message : fallback;
 }
 
+/** O PagBank recusou o e-mail da conta, por exemplo por ser o mesmo de quem recebe. */
+export function isPayerEmailRefused(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.data?.code === 'PAYER_EMAIL_REFUSED';
+}
+
 /** A senha está certa, mas falta abrir o link enviado por e-mail. Falha no envio conta como erro comum. */
 export function isEmailNotConfirmed(error: unknown): boolean {
   const data = isAxiosError(error) ? error.response?.data : null;
