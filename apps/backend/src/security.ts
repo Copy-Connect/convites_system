@@ -4,7 +4,7 @@ import rateLimit, { type Options } from 'express-rate-limit';
 import helmet from 'helmet';
 
 const MINUTE = 60_000;
-const NOTIFICATION_PATH = '/api/payments/pagbank/notify';
+const NOTIFICATION_PATHS = ['/api/payments/pagbank/notify', '/api/payments/mercadopago/notify'];
 const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
 /** Diz ao navegador o que a página pode carregar: um código estranho que apareça nela não roda nem envia dados. */
@@ -43,9 +43,9 @@ export function protectBrowser(app: NestExpressApplication) {
       response.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
 
-    // Outro site não pode agir em nome de quem está com a conta aberta. O aviso do PagBank vem de um servidor.
+    // Outro site não pode agir em nome de quem está com a conta aberta. Os avisos de pagamento vêm de um servidor.
     const fromAnotherSite = ['cross-site', 'same-site'].includes(String(request.headers['sec-fetch-site']));
-    if (fromAnotherSite && !READ_METHODS.includes(request.method) && request.path !== NOTIFICATION_PATH) {
+    if (fromAnotherSite && !READ_METHODS.includes(request.method) && !NOTIFICATION_PATHS.includes(request.path)) {
       response.status(403).json({ statusCode: 403, message: 'Pedido recusado por segurança' });
       return;
     }

@@ -21,17 +21,17 @@
             <template v-if="!paid">
               <p class="price">{{ formatMoney(order.amountCents) }}</p>
               <p class="muted">
-                {{ direct ? 'Pix ou cartão de crédito, à vista, sem sair do ConviPlay.' : 'Cartão, Pix ou boleto, à vista, na página segura do PagBank.' }}
+                {{ direct ? 'Pix ou cartão de crédito, à vista, sem sair do ConviPlay.' : `Pix, cartão ou boleto, à vista, na página segura do ${providerName}.` }}
               </p>
               <p v-if="waiting" class="waiting"><i /> {{ payment?.cardInReview ? 'Pagamento em análise no PagBank' : 'Aguardando a confirmação do pagamento' }}</p>
               <button v-if="direct" class="btn btn-primary" type="button" :disabled="busy" @click="paying = true">
                 {{ payment?.pix ? 'Ver o código Pix' : 'Pagar agora' }}
               </button>
               <button v-else class="btn btn-primary" type="button" :disabled="busy" @click="openPayment">
-                {{ busy ? 'Abrindo o PagBank...' : waiting ? 'Abrir pagamento de novo' : 'Ir para o pagamento' }}
+                {{ busy ? `Abrindo o ${providerName}...` : waiting ? 'Abrir pagamento de novo' : 'Ir para o pagamento' }}
               </button>
               <p v-if="waiting" class="muted">
-                Esta página se atualiza sozinha. Pix e cartão costumam confirmar em instantes; o boleto pode levar alguns dias úteis.
+                Já pagou? Não precisa pagar de novo. Esta página se atualiza sozinha. Pix e cartão costumam confirmar em instantes; o boleto pode levar alguns dias úteis.
               </p>
             </template>
           </div>
@@ -90,7 +90,7 @@ import PaymentDialog from '@/components/PaymentDialog.vue';
 import ShareInvite from '@/components/ShareInvite.vue';
 import type { Order } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
-import { PaymentsService, type Payment } from '@/services/PaymentsService';
+import { PaymentsService, type Payment, type PaymentProvider } from '@/services/PaymentsService';
 import { formatMoney, getOrderThemeLabel, getOrderTitle } from '@/utils/orderPresentation';
 import { formatPartySchedule } from '@/utils/partyDate';
 import { getErrorMessage } from '@/utils/requestError';
@@ -104,11 +104,13 @@ const paymentStatus = ref('PENDING');
 const loadError = ref('');
 const error = ref('');
 const busy = ref(false);
-const direct = ref(true);
+const direct = ref(false);
+const provider = ref<PaymentProvider>('mercadopago');
 const paying = ref(false);
 const celebrate = ref(false);
 let timer: number | undefined;
 
+const providerName = computed(() => (provider.value === 'pagbank' ? 'PagBank' : 'Mercado Pago'));
 const paid = computed(() => paymentStatus.value === 'PAID');
 const ready = computed(() => paid.value && order.value?.status === 'GENERATED');
 /** Existe uma cobrança aberta que o cliente ainda pode pagar. */
@@ -136,6 +138,7 @@ async function pollStatus() {
   try {
     const status = await PaymentsService.getStatus(orderId);
     direct.value = status.direct;
+    provider.value = status.provider;
     await updatePayment(status.payment);
   } catch {
     // Falha passageira: a próxima consulta tenta de novo.
@@ -184,7 +187,7 @@ const openPayment = () =>
     }
 
     startPolling();
-    // Quando o PagBank não traz o cliente de volta, o pagamento abre em outra aba e esta continua aqui.
+    // Quando a página de pagamento não traz o cliente de volta, o pagamento abre em outra aba e esta continua aqui.
     const tab = returnsToSite ? null : window.open(checkoutUrl, '_blank');
     if (tab) {
       tab.opener = null;

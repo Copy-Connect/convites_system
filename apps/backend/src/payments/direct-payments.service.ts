@@ -89,7 +89,7 @@ export class DirectPaymentsService {
   /** Dois cliques seguidos não podem gerar duas cobranças. */
   private async once<T>(orderId: string, action: () => Promise<T>): Promise<T> {
     if (!isDirectPaymentEnabled()) {
-      throw new BadRequestException('Use a página do PagBank para pagar');
+      throw new BadRequestException('Atualize a página para pagar');
     }
     if (this.running.has(orderId)) {
       throw new ConflictException('Já estamos processando este pagamento. Aguarde um instante');

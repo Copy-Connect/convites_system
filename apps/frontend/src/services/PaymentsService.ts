@@ -7,14 +7,17 @@ export type Payment = {
   status: 'PENDING' | 'PAID' | 'FAILED';
   method: string;
   amountCents: number;
-  /** Página de pagamento do PagBank. */
+  /** Página de pagamento, fora do site. */
   checkoutUrl: string | null;
-  /** O PagBank traz o cliente de volta ao site depois de pagar. */
+  /** Quem recebe traz o cliente de volta ao site depois de pagar. */
   returnsToSite: boolean;
   /** Código Pix aberto, que ainda pode ser pago. */
   pix: { code: string; expiresAt: string } | null;
   cardInReview: boolean;
 };
+
+/** Quem recebe os pagamentos novos. */
+export type PaymentProvider = 'mercadopago' | 'pagbank';
 
 export type Payer = { name: string; taxId: string; email?: string };
 
@@ -26,9 +29,9 @@ export const PaymentsService = {
   async getStatusByOrder(orderId: string) {
     return (await this.getStatus(orderId)).payment;
   },
-  /** direct: o site aceita Pix e cartão sem abrir a página do PagBank. */
+  /** direct: o site aceita Pix e cartão sem abrir outra página. */
   getStatus(orderId: string) {
-    return api.get<{ payment: Payment | null; direct: boolean }>('/payments/status', { order_id: orderId });
+    return api.get<{ payment: Payment | null; direct: boolean; provider: PaymentProvider }>('/payments/status', { order_id: orderId });
   },
   async getCardKey() {
     return (await api.get<{ publicKey: string }>('/payments/card-key')).publicKey;

@@ -15,12 +15,24 @@ export function getInvitePriceCents(): number {
   return price;
 }
 
-/** Pix e cartão na janela do site. PAYMENT_MODAL=off volta a usar só a página do PagBank. */
-export function isDirectPaymentEnabled(): boolean {
-  return process.env.PAYMENT_MODAL?.trim().toLowerCase() !== 'off';
+export type PaymentProvider = 'mercadopago' | 'pagbank';
+
+/** Quem recebe os pagamentos novos. Com os dois configurados, vale o Mercado Pago, a menos que PAYMENT_PROVIDER diga outro. */
+export function getPaymentProvider(): PaymentProvider {
+  const chosen = process.env.PAYMENT_PROVIDER?.trim().toLowerCase();
+  if (chosen === 'mercadopago' || chosen === 'pagbank') {
+    return chosen;
+  }
+
+  return process.env.MERCADOPAGO_ACCESS_TOKEN?.trim() ? 'mercadopago' : 'pagbank';
 }
 
-/** Endereço do site (BASE_URL). Só endereços https podem ser informados ao PagBank; em localhost ele não consegue nos chamar. */
+/** Pix e cartão na janela do site, que só existe no PagBank. PAYMENT_MODAL=off volta a usar só a página dele. */
+export function isDirectPaymentEnabled(): boolean {
+  return getPaymentProvider() === 'pagbank' && process.env.PAYMENT_MODAL?.trim().toLowerCase() !== 'off';
+}
+
+/** Endereço do site (BASE_URL). Só endereços https podem ser informados a quem recebe o pagamento; em localhost ele não consegue nos chamar. */
 export function getPublicUrl(path: string): string | undefined {
   const base = process.env.BASE_URL?.trim().replace(/\/+$/, '');
   return base?.startsWith('https://') ? `${base}${path}` : undefined;

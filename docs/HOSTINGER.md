@@ -27,8 +27,8 @@ Abra no Bloco de Notas (ou outro editor de texto) e preencha:
 | `DB_NAME` | O nome do banco |
 | `DB_USER` | O usuário do banco |
 | `DB_PASSWORD` | A senha do banco |
-| `PAGBANK_TOKEN` | O token do PagBank (veja o passo 5) |
-| `PAGBANK_ENV` | `sandbox` para testar sem dinheiro, `production` para vender de verdade |
+| `MERCADOPAGO_ACCESS_TOKEN` | O Access Token de produção do Mercado Pago (veja o passo 5) |
+| `PAYMENT_PROVIDER` | Quem recebe: `mercadopago` ou `pagbank` |
 | `INVITE_PRICE_CENTS` | O preço em centavos: `1990` é R$ 19,90 |
 
 Deixe como estão `NODE_ENV`, `DB_HOST`, `DB_PORT`, `TRUST_PROXY` e `JWT_SECRET`. O `JWT_SECRET` já foi sorteado; se mudar depois, todos os clientes precisam entrar de novo na conta.
@@ -57,7 +57,23 @@ Deixe como estão `NODE_ENV`, `DB_HOST`, `DB_PORT`, `TRUST_PROXY` e `JWT_SECRET`
 2. Abra o site, crie uma conta e monte um convite.
 3. Abra pelo celular e confira a música.
 
-## 5. PagBank
+## 5. Pagamentos
+
+### Mercado Pago
+
+1. No Mercado Pago, abra **Suas integrações → ConviPlay → Produção → Credenciais de produção** e copie o **Access Token**. A Public Key não é usada.
+2. No painel da Hostinger, crie `MERCADOPAGO_ACCESS_TOKEN` com esse valor e `PAYMENT_PROVIDER` com o valor `mercadopago`.
+3. Implante de novo ou reinicie o aplicativo.
+4. Faça uma compra de verdade com Pix. O convite deve ser liberado sozinho; depois, devolva o valor no painel do Mercado Pago. Pague com outra conta: o Mercado Pago não deixa você pagar para você mesmo.
+
+- O token dá acesso à conta: cole só no painel da Hostinger. Se ele aparecer em uma conversa ou foto, renove.
+- O sistema informa sozinho o endereço dos avisos de pagamento (`https://SEU-SITE/api/payments/mercadopago/notify`). Não precisa configurar webhook.
+- O cliente paga à vista, na página do Mercado Pago, com Pix, cartão ou boleto.
+
+### PagBank (para usar no lugar do Mercado Pago)
+
+Crie `PAGBANK_TOKEN`, `PAGBANK_ENV` e troque `PAYMENT_PROVIDER` para `pagbank`. Deixe o token do Mercado Pago no painel por alguns dias, para reconhecer quem já tinha gerado um Pix ou boleto lá.
+
 
 - Gere um **token de produção novo** no PagBank e coloque só no painel da Hostinger. O token antigo foi colado em uma conversa, então é melhor não usar.
 - Os avisos de pagamento chegam em `https://SEU-SITE/api/payments/pagbank/notify`. O sistema informa esse endereço ao PagBank sozinho.
@@ -98,7 +114,8 @@ Abra os **registros de execução** (Runtime logs) no painel do aplicativo.
 | `Corrija as variáveis de ambiente` | A lista logo abaixo diz o que falta preencher |
 | `Access denied` | Nome, usuário ou senha do banco estão errados |
 | `pool timeout` ou `ECONNREFUSED` | Confira se `DB_HOST` é `127.0.0.1` |
-| `O pagamento ainda não foi configurado` | Falta o `PAGBANK_TOKEN` |
+| `O pagamento ainda não foi configurado` | Falta o `MERCADOPAGO_ACCESS_TOKEN` (ou o `PAGBANK_TOKEN`, se for ele que recebe) |
+| `Mercado Pago respondeu 401` ou `403` | O Access Token está errado ou foi renovado: copie de novo |
 | `O envio de e-mails não funciona` | Confira `SMTP_USER` e `SMTP_PASSWORD` |
 | Site abre, mas aparece uma versão antiga | Limpe o cache no hPanel e recarregue a página |
 | `Muitas tentativas seguidas` para muita gente ao mesmo tempo | Confira se a variável `TRUST_PROXY` existe e vale `2` |

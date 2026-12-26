@@ -167,8 +167,8 @@ model Payment {
   id            String    @id @default(cuid())
   method        String // CHECKOUT até o cliente pagar; depois PIX, CREDIT_CARD, DEBIT_CARD, BOLETO...
   status        String    @default("PENDING")
-  transactionId String    @unique // código do checkout no PagBank (CHEC_...)
-  checkoutUrl   String    @db.Text // página de pagamento do PagBank
+  transactionId String    @unique // PagBank: CHEC_...; Mercado Pago: MPREF_... até pagar, depois MPAY_...
+  checkoutUrl   String    @db.Text // página de pagamento
   expiresAt     DateTime? // validade da página de pagamento
   amountCents   Int
   orderId       String    @unique

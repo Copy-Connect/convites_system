@@ -1,11 +1,12 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Payment, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { MercadoPagoGateway } from './gateway/mercadopago.gateway';
 import { PagBankGateway } from './gateway/pagbank.gateway';
-import { getInvitePriceCents, getPublicUrl } from './payment.config';
+import { getInvitePriceCents, getPaymentProvider, getPublicUrl } from './payment.config';
 import { AttemptStatus, PaidCharge, PaymentStatus } from './payment.types';
 
-// A tela consulta a cada poucos segundos; o PagBank limita a quantidade de chamadas.
+// A tela consulta a cada poucos segundos; quem recebe o pagamento limita a quantidade de chamadas.
 const SYNC_INTERVAL_MS = 4_000;
 // Não entrega ao cliente uma página prestes a vencer.
 const EXPIRY_MARGIN_MS = 60 * 60 * 1000;
@@ -22,6 +23,7 @@ export class PaymentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gateway: PagBankGateway,
+    private readonly mercadoPago: MercadoPagoGateway,
   ) {}
 
   async checkout(userId: string, orderId: string) {
@@ -93,13 +95,44 @@ export class PaymentsService {
     return { ok: true };
   }
 
+  /** Como no PagBank, o aviso só diz qual pagamento conferir. */
+  async handleMercadoPagoWebhook(payload: unknown, query: Record<string, unknown>) {
+    const { type, data } = (payload ?? {}) as { type?: unknown; data?: { id?: unknown } };
+    const id = String(data?.id ?? query['data.id'] ?? '');
+
+    if ((type ?? query.type) !== 'payment' || !/^\d{1,20}$/.test(id)) {
+      return { ok: true };
+    }
+
+    // Se a consulta falhar, o erro faz o Mercado Pago mandar o aviso de novo.
+    const found = await this.mercadoPago.getPayment(id);
+    const payment = found?.external_reference
+      ? await this.prisma.payment.findUnique({ where: { orderId: found.external_reference } })
+      : null;
+    const paid = found && payment && this.mercadoPago.pickPaid(found, payment.orderId, payment.amountCents);
+    if (!paid) {
+      return { ok: true };
+    }
+
+    if (payment.status !== PaymentStatus.PAID) {
+      await this.markPaid(payment, paid);
+    } else if (payment.transactionId !== paid.id) {
+      this.logger.error(`Convite ${payment.orderId} pago duas vezes: devolva o pagamento ${id} no painel do Mercado Pago`);
+    }
+
+    return { ok: true };
+  }
+
   private async openCheckout(orderId: string, current: Payment | null): Promise<Payment> {
     const amountCents = getInvitePriceCents();
+    const provider = getPaymentProvider() === 'mercadopago' ? this.mercadoPago : this.gateway;
 
     if (current) {
       const synced = await this.sync(current);
+      const owner = this.mercadoPago.owns(synced.transactionId) ? this.mercadoPago : this.gateway;
       const usable =
         synced.checkoutUrl &&
+        owner === provider &&
         synced.amountCents === amountCents &&
         (synced.expiresAt?.getTime() ?? 0) > Date.now() + EXPIRY_MARGIN_MS;
 
@@ -107,11 +140,11 @@ export class PaymentsService {
         return synced;
       }
       if (synced.checkoutUrl) {
-        await this.gateway.deactivateCheckout(synced.transactionId);
+        await owner.deactivateCheckout(synced.transactionId);
       }
     }
 
-    const { id, url, expiresAt } = await this.gateway.createCheckout({ orderId, amountCents });
+    const { id, url, expiresAt } = await provider.createCheckout({ orderId, amountCents });
     const data = {
       method: 'CHECKOUT',
       status: PaymentStatus.PENDING,
@@ -135,15 +168,34 @@ export class PaymentsService {
 
     this.lastSync.set(payment.id, Date.now());
 
-    try {
-      const paid =
-        (await this.findPaidAttempt(payment.orderId)) ??
-        (payment.checkoutUrl ? await this.gateway.findPaidCharge(payment.transactionId, payment.amountCents) : null);
-      return paid ? await this.markPaid(payment, paid) : payment;
-    } catch (error) {
-      this.logger.warn(`Consulta ao PagBank falhou: ${(error as Error).message}`);
-      return payment;
+    const searches = [
+      () => this.findPaidAttempt(payment.orderId),
+      () => this.findPaidCheckout(payment),
+    ];
+
+    // Uma de cada vez e em separado: a queda de um serviço não esconde o que foi pago no outro.
+    for (const search of searches) {
+      try {
+        const paid = await search();
+        if (paid) {
+          return await this.markPaid(payment, paid);
+        }
+      } catch (error) {
+        this.logger.warn(`Consulta do pagamento falhou: ${(error as Error).message}`);
+      }
     }
+
+    return payment;
+  }
+
+  private async findPaidCheckout({ orderId, checkoutUrl, transactionId, amountCents }: Payment): Promise<PaidCharge | null> {
+    if (!checkoutUrl) {
+      return null;
+    }
+
+    return this.mercadoPago.owns(transactionId)
+      ? this.mercadoPago.findPaid(orderId, amountCents)
+      : this.gateway.findPaidCharge(transactionId, amountCents);
   }
 
   private async findPaidAttempt(orderId: string): Promise<PaidCharge | null> {
@@ -191,11 +243,11 @@ export class PaymentsService {
     await this.markPaid(payment, paid);
   }
 
-  private async markPaid(payment: Payment, { method, amountCents }: PaidCharge): Promise<Payment> {
+  private async markPaid(payment: Payment, { id, method, amountCents }: PaidCharge): Promise<Payment> {
     const [updated] = await this.prisma.$transaction([
       this.prisma.payment.update({
         where: { id: payment.id },
-        data: { status: PaymentStatus.PAID, method, amountCents },
+        data: { status: PaymentStatus.PAID, method, amountCents, ...(id && { transactionId: id }) },
       }),
       this.prisma.order.update({ where: { id: payment.orderId }, data: { amountCents } }),
       // Um convite já gerado continua gerado.

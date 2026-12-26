@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Get, HttpCode, Post, Query, UseG
 import { CurrentUser, CurrentUserPayload } from '../auth/current-user';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { DirectPaymentsService } from './direct-payments.service';
-import { isDirectPaymentEnabled } from './payment.config';
+import { getPaymentProvider, isDirectPaymentEnabled } from './payment.config';
 import { PaymentsService } from './payments.service';
 
 @Controller('payments')
@@ -44,6 +44,7 @@ export class PaymentsController {
     return {
       payment: await this.payments.getStatus(user.sub, this.requireOrderId(orderId)),
       direct: isDirectPaymentEnabled(),
+      provider: getPaymentProvider(),
     };
   }
 
@@ -51,6 +52,12 @@ export class PaymentsController {
   @HttpCode(200)
   notify(@Body() payload: unknown) {
     return this.payments.handleWebhook(payload);
+  }
+
+  @Post('mercadopago/notify')
+  @HttpCode(200)
+  notifyMercadoPago(@Body() payload: unknown, @Query() query: Record<string, unknown>) {
+    return this.payments.handleMercadoPagoWebhook(payload, query);
   }
 
   private requireOrderId(value: unknown): string {

@@ -15,8 +15,10 @@ export type GatewayCheckout = {
   expiresAt: Date;
 };
 
-/** Cobrança já paga, confirmada pela API do PagBank. */
+/** Cobrança já paga, confirmada pela API de quem recebeu. */
 export type PaidCharge = {
+  /** Código do pagamento, quando ele permite reconhecer um segundo pagamento do mesmo convite. */
+  id?: string;
   method: string;
   amountCents: number;
 };
