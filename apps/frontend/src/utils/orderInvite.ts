@@ -1,4 +1,4 @@
-import type { Order, OrderGuest } from '@/models/Order';
+import type { MapPoint, Order, OrderGuest } from '@/models/Order';
 
 type AddressLike = Partial<
   Pick<
@@ -84,9 +84,13 @@ export function buildMapEmbedUrl(address?: AddressLike | null) {
   return `https://www.google.com/maps?q=${query}&z=17&output=embed`;
 }
 
-export function buildStreetViewUrl(address?: AddressLike | null) {
-  const query = encodeURIComponent(buildAddressSearchQuery(address));
-  return `https://www.google.com/maps?q=${query}&layer=c&z=18`;
+/** O Street View só abre com o ponto no mapa; sem ele, mostra o endereço no Google Maps. */
+export function buildStreetViewUrl(address?: AddressLike | null, point?: MapPoint | null) {
+  if (point) {
+    return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${point.latitude},${point.longitude}`;
+  }
+
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(buildAddressSearchQuery(address))}`;
 }
 
 export function formatGuestLabel(guest: OrderGuest) {

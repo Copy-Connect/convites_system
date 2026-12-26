@@ -1,38 +1,43 @@
 import { defineStore } from 'pinia';
-import { AuthService } from '@/services/AuthService';
+import { AuthService, type User } from '@/services/AuthService';
 
-type User = { id: string; name: string | null; email: string };
+// Guarda só o nome e o e-mail para montar a tela. Quem dá acesso é o cookie da sessão, conferido no servidor.
+const STORAGE_KEY = 'user';
 
 function readStoredUser(): User | null {
   try {
-    return JSON.parse(localStorage.getItem('user') || 'null');
+    // Versões anteriores guardavam o acesso aqui.
+    localStorage.removeItem('jwt');
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
   } catch {
     return null;
   }
 }
 
 export const useAuthStore = defineStore('auth', {
-  state: () => ({
-    token: localStorage.getItem('jwt') || '',
-    user: readStoredUser(),
-  }),
+  state: () => ({ user: readStoredUser() }),
   getters: {
-    isAuthenticated: (s) => !!s.token,
+    isAuthenticated: (s) => !!s.user,
     firstName: (s) => s.user?.name?.trim().split(/\s+/)[0] || '',
   },
   actions: {
     async login(email: string, password: string) {
-      const { token, user } = await AuthService.login(email, password);
-      this.token = token;
-      this.user = user;
-      localStorage.setItem('jwt', token);
-      localStorage.setItem('user', JSON.stringify(user));
+      this.setUser((await AuthService.login(email, password)).user);
     },
-    logout() {
-      this.token = '';
-      this.user = null;
-      localStorage.removeItem('jwt');
-      localStorage.removeItem('user');
+    async refresh() {
+      this.setUser((await AuthService.me()).user);
+    },
+    async logout() {
+      await AuthService.logout();
+      this.setUser(null);
+    },
+    setUser(user: User | null) {
+      this.user = user;
+      if (user) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
     },
   },
 });

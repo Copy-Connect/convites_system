@@ -9,5 +9,6 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  server: { port: 5173 },
+  // Site e API no mesmo endereço, como em produção: o cookie da sessão funciona igual.
+  server: { port: 5173, proxy: { '/api': process.env.API_PROXY || 'http://localhost:3000' } },
 });

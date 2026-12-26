@@ -13,6 +13,17 @@ export type AuthUser = {
   id: string;
   name: string | null;
   email: string;
+  isAdmin: boolean;
+};
+
+export type ChangePasswordInput = {
+  currentPassword?: string;
+  newPassword?: string;
+};
+
+export type RegisterOutput = {
+  user: AuthUser;
+  needsConfirmation: boolean;
 };
 
 export type LoginOutput = {

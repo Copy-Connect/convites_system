@@ -1,12 +1,16 @@
 import { Body, Controller, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { CurrentUser, CurrentUserPayload } from '../auth/current-user';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { LocationService } from './location.service';
 import { OrdersService } from './orders.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('orders')
 export class OrdersController {
-  constructor(private readonly orders: OrdersService) {}
+  constructor(
+    private readonly orders: OrdersService,
+    private readonly location: LocationService,
+  ) {}
 
   @Get()
   list(@CurrentUser() user: CurrentUserPayload) {
@@ -68,6 +72,11 @@ export class OrdersController {
   @Get(':id')
   get(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.orders.getById(user.sub, id);
+  }
+
+  @Get(':id/location')
+  getLocation(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.location.find({ id, userId: user.sub });
   }
 
   @Get(':id/rsvps')

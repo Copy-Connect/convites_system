@@ -23,6 +23,8 @@ export type GiftList = {
   gifts: Array<Gift & { id: string; claimedBy: string | null }>;
 };
 
+export type MapPoint = { latitude: number; longitude: number };
+
 export class Order {
   id?: string;
   name = '';

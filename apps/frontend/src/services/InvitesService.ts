@@ -1,5 +1,5 @@
 import { ApiClient } from './ApiClient';
-import { Order, type OrderGuest } from '@/models/Order';
+import { Order, type MapPoint, type OrderGuest } from '@/models/Order';
 
 const api = new ApiClient();
 
@@ -8,6 +8,9 @@ export const InvitesService = {
   async get(slug: string) {
     const data = await api.get<Partial<Order>>(`/public/invites/${encodeURIComponent(slug)}`);
     return new Order(data);
+  },
+  getLocation(slug: string) {
+    return api.get<{ location: MapPoint | null }>(`/public/invites/${encodeURIComponent(slug)}/location`);
   },
   confirmGuests(slug: string, guests: OrderGuest[]) {
     return api.post<{ confirmed: number }>(`/public/invites/${encodeURIComponent(slug)}/rsvps`, {

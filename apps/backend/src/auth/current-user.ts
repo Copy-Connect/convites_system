@@ -3,6 +3,8 @@ import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 export type CurrentUserPayload = {
   sub: string;
   email: string;
+  version: number;
+  isAdmin: boolean;
   iat?: number;
   exp?: number;
 };

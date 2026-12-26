@@ -2,7 +2,10 @@
   <section class="themes">
     <header>
       <h1 class="title">Escolha o tema da festa</h1>
-      <p class="lede">Cada tema tem fundo, letra, botão e música próprios. Toque em um para ver.</p>
+      <p class="lede">
+        Cada tema tem fundo, letra, botão e música próprios. Toque em um para ver.
+        <RouterLink class="link" :to="{ name: 'theme-requests' }">Não achou o seu? Peça aqui.</RouterLink>
+      </p>
     </header>
 
     <ThemePicker v-model="slug" />
@@ -53,7 +56,7 @@ header { grid-column: 1 / -1; display: grid; gap: 8px; }
 .music-note { margin: 0; }
 
 @media (max-width: 860px) {
-  .themes { grid-template-columns: minmax(0, 1fr); padding-bottom: 170px; }
+  .themes { grid-template-columns: minmax(0, 1fr); }
   .stage { position: fixed; z-index: 10; top: auto; right: 10px; bottom: calc(80px + env(safe-area-inset-bottom)); left: 10px; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; padding: 12px 14px; border-radius: 24px; }
   .stage-phone { width: 76px; }
   .stage-copy { grid-template-columns: 1fr 1fr; align-content: center; gap: 12px 9px; text-align: left; }

@@ -6,6 +6,8 @@ import { join } from 'path';
 import { getDatabaseConfig } from '../env';
 
 const LOCK = 'convites_migrations';
+// Nasceu com data anterior à da criação das tabelas; bancos que já a aplicaram guardam o nome antigo.
+const RENAMED = { from: '20261226014027_pedidos_e_seguranca', to: '20261226140000_pedidos_e_seguranca' };
 
 /**
  * Cria e atualiza as tabelas quando o servidor sobe, porque a hospedagem não tem uma etapa para isso.
@@ -36,6 +38,11 @@ export async function runMigrations() {
       started_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
       applied_steps_count INTEGER UNSIGNED NOT NULL DEFAULT 0
     ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+
+    await connection.query('UPDATE _prisma_migrations SET migration_name = ? WHERE migration_name = ?', [
+      RENAMED.to,
+      RENAMED.from,
+    ]);
 
     const rows: Array<{ migration_name: string; finished_at: Date | null }> = await connection.query(
       'SELECT migration_name, finished_at FROM _prisma_migrations WHERE rolled_back_at IS NULL',

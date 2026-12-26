@@ -3,23 +3,22 @@ import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import helmet from 'helmet';
+import { json } from 'express';
 import { AppModule } from './app.module';
 import { runMigrations } from './prisma/migrate';
-import { protectFromRobots } from './rate-limit';
+import { protectBrowser, protectFromRobots } from './security';
 import { serveWebsite } from './website';
 
 async function bootstrap() {
   await runMigrations();
 
-  const production = process.env.NODE_ENV === 'production';
-  // Em produção, site e API usam o mesmo endereço; no desenvolvimento, portas diferentes.
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { cors: !production });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 1));
-  app.use(helmet({ contentSecurityPolicy: false }));
-  // A foto do aniversariante vem dentro do pedido.
-  app.useBodyParser('json', { limit: '10mb' });
+  protectBrowser(app);
+  // Só o convite novo é grande, porque leva a foto.
+  app.use('/api/orders', json({ limit: '6mb' }));
+  app.useBodyParser('json', { limit: '200kb' });
   protectFromRobots(app);
   serveWebsite(app);
   app.setGlobalPrefix('api');

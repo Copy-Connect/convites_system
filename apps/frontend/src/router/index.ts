@@ -1,9 +1,13 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
+import { setSessionExpiredHandler } from '@/services/ApiClient';
 import { useAuthStore } from '@/stores/auth.store';
 
 const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: () => import('@/pages/Login.vue') },
   { path: '/register', name: 'register', component: () => import('@/pages/Register.vue') },
+  { path: '/confirmar-email', name: 'confirm-email', component: () => import('@/pages/ConfirmEmail.vue') },
+  { path: '/esqueci-senha', name: 'forgot-password', component: () => import('@/pages/ForgotPassword.vue') },
+  { path: '/nova-senha', name: 'reset-password', component: () => import('@/pages/ResetPassword.vue') },
   {
     path: '/pagseguro/return',
     name: 'pagseguro-return',
@@ -45,6 +49,14 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'dashboard', component: () => import('@/pages/Dashboard.vue') },
       { path: 'temas', name: 'themes', component: () => import('@/pages/Themes.vue') },
+      { path: 'pedidos', name: 'theme-requests', component: () => import('@/pages/ThemeRequests.vue') },
+      {
+        path: 'pedidos/equipe',
+        name: 'theme-requests-admin',
+        component: () => import('@/pages/ThemeRequestsAdmin.vue'),
+        meta: { requiresAdmin: true },
+      },
+      { path: 'conta', name: 'account', component: () => import('@/pages/Account.vue') },
       {
         path: 'orders',
         name: 'orders-index',
@@ -80,6 +92,17 @@ router.beforeEach((to) => {
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login', query: { redirect: to.fullPath } };
+  }
+  if (to.meta.requiresAdmin && !auth.user?.isAdmin) {
+    return { name: 'dashboard' };
+  }
+});
+
+setSessionExpiredHandler(() => {
+  useAuthStore().setUser(null);
+  const current = router.currentRoute.value;
+  if (current.meta.requiresAuth) {
+    router.replace({ name: 'login', query: { redirect: current.fullPath } });
   }
 });
 

@@ -66,6 +66,27 @@ Deixe como estão `NODE_ENV`, `DB_HOST`, `DB_PORT`, `TRUST_PROXY` e `JWT_SECRET`
 
 Sempre que mudar uma variável, implante de novo ou reinicie o aplicativo.
 
+## 6. E-mails do site
+
+O site envia a confirmação do cadastro e o link para criar uma senha nova. Preencha no painel:
+
+| Nome | O que colocar |
+|---|---|
+| `SMTP_HOST` | `smtp.hostinger.com` |
+| `SMTP_PORT` | `465` |
+| `SMTP_USER` | O e-mail que envia, por exemplo `suporte@conviplay.com.br` |
+| `SMTP_PASSWORD` | A senha dessa caixa de e-mail |
+
+Sem a senha, o site continua funcionando, mas não pede confirmação e não recupera senhas. Se você trocar a senha da caixa, troque aqui também.
+
+## 7. Responder os pedidos de tema
+
+1. No painel, crie a variável `ADMIN_EMAILS` com o e-mail da equipe. Para mais de uma pessoa, separe por vírgula.
+2. Crie a conta no site com esse e-mail e abra o link de confirmação.
+3. Entre e abra **Pedidos → Responder os pedidos dos clientes**.
+
+Sem os e-mails configurados (passo 6), crie a conta **antes** da variável: depois dela, ninguém consegue cadastrar esse e-mail.
+
 ## Se algo der errado
 
 Abra os **registros de execução** (Runtime logs) no painel do aplicativo.
@@ -76,6 +97,7 @@ Abra os **registros de execução** (Runtime logs) no painel do aplicativo.
 | `Access denied` | Nome, usuário ou senha do banco estão errados |
 | `pool timeout` ou `ECONNREFUSED` | Confira se `DB_HOST` é `127.0.0.1` |
 | `O pagamento ainda não foi configurado` | Falta o `PAGBANK_TOKEN` |
+| `O envio de e-mails não funciona` | Confira `SMTP_USER` e `SMTP_PASSWORD` |
 | Site abre, mas aparece uma versão antiga | Limpe o cache no hPanel e recarregue a página |
 | `Muitas tentativas seguidas` para muita gente ao mesmo tempo | Confira se a variável `TRUST_PROXY` existe e vale `2` |
 

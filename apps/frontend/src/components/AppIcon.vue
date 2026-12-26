@@ -25,6 +25,9 @@ const paths = {
   logout: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
   back: 'M19 12H5M11 6l-6 6 6 6',
   close: 'M6 6l12 12M18 6 6 18',
+  wish: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 8.500l1.200 2.300 2.300 1.200-2.300 1.200L12 15.500l-1.200-2.300L8.500 12l2.300-1.200Z',
+  chat: 'M4 5h16v11H10l-5 4v-4H4Z',
+  chevron: 'm6 9 6 6 6-6',
   phone: 'M7 3h10v18H7ZM11 18h2',
 } as const;
 

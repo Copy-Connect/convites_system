@@ -1,6 +1,7 @@
 <template>
   <AuthScene>
-    <form class="auth-form" @submit.prevent="submit">
+    <ConfirmEmailNotice v-if="unconfirmed" :email="email" @done="unconfirmed = false" />
+    <form v-else class="auth-form" @submit.prevent="submit">
       <h2 class="title-sm">Entrar na sua conta</h2>
 
       <label class="field">
@@ -11,6 +12,8 @@
         Senha
         <input v-model="password" type="password" autocomplete="current-password" required />
       </label>
+
+      <RouterLink class="link forgot" :to="{ name: 'forgot-password' }">Esqueci minha senha</RouterLink>
 
       <p v-if="error" class="notice notice-error" role="alert">{{ error }}</p>
       <button class="btn btn-primary btn-block" :disabled="loading">
@@ -28,13 +31,16 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AuthScene from '@/components/AuthScene.vue';
+import ConfirmEmailNotice from '@/components/ConfirmEmailNotice.vue';
 import { useAuthStore } from '@/stores/auth';
-import { getErrorMessage } from '@/utils/requestError';
+import { getSafeRedirect } from '@/utils/redirect';
+import { getErrorMessage, isEmailNotConfirmed } from '@/utils/requestError';
 
 const email = ref('');
 const password = ref('');
 const loading = ref(false);
 const error = ref('');
+const unconfirmed = ref(false);
 const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
@@ -45,8 +51,12 @@ async function submit() {
 
   try {
     await auth.login(email.value, password.value);
-    await router.replace((route.query.redirect as string) || { name: 'dashboard' });
+    await router.replace(getSafeRedirect(route.query.redirect));
   } catch (requestError) {
+    if (isEmailNotConfirmed(requestError)) {
+      unconfirmed.value = true;
+      return;
+    }
     error.value = getErrorMessage(requestError, 'Não foi possível entrar agora. Tente de novo.');
   } finally {
     loading.value = false;
@@ -56,5 +66,6 @@ async function submit() {
 
 <style scoped>
 .auth-form { display: grid; gap: 18px; }
+.forgot { justify-self: start; }
 .switch { margin: 0; text-align: center; }
 </style>

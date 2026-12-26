@@ -1,7 +1,9 @@
 {
   "name": "convites-monorepo",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "packageManager": "pnpm@9.12.2",
   "scripts": {
     "dev:backend": "pnpm -C apps/backend start:dev",
@@ -11,15 +13,13 @@
     "build": "pnpm -C apps/backend build && pnpm -C apps/frontend build",
     "package:hostinger": "node scripts/package-hostinger.mjs"
   },
-  "dependencies": {
-    "express": "^4.19.2"
-  },
-
-
   "devDependencies": {
-    "@types/node": "^22.18.1",
-    "concurrently": "^9.2.1",
-    "@types/express": "^4.17.21"
-
+    "@types/node": "^22.20.8",
+    "concurrently": "^9.2.5"
+  },
+  "pnpm": {
+    "overrides": {
+      "mariadb": "3.5.6"
+    }
   }
 }

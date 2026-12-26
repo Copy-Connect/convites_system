@@ -1,5 +1,5 @@
 import { ApiClient } from './ApiClient';
-import type { Gift, GiftList, Order, OrderRsvp } from '@/models/Order';
+import type { Gift, GiftList, MapPoint, Order, OrderRsvp } from '@/models/Order';
 
 const api = new ApiClient();
 
@@ -42,6 +42,9 @@ export const OrdersService = {
   },
   get(id: string) {
     return api.get<Order>(`/orders/${id}`);
+  },
+  getLocation(id: string) {
+    return api.get<{ location: MapPoint | null }>(`/orders/${id}/location`);
   },
   listRsvps(id: string) {
     return api.get<OrderRsvp[]>(`/orders/${id}/rsvps`);

@@ -40,12 +40,14 @@
       </div>
     </section>
   </div>
+  <SiteFooter />
 </template>
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
 import BrandLogo from './BrandLogo.vue';
 import InvitePhone from './InvitePhone.vue';
+import SiteFooter from './SiteFooter.vue';
 import ThemeThumb from './ThemeThumb.vue';
 import { getSuperheroTheme } from '@/invites/superheroes/themes';
 import { stickers } from '@/utils/artwork';

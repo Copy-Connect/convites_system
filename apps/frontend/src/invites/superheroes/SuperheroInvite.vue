@@ -147,7 +147,7 @@
           </RouterLink>
 
           <a class="ghost-button link-button" :href="streetViewUrl" target="_blank" rel="noopener">
-            Abrir Street View
+            {{ streetViewLabel }}
           </a>
         </div>
       </section>
@@ -180,7 +180,8 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import type { Order } from '@/models/Order';
 import { InvitesService } from '@/services/InvitesService';
-import { buildStreetViewUrl, formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
+import { useStreetView } from '@/composables/useStreetView';
+import { formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
 import { formatPartySchedule } from '@/utils/partyDate';
 import { vFitHeading } from './fitHeading';
 import InviteDate from './InviteDate.vue';
@@ -241,7 +242,7 @@ const mapRoute = computed(() =>
 const when = computed(() => formatPartySchedule(props.order));
 const hasGiftList = computed(() => Boolean(props.order.giftListUrl || props.order.gifts?.length));
 const giftIdeas = computed(() => parseGiftIdeas(props.order.giftIdeas));
-const streetViewUrl = computed(() => buildStreetViewUrl(props.order));
+const { streetViewUrl, streetViewLabel } = useStreetView(() => props.order, () => props.publicSlug);
 const formattedAddress = computed(() => formatOrderAddress(props.order));
 const canAdvance = computed(() => {
   if (currentStep.value === 'name') {

@@ -23,11 +23,13 @@
           </RouterLink>
         </nav>
 
-        <button class="logout" type="button" @click="logout">
-          <span class="who">{{ auth.firstName || 'Minha conta' }}</span>
-          <AppIcon name="logout" />
-          Sair
-        </button>
+        <div class="account">
+          <RouterLink class="who" :to="{ name: 'account' }">{{ auth.firstName || 'Minha conta' }}</RouterLink>
+          <button class="logout" type="button" @click="logout">
+            <AppIcon name="logout" />
+            Sair
+          </button>
+        </div>
       </div>
     </header>
 
@@ -38,20 +40,24 @@
         </Transition>
       </RouterView>
     </main>
+
+    <SiteFooter :class="{ 'over-stage': section === 'themes' }" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
 import BrandLogo from '@/components/BrandLogo.vue';
+import SiteFooter from '@/components/SiteFooter.vue';
 import { useAuthStore } from '@/stores/auth';
 
 const items = [
   { name: 'dashboard', label: 'Início', icon: 'home' },
   { name: 'orders-index', label: 'Convites', icon: 'invites' },
   { name: 'themes', label: 'Temas', icon: 'themes' },
+  { name: 'theme-requests', label: 'Pedidos', icon: 'wish' },
 ] as const;
 
 const router = useRouter();
@@ -60,11 +66,17 @@ const auth = useAuthStore();
 
 const section = computed(() => {
   const name = String(route.name || '');
+  if (name === 'theme-requests-admin') {
+    return 'theme-requests';
+  }
   return name.startsWith('orders-') && name !== 'orders-new' ? 'orders-index' : name;
 });
 
+// Confere se a sessão ainda vale e atualiza os dados da conta.
+onMounted(() => auth.refresh().catch(() => undefined));
+
 async function logout() {
-  auth.logout();
+  await auth.logout();
   await router.replace({ name: 'login' });
 }
 </script>
@@ -83,17 +95,22 @@ async function logout() {
 .nav a.create { margin-left: auto; font-weight: 750; color: var(--ink); background: var(--pumpkin); }
 .nav a.create:hover { background: #ffa14b; }
 
+.account { display: flex; align-items: center; gap: 16px; }
 .logout { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; font-weight: 650; color: #dcd0fb; }
 .logout:hover { color: #fff; }
-.who { max-width: 14ch; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+
+.who { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; color: #fff; }
+.who:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .content { width: min(1240px, 100%); margin: 0 auto; padding: 32px 24px 70px; }
 
 @media (max-width: 860px) {
   .bar-inner { justify-content: space-between; min-height: 60px; padding: 0 16px; }
   .brand { --logo-height: 34px; }
-  .who { display: none; }
-  .content { padding: 20px 16px calc(116px + env(safe-area-inset-bottom)); }
+  .content { padding: 20px 16px 48px; }
+  /* A navegação fixa e, em Temas, a prévia não podem cobrir o fim da página. */
+  .site-footer { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .site-footer.over-stage { padding-bottom: calc(290px + env(safe-area-inset-bottom)); }
 
   /* No celular a navegação fica ao alcance do polegar. */
   .nav { position: fixed; z-index: 20; inset: auto 0 0; justify-content: space-around; gap: 2px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--grape-900); }

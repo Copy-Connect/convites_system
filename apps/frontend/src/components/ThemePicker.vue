@@ -19,7 +19,7 @@
       </button>
     </div>
 
-    <p v-if="!visible.length" class="notice">Não achamos esse nome aqui. Tente em Todos ou busque outro personagem.</p>
+    <p v-if="!visible.length" class="notice">Não achamos esse nome aqui. Tente em Todos ou <RouterLink class="link" :to="{ name: 'theme-requests', query: { tema: term } }">peça esse tema</RouterLink>.</p>
     <div class="grid" role="radiogroup" aria-label="Tema do convite">
       <button
         v-for="theme in visible"

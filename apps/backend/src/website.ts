@@ -14,6 +14,15 @@ export function serveWebsite(app: NestExpressApplication) {
     return;
   }
 
+  // Um endereço só: a sessão aberta no endereço principal não vale em www.
+  const site = new URL(process.env.BASE_URL || 'http://localhost');
+  app.use((request: express.Request, response: express.Response, next: express.NextFunction) => {
+    if (request.hostname === `www.${site.hostname}` && ['GET', 'HEAD'].includes(request.method)) {
+      return response.redirect(301, `${site.origin}${request.originalUrl}`);
+    }
+    next();
+  });
+
   // Os nomes em /assets mudam quando o conteúdo muda, então podem ficar guardados no aparelho.
   app.use('/assets', express.static(join(folder, 'assets'), { immutable: true, maxAge: '1y' }));
   app.use(express.static(folder, { index: false, maxAge: '1h' }));

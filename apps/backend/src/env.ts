@@ -49,6 +49,41 @@ export function getJwtSecret(): string {
   return 'dev-secret-change-me';
 }
 
+/** Endereço público, sem barra no fim. Vem da configuração, e não do pedido, que pode ser forjado. */
+export function getSiteUrl(): string {
+  return (process.env.BASE_URL?.trim() || 'http://localhost:5173').replace(/\/+$/, '');
+}
+
+/** Caixa que envia os e-mails do site; nulo quando ainda não foi configurada. */
+export function getMailConfig() {
+  const user = process.env.SMTP_USER?.trim();
+  const password = process.env.SMTP_PASSWORD;
+  if (!user || !password) {
+    return null;
+  }
+
+  return {
+    host: process.env.SMTP_HOST?.trim() || 'smtp.hostinger.com',
+    port: Number(process.env.SMTP_PORT) || 465,
+    user,
+    password,
+  };
+}
+
+/** Com o envio de e-mails ligado, a equipe também precisa provar que o e-mail é dela. */
+export function isAdmin(user: { email: string; emailVerifiedAt: Date | null }): boolean {
+  return isAdminEmail(user.email) && (!getMailConfig() || user.emailVerifiedAt !== null);
+}
+
+/** Contas que respondem os pedidos de tema (ADMIN_EMAILS, separadas por vírgula). */
+export function isAdminEmail(email: string): boolean {
+  return (process.env.ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(email.toLowerCase());
+}
+
 /** Aceita DATABASE_URL ou DB_NAME, DB_USER e DB_PASSWORD, que dispensam escapar símbolos da senha. */
 export function getDatabaseConfig() {
   const { DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD } = process.env;

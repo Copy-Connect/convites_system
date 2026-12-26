@@ -28,8 +28,9 @@
 
       <div class="actions">
         <a class="primary-button" :href="streetViewUrl" target="_blank" rel="noopener">
-          Abrir rua no Street View
+          {{ streetViewLabel }}
         </a>
+        <a v-if="mapsUrl" class="maps-link" :href="mapsUrl" target="_blank" rel="noopener">Abrir no Google Maps</a>
       </div>
     </main>
   </section>
@@ -38,12 +39,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { useStreetView } from '@/composables/useStreetView';
 import { vFitHeading } from '@/invites/superheroes/fitHeading';
 import { getSuperheroTheme } from '@/invites/superheroes/themes';
 import type { Order } from '@/models/Order';
 import { InvitesService } from '@/services/InvitesService';
 import { OrdersService } from '@/services/OrdersService';
-import { buildMapEmbedUrl, buildStreetViewUrl, formatOrderAddress } from '@/utils/orderInvite';
+import { buildMapEmbedUrl, formatOrderAddress } from '@/utils/orderInvite';
 import '@/invites/superheroes/superhero-fonts.css';
 
 const route = useRoute();
@@ -74,7 +76,7 @@ const pageStyle = computed(() => ({
 
 const formattedAddress = computed(() => formatOrderAddress(order.value));
 const mapEmbedUrl = computed(() => buildMapEmbedUrl(order.value));
-const streetViewUrl = computed(() => buildStreetViewUrl(order.value));
+const { mapsUrl, streetViewUrl, streetViewLabel } = useStreetView(() => order.value, () => publicSlug);
 
 onMounted(async () => {
   try {
@@ -233,6 +235,19 @@ onMounted(async () => {
   color: #ffffff;
   background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary));
   box-shadow: 0 16px 28px var(--theme-glow);
+}
+
+.maps-link {
+  display: block;
+  width: fit-content;
+  min-height: 44px;
+  margin: 10px auto 0;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  background: var(--theme-panel);
 }
 
 @media (max-width: 420px) {

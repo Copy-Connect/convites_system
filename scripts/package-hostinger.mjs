@@ -52,7 +52,7 @@ writeFileSync(
       main: 'server.js',
       scripts: { start: 'node server.js', build: 'node -e ""' },
       // O servidor já leva tudo dentro; o Express fica listado para a hospedagem reconhecer o tipo do projeto.
-      dependencies: { express: '^4.21.2' },
+      dependencies: { express: '^5.3.0' },
       engines: { node: '>=20' },
     },
     null,
@@ -77,6 +77,11 @@ INVITE_PRICE_CENTS=1990
 PAGBANK_ENV=production
 PAGBANK_TOKEN=
 TRUST_PROXY=2
+ADMIN_EMAILS=
+SMTP_HOST=smtp.hostinger.com
+SMTP_PORT=465
+SMTP_USER=
+SMTP_PASSWORD=
 `,
     { mode: 0o600 },
   );

@@ -1,6 +1,7 @@
 <template>
   <AuthScene>
-    <form class="auth-form" @submit.prevent="submit">
+    <ConfirmEmailNotice v-if="needsConfirmation" :email="email" @done="router.push({ name: 'login', query: route.query })" />
+    <form v-else class="auth-form" @submit.prevent="submit">
       <h2 class="title-sm">Criar sua conta</h2>
 
       <label class="field">
@@ -13,8 +14,8 @@
       </label>
       <label class="field">
         Senha
-        <input v-model="password" type="password" autocomplete="new-password" minlength="6" required />
-        <small>Use pelo menos 6 caracteres.</small>
+        <input v-model="password" type="password" autocomplete="new-password" minlength="8" required />
+        <small>Use pelo menos 8 caracteres.</small>
       </label>
 
       <p v-if="error" class="notice notice-error" role="alert">{{ error }}</p>
@@ -33,8 +34,10 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AuthScene from '@/components/AuthScene.vue';
+import ConfirmEmailNotice from '@/components/ConfirmEmailNotice.vue';
 import { AuthService } from '@/services/AuthService';
 import { useAuthStore } from '@/stores/auth';
+import { getSafeRedirect } from '@/utils/redirect';
 import { getErrorMessage } from '@/utils/requestError';
 
 const name = ref('');
@@ -42,6 +45,7 @@ const email = ref('');
 const password = ref('');
 const loading = ref(false);
 const error = ref('');
+const needsConfirmation = ref(false);
 const router = useRouter();
 const route = useRoute();
 const auth = useAuthStore();
@@ -51,9 +55,14 @@ async function submit() {
   error.value = '';
 
   try {
-    await AuthService.register(name.value, email.value, password.value);
+    const account = await AuthService.register(name.value, email.value, password.value);
+    if (account.needsConfirmation) {
+      needsConfirmation.value = true;
+      return;
+    }
+
     await auth.login(email.value, password.value);
-    await router.replace((route.query.redirect as string) || { name: 'dashboard' });
+    await router.replace(getSafeRedirect(route.query.redirect));
   } catch (requestError) {
     error.value = getErrorMessage(requestError, 'Não foi possível criar a conta. Tente de novo.');
   } finally {

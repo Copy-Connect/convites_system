@@ -11,13 +11,48 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  name         String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  orders       Order[]
+  id              String         @id @default(cuid())
+  email           String         @unique
+  passwordHash    String
+  name            String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  orders          Order[]
+  themeRequests   ThemeRequest[]
+  emailTokens     EmailToken[]
+  emailVerifiedAt DateTime? // a pessoa abriu o link que enviamos para o e-mail
+  sessionVersion  Int            @default(0) // aumenta quando a senha muda: os acessos abertos antes deixam de valer
+}
+
+// link de uso único enviado por e-mail
+model EmailToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   String // CONFIRM | RESET
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId, purpose, createdAt])
+}
+
+// tema que o cliente pediu e ainda não existe no site
+model ThemeRequest {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme     String
+  details   String    @db.Text
+  phone     String // WhatsApp para avisar, só números
+  partyDate String    @default("") // AAAA-MM-DD, opcional
+  status    String    @default("PENDING") // PENDING | APPROVED | REJECTED | AVAILABLE
+  answer    String    @default("") // recado da equipe para o cliente
+  decidedAt DateTime? // quando foi aprovado ou recusado; o prazo de 48h conta daqui
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
 }
 
 model Theme {
@@ -33,46 +68,49 @@ model Theme {
 }
 
 model Order {
-  id             String   @id @default(cuid())
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  themeId        String?
-  theme          Theme?   @relation(fields: [themeId], references: [id])
+  themeId String?
+  theme   Theme?  @relation(fields: [themeId], references: [id])
 
   // dados do convite
-  name           String                // nome do aniversariante
-  age            Int                   // idade
-  address        String   @db.Text     // endereço formatado do evento
-  zipCode        String   @default("")
-  street         String   @default("")
-  addressNumber  String   @default("")
-  neighborhood   String   @default("")
-  city           String   @default("")
-  stateCode      String   @default("")
-  complement     String   @default("")
-  referencePoint String   @default("")
-  partyDate      String   @default("") // AAAA-MM-DD, no horário do local da festa
-  partyTime      String   @default("") // HH:MM
-  partyEndTime   String   @default("") // HH:MM, opcional; antes do início = dia seguinte
-  inviteImageUrl String   @db.MediumText // foto reduzida, em data URL
-  giftIdeas      String   @db.Text // ideias em texto, de convites anteriores à lista de presentes
-  giftListUrl    String   @db.Text // lista pronta em uma loja (Amazon, Mercado Livre...)
-  possibleGuests String   @db.MediumText // lista JSON de convidados sugeridos
-  slug           String   @unique      // usado para o link público: /i/<slug>
+  name           String // nome do aniversariante
+  age            Int // idade
+  address        String    @db.Text // endereço formatado do evento
+  zipCode        String    @default("")
+  street         String    @default("")
+  addressNumber  String    @default("")
+  neighborhood   String    @default("")
+  city           String    @default("")
+  stateCode      String    @default("")
+  complement     String    @default("")
+  referencePoint String    @default("")
+  partyDate      String    @default("") // AAAA-MM-DD, no horário do local da festa
+  partyTime      String    @default("") // HH:MM
+  partyEndTime   String    @default("") // HH:MM, opcional; antes do início = dia seguinte
+  latitude       Float? // ponto no mapa, encontrado a partir do endereço
+  longitude      Float?
+  locatedAt      DateTime? // última busca do ponto, mesmo que não tenha achado
+  inviteImageUrl String    @db.MediumText // foto reduzida, em data URL
+  giftIdeas      String    @db.Text // ideias em texto, de convites anteriores à lista de presentes
+  giftListUrl    String    @db.Text // lista pronta em uma loja (Amazon, Mercado Livre...)
+  possibleGuests String    @db.MediumText // lista JSON de convidados sugeridos
+  slug           String    @unique // usado para o link público: /i/<slug>
 
   // status do pedido
-  status         String   @default("PENDING") // PENDING | PAID | GENERATED | CANCELED
+  status String @default("PENDING") // PENDING | PAID | GENERATED | CANCELED
 
   // opcional: pode manter se quiser registrar o preço também no pedido
-  amountCents    Int?
+  amountCents Int?
 
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  payment        Payment?
-  rsvps          Rsvp[]
-  gifts          Gift[]
+  payment Payment?
+  rsvps   Rsvp[]
+  gifts   Gift[]
 }
 
 // presente sugerido, que um convidado pode reservar no link público
@@ -83,8 +121,8 @@ model Gift {
   name       String
   url        String    @db.Text
   position   Int
-  claimedBy  String?   // nome de quem reservou; só o dono do convite vê
-  claimToken String?   // permite que só quem reservou desfaça a reserva
+  claimedBy  String? // nome de quem reservou; só o dono do convite vê
+  claimToken String? // permite que só quem reservou desfaça a reserva
   claimedAt  DateTime?
 
   @@index([orderId, position])
@@ -104,14 +142,14 @@ model Rsvp {
 
 model Payment {
   id            String    @id @default(cuid())
-  method        String    // CHECKOUT até o cliente pagar; depois PIX, CREDIT_CARD, DEBIT_CARD, BOLETO...
+  method        String // CHECKOUT até o cliente pagar; depois PIX, CREDIT_CARD, DEBIT_CARD, BOLETO...
   status        String    @default("PENDING")
   transactionId String    @unique // código do checkout no PagBank (CHEC_...)
   checkoutUrl   String    @db.Text // página de pagamento do PagBank
   expiresAt     DateTime? // validade da página de pagamento
   amountCents   Int
-  orderId       String   @unique
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId       String    @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }

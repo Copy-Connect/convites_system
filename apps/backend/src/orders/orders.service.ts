@@ -509,13 +509,15 @@ export class OrdersService {
       return '';
     }
 
-    const isDataUrl = /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(normalized);
-    if (!isDataUrl) {
-      throw new BadRequestException('Imagem do convite inválida');
-    }
-
     if (normalized.length > 5_000_000) {
       throw new BadRequestException('Imagem do convite excede o tamanho permitido');
+    }
+
+    // Confere o texto inteiro e o começo do arquivo, para nada além de uma foto chegar aos convidados.
+    const base64 = /^data:image\/(?:png|jpe?g|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(normalized)?.[1];
+    const isPhoto = base64 && /^(?:\/9j\/|iVBORw0KGgo|UklGR)/.test(base64);
+    if (!isPhoto) {
+      throw new BadRequestException('Imagem do convite inválida');
     }
 
     return normalized;
