@@ -10,7 +10,7 @@ const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 /** Diz ao navegador o que a página pode carregar: um código estranho que apareça nela não roda nem envia dados. */
 const CONTENT_SECURITY_POLICY = {
   defaultSrc: ["'self'"],
-  scriptSrc: ["'self'"],
+  scriptSrc: ["'self'", 'https://assets.pagseguro.com.br/checkout-sdk-js/rc/dist/browser/pagseguro.min.js'], // embaralha o cartão
   scriptSrcAttr: ["'none'"],
   styleSrc: ["'self'", "'unsafe-inline'"], // os botões em SVG e os temas usam estilos no próprio elemento
   imgSrc: ["'self'", 'data:', 'blob:'],
@@ -81,6 +81,7 @@ export function protectFromRobots(app: NestExpressApplication) {
   // Cada pedido pode virar um e-mail; os links, quem tenta adivinhar.
   app.use(['/api/auth/recovery', '/api/auth/email'], limit(15, 30));
   app.use(['/api/auth/recovery', '/api/auth/email/resend'], limit(60, 10, { skip: (request) => !email(request), keyGenerator: email }));
+  app.use(['/api/payments/pix', '/api/payments/card', '/api/payments/checkout'], limit(15, 60));
   app.use('/api/theme-requests', limit(60, 60, { skip: reading }));
   app.use('/api/orders', limit(60, 200, { skip: reading }));
   app.use('/api/public', limit(10, 300, { skip: reading }));

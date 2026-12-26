@@ -15,6 +15,11 @@ export function getInvitePriceCents(): number {
   return price;
 }
 
+/** Pix e cartão na janela do site. PAYMENT_MODAL=off volta a usar só a página do PagBank. */
+export function isDirectPaymentEnabled(): boolean {
+  return process.env.PAYMENT_MODAL?.trim().toLowerCase() !== 'off';
+}
+
 /** Endereço do site (BASE_URL). Só endereços https podem ser informados ao PagBank; em localhost ele não consegue nos chamar. */
 export function getPublicUrl(path: string): string | undefined {
   const base = process.env.BASE_URL?.trim().replace(/\/+$/, '');

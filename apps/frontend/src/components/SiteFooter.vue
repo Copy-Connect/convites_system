@@ -40,7 +40,7 @@ const questions: Array<{ question: string; answer: string; request?: boolean }> 
   },
   {
     question: 'Quais são as formas de pagamento?',
-    answer: 'Cartão, Pix ou boleto, à vista, na página segura do PagBank. O ConviPlay não recebe os dados do seu cartão.',
+    answer: 'Pix ou cartão de crédito aqui mesmo no site, ou boleto e outras formas na página do PagBank. É sempre à vista, e o ConviPlay não guarda os dados do seu cartão.',
   },
   {
     question: 'Quando recebo o link do convite?',

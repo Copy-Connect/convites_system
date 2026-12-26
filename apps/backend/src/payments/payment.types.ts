@@ -20,3 +20,25 @@ export type PaidCharge = {
   method: string;
   amountCents: number;
 };
+
+export enum AttemptStatus {
+  PENDING = 'PENDING',
+  PAID = 'PAID',
+  DECLINED = 'DECLINED',
+}
+
+export type ChargeInput = {
+  /** Também impede cobrança repetida quando o mesmo pedido é reenviado ao PagBank. */
+  attemptId: string;
+  orderId: string;
+  amountCents: number;
+  payer: { name: string; email: string; taxId: string };
+};
+
+export type ChargeResult = {
+  id: string;
+  status: AttemptStatus;
+  pixCode?: string;
+  /** Motivo da recusa, no código do PagBank. */
+  code?: string;
+};

@@ -63,6 +63,8 @@ Deixe como estão `NODE_ENV`, `DB_HOST`, `DB_PORT`, `TRUST_PROXY` e `JWT_SECRET`
 - Os avisos de pagamento chegam em `https://SEU-SITE/api/payments/pagbank/notify`. O sistema informa esse endereço ao PagBank sozinho.
 - Teste primeiro com `PAGBANK_ENV=sandbox` e o token de testes. Com o site no ar, peça a homologação; o registro das chamadas está em `docs/pagbank-homologacao.txt`.
 - Depois de liberado, troque para `production` com o token novo.
+- Pix e cartão de crédito são pagos em uma janela do próprio site; boleto e débito, na página do PagBank. A conta precisa ter uma **chave Pix ativa**.
+- A janela usa outra parte do PagBank, a API de Pedidos. Envie também `docs/pagbank-homologacao-pix-cartao.txt` na homologação. Se só a página do PagBank for liberada, crie a variável `PAYMENT_MODAL` com o valor `off` até a janela ser aprovada.
 
 Sempre que mudar uma variável, implante de novo ou reinicie o aplicativo.
 

@@ -108,9 +108,10 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  payment Payment?
-  rsvps   Rsvp[]
-  gifts   Gift[]
+  payment         Payment?
+  paymentAttempts PaymentAttempt[]
+  rsvps           Rsvp[]
+  gifts           Gift[]
 }
 
 // presente sugerido, que um convidado pode reservar no link público
@@ -138,6 +139,22 @@ model Rsvp {
   createdAt DateTime @default(now())
 
   @@index([orderId, createdAt])
+}
+
+// cada Pix ou cartão tentado na janela do site; o convite pago fica em Payment
+model PaymentAttempt {
+  id          String    @id @default(cuid())
+  orderId     String
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method      String // PIX | CREDIT_CARD
+  status      String    @default("PENDING") // PENDING | PAID | DECLINED
+  gatewayId   String?   @unique // código do pedido no PagBank (ORDE_...)
+  amountCents Int
+  pixCode     String    @db.Text // copia e cola
+  expiresAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([orderId, status, createdAt])
 }
 
 model Payment {

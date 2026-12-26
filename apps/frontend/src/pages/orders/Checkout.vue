@@ -20,13 +20,18 @@
             <h2 class="title-sm">{{ paid ? 'Pagamento confirmado' : 'Pagar o convite' }}</h2>
             <template v-if="!paid">
               <p class="price">{{ formatMoney(order.amountCents) }}</p>
-              <p class="muted">Cartão, PIX ou boleto, à vista, na página segura do PagBank.</p>
-              <p v-if="payment" class="waiting"><i /> Aguardando a confirmação do pagamento</p>
-              <button class="btn btn-primary" type="button" :disabled="busy" @click="openPayment">
-                {{ busy ? 'Abrindo o PagBank...' : payment ? 'Abrir pagamento de novo' : 'Ir para o pagamento' }}
+              <p class="muted">
+                {{ direct ? 'Pix ou cartão de crédito, à vista, sem sair do ConviPlay.' : 'Cartão, Pix ou boleto, à vista, na página segura do PagBank.' }}
+              </p>
+              <p v-if="waiting" class="waiting"><i /> {{ payment?.cardInReview ? 'Pagamento em análise no PagBank' : 'Aguardando a confirmação do pagamento' }}</p>
+              <button v-if="direct" class="btn btn-primary" type="button" :disabled="busy" @click="paying = true">
+                {{ payment?.pix ? 'Ver o código Pix' : 'Pagar agora' }}
               </button>
-              <p v-if="payment" class="muted">
-                Esta página se atualiza sozinha. PIX e cartão costumam confirmar em instantes; o boleto pode levar alguns dias úteis.
+              <button v-else class="btn btn-primary" type="button" :disabled="busy" @click="openPayment">
+                {{ busy ? 'Abrindo o PagBank...' : waiting ? 'Abrir pagamento de novo' : 'Ir para o pagamento' }}
+              </button>
+              <p v-if="waiting" class="muted">
+                Esta página se atualiza sozinha. Pix e cartão costumam confirmar em instantes; o boleto pode levar alguns dias úteis.
               </p>
             </template>
           </div>
@@ -59,6 +64,18 @@
           <AppIcon name="play" />Abrir em tela cheia
         </RouterLink>
       </aside>
+
+      <PaymentDialog
+        v-if="paying && !paid"
+        :order-id="orderId"
+        :amount-cents="order.amountCents ?? 0"
+        :payment="payment"
+        :busy="busy"
+        :other-error="error"
+        @change="updatePayment"
+        @other="openPayment"
+        @close="paying = false"
+      />
     </template>
   </section>
 </template>
@@ -69,6 +86,7 @@ import { useRoute } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
 import ConfettiBurst from '@/components/ConfettiBurst.vue';
 import InvitePhone from '@/components/InvitePhone.vue';
+import PaymentDialog from '@/components/PaymentDialog.vue';
 import ShareInvite from '@/components/ShareInvite.vue';
 import type { Order } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
@@ -86,11 +104,15 @@ const paymentStatus = ref('PENDING');
 const loadError = ref('');
 const error = ref('');
 const busy = ref(false);
+const direct = ref(true);
+const paying = ref(false);
 const celebrate = ref(false);
 let timer: number | undefined;
 
 const paid = computed(() => paymentStatus.value === 'PAID');
 const ready = computed(() => paid.value && order.value?.status === 'GENERATED');
+/** Existe uma cobrança aberta que o cliente ainda pode pagar. */
+const waiting = computed(() => Boolean(payment.value?.checkoutUrl || payment.value?.pix || payment.value?.cardInReview));
 const headline = computed(() => {
   if (ready.value) {
     return 'Convite pronto para enviar!';
@@ -112,15 +134,23 @@ function stopPolling() {
 
 async function pollStatus() {
   try {
-    payment.value = await PaymentsService.getStatusByOrder(orderId);
-    paymentStatus.value = payment.value?.status ?? 'PENDING';
-
-    if (paymentStatus.value !== 'PENDING') {
-      stopPolling();
-      await loadOrder();
-    }
+    const status = await PaymentsService.getStatus(orderId);
+    direct.value = status.direct;
+    await updatePayment(status.payment);
   } catch {
     // Falha passageira: a próxima consulta tenta de novo.
+  }
+}
+
+async function updatePayment(current: Payment | null) {
+  payment.value = current;
+  paymentStatus.value = current?.status ?? 'PENDING';
+
+  if (paymentStatus.value !== 'PENDING') {
+    stopPolling();
+    await loadOrder();
+  } else if (current && !timer) {
+    startPolling();
   }
 }
 
@@ -178,8 +208,7 @@ onMounted(async () => {
     return;
   }
 
-  if (order.value?.paymentStatus === 'PENDING') {
-    startPolling();
+  if (!paid.value) {
     await pollStatus();
   }
 });
