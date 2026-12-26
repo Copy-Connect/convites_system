@@ -41,102 +41,12 @@
         <div class="section-head">
           <span class="section-index">01</span>
           <div>
-            <h2>Confirmação de convidados</h2>
-            <p>Preencha o nome e a idade dos convidados que virão à minha festa.</p>
+            <h2>Confirme sua presença</h2>
+            <p>A família precisa da sua resposta para preparar a festa.</p>
           </div>
         </div>
 
-        <form class="incremental-form" @submit.prevent="advanceForm">
-          <label v-if="currentStep === 'name'" class="field">
-            <span>Nome do convidado</span>
-            <input ref="nameRef" v-model.trim="guestName" maxlength="80" placeholder="Digite o nome" />
-          </label>
-
-          <label v-else-if="currentStep === 'age'" class="field">
-            <span>Idade do convidado</span>
-            <input
-              v-model="guestAge"
-              type="number"
-              min="1"
-              max="120"
-              inputmode="numeric"
-              placeholder="Digite a idade"
-            />
-          </label>
-
-          <div v-if="confirmedGuests.length" class="confirmed-list">
-            <article
-              v-for="confirmedGuest in confirmedGuests"
-              :key="confirmedGuest.id"
-              class="confirmed-card"
-            >
-              <div class="confirmed-card-head">
-                <strong>{{ confirmedGuest.name }}</strong>
-                <button
-                  class="delete-guest-button"
-                  type="button"
-                  aria-label="Apagar convidado cadastrado"
-                  @click="removeConfirmedGuest(confirmedGuest.id)"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M9 3h6m-9 4h12m-1 0-.7 11.1a2 2 0 0 1-2 1.9h-4.6a2 2 0 0 1-2-1.9L6 7m4 4v5m4-5v5"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="1.8"
-                    />
-                  </svg>
-                </button>
-              </div>
-              <p>{{ theme.copy.confirmation(order.name) }}</p>
-            </article>
-          </div>
-
-          <div class="form-actions">
-            <button
-              v-if="currentStep !== 'done'"
-              class="primary-button"
-              type="submit"
-              :disabled="!canAdvance"
-            >
-              {{ currentStep === 'name' ? 'Continuar' : 'Confirmar idade' }}
-            </button>
-
-            <button
-              v-if="currentStep === 'name'"
-              class="ghost-button"
-              type="button"
-              :disabled="sending"
-              @click="decline"
-            >
-              Não poderei ir
-            </button>
-
-            <button
-              v-if="currentStep === 'done'"
-              class="ghost-button"
-              type="button"
-              @click="resetForm"
-            >
-              Preencher outro convidado
-            </button>
-          </div>
-
-          <div v-if="confirmedGuests.length" class="confirm-actions">
-            <button
-              class="confirm-guests-button"
-              type="button"
-              :disabled="sending"
-              @click="confirmGuests"
-            >
-              {{ sending ? 'Enviando...' : 'Confirmar convidados' }}
-            </button>
-          </div>
-
-          <p v-if="feedback" class="address-copy" role="status">{{ feedback }}</p>
-        </form>
+        <InviteRsvp ref="rsvpRef" v-model="reply" :public-slug="publicSlug" :confirmation="theme.copy.confirmation(order.name)" />
       </section>
 
       <section class="card invite-reveal invite-reveal-3">
@@ -180,34 +90,37 @@
 
         <p v-else-if="!hasGiftList" class="empty-copy">Nenhuma ideia de presente cadastrada ainda.</p>
       </section>
+
+      <section class="card closing-card invite-reveal invite-reveal-4">
+        <h2>{{ replied ? 'Tudo certo!' : 'Já respondeu ao convite?' }}</h2>
+        <p>{{ closingText }}</p>
+        <button class="primary-button" type="button" @click="finish">Obrigado por me convidar!</button>
+      </section>
     </main>
+
+    <InviteFarewell v-if="farewell" :reply="reply" :name="order.name" :when="when" @close="farewell = false" />
 
     <ScrollCue v-if="shellRef" :container="shellRef" />
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import type { Order } from '@/models/Order';
-import { InvitesService } from '@/services/InvitesService';
 import { useStreetView } from '@/composables/useStreetView';
 import { formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
 import { formatPartySchedule } from '@/utils/partyDate';
-import { getErrorMessage } from '@/utils/requestError';
 import { getCharacterTop, hasFacesInMiddle } from '@/utils/themeFocus';
 import { vFitHeading } from './fitHeading';
 import InviteDate from './InviteDate.vue';
+import InviteFarewell from './InviteFarewell.vue';
 import InviteGifts from './InviteGifts.vue';
+import InviteRsvp from './InviteRsvp.vue';
 import ScrollCue from './ScrollCue.vue';
 import HeroButton from './buttons/HeroButton.vue';
+import { readReply, saveReply } from './reply';
 import type { SuperheroTheme } from './themes';
 import './superhero-fonts.css';
-
-type ConfirmedGuest = {
-  id: string;
-  name: string;
-  age: number;
-};
 
 const props = defineProps<{
   order: Order;
@@ -218,16 +131,12 @@ const props = defineProps<{
 
 const inviteOpen = ref(false);
 const shellRef = ref<HTMLElement | null>(null);
-const currentStep = ref<'name' | 'age' | 'done'>('name');
-const nameRef = ref<HTMLInputElement | null>(null);
-const guestName = ref('');
-const guestAge = ref('');
-const confirmedGuests = ref<ConfirmedGuest[]>([]);
+const rsvpRef = ref<InstanceType<typeof InviteRsvp> | null>(null);
+const reply = ref(readReply(props.publicSlug));
+const farewell = ref(false);
 const musicRef = ref<HTMLAudioElement | null>(null);
 const clickRef = ref<HTMLAudioElement | null>(null);
 const backgroundReady = ref(false);
-const sending = ref(false);
-const feedback = ref('');
 
 const pageStyle = computed(() => ({
   '--invite-bg-mobile': `url('${props.theme.backgroundUrl}')`,
@@ -258,114 +167,23 @@ const hasGiftList = computed(() => Boolean(props.order.giftListUrl || props.orde
 const giftIdeas = computed(() => parseGiftIdeas(props.order.giftIdeas));
 const { streetViewUrl, streetViewLabel } = useStreetView(() => props.order, () => props.publicSlug);
 const formattedAddress = computed(() => formatOrderAddress(props.order));
-const canAdvance = computed(() => {
-  if (currentStep.value === 'name') {
-    return guestName.value.trim().length > 1;
+const replied = computed(() => reply.value.going.length + reply.value.notGoing.length > 0);
+const closingText = computed(() => {
+  if (!replied.value) {
+    return 'Conte se você vai antes de encerrar.';
   }
-
-  if (currentStep.value === 'age') {
-    const ageValue = Number(guestAge.value);
-    return Number.isInteger(ageValue) && ageValue > 0 && ageValue <= 120;
-  }
-
-  return true;
+  return props.publicSlug ? 'Sua resposta já chegou para a família.' : 'No link dos convidados, a resposta chega para você.';
 });
 
-function confirmGuest(name: string, age: number) {
-  confirmedGuests.value.unshift({
-    id: `${name}-${age}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    name,
-    age,
-  });
-  currentStep.value = 'done';
-}
-
-function resetForm() {
-  guestName.value = '';
-  guestAge.value = '';
-  currentStep.value = 'name';
-}
-
-function removeConfirmedGuest(guestId: string) {
-  confirmedGuests.value = confirmedGuests.value.filter((guest) => guest.id !== guestId);
-}
-
-async function confirmGuests() {
-  if (sending.value) {
-    return;
+watch(reply, (current) => {
+  if (props.publicSlug) {
+    saveReply(props.publicSlug, current);
   }
+});
 
-  if (!props.publicSlug) {
-    feedback.value = 'Esta é uma prévia: as presenças só são salvas no link enviado aos convidados.';
-    return;
-  }
-
-  sending.value = true;
-  feedback.value = '';
-
-  // Só remove da lista o que foi enviado: o convidado pode adicionar outro durante o envio.
-  const sent = [...confirmedGuests.value];
-
-  try {
-    await InvitesService.confirmGuests(
-      props.publicSlug,
-      sent.map(({ name, age }) => ({ name, age })),
-    );
-    confirmedGuests.value = confirmedGuests.value.filter((guest) => !sent.includes(guest));
-    if (currentStep.value === 'done') {
-      resetForm();
-    }
-    feedback.value = 'Presença confirmada! Esperamos você na festa.';
-  } catch (requestError: any) {
-    feedback.value =
-      requestError?.response?.data?.message ||
-      'Não foi possível confirmar agora. Verifique a conexão e tente de novo.';
-  } finally {
-    sending.value = false;
-  }
-}
-
-/** Quem não vai só diz o nome; quem já está na lista para confirmar continua nela. */
-async function decline() {
-  if (sending.value) {
-    return;
-  }
-
-  const name = guestName.value.trim();
-  if (name.length < 2) {
-    feedback.value = 'Digite o nome de quem não poderá ir e toque de novo.';
-    nameRef.value?.focus();
-    return;
-  }
-
-  if (!props.publicSlug) {
-    feedback.value = 'Esta é uma prévia: os avisos só são enviados no link dos convidados.';
-    return;
-  }
-
-  sending.value = true;
-  feedback.value = '';
-
-  try {
-    await InvitesService.decline(props.publicSlug, name);
-    resetForm();
-    feedback.value = `Avisamos que ${name} não poderá ir. Obrigado por responder!`;
-  } catch (requestError) {
-    feedback.value = getErrorMessage(requestError, 'Não foi possível avisar agora. Verifique a conexão e tente de novo.');
-  } finally {
-    sending.value = false;
-  }
-}
-
-function advanceForm() {
-  if (currentStep.value === 'name' && canAdvance.value) {
-    currentStep.value = 'age';
-    return;
-  }
-
-  if (currentStep.value === 'age' && canAdvance.value) {
-    confirmGuest(guestName.value.trim(), Number(guestAge.value));
-  }
+/** O convite só se encerra depois da resposta; sem ela, a pessoa volta para o que falta. */
+function finish() {
+  farewell.value = rsvpRef.value?.checkAnswer() ?? false;
 }
 
 async function ensureMusicPlayback() {
@@ -727,8 +545,7 @@ onUnmounted(() => {
 }
 
 .gift-grid,
-.address-actions,
-.form-actions {
+.address-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -738,8 +555,7 @@ onUnmounted(() => {
 .gift-chip,
 .ghost-button,
 .primary-button,
-.link-button,
-.confirm-guests-button {
+.link-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -752,8 +568,7 @@ onUnmounted(() => {
 }
 
 .gift-chip,
-.ghost-button,
-.confirm-guests-button {
+.ghost-button {
   color: var(--theme-text);
   background: color-mix(in srgb, var(--theme-panel-strong) 72%, white 8%);
   box-shadow: inset 0 0 0 1px var(--theme-line);
@@ -763,92 +578,11 @@ onUnmounted(() => {
   min-height: 42px;
 }
 
-.incremental-form {
-  margin-top: 18px;
-}
-
-.field {
-  display: grid;
-  gap: 8px;
-}
-
-.field span {
-  color: var(--theme-text);
-  font-size: 0.9rem;
-  font-weight: 750;
-}
-
-.field input {
-  color: var(--theme-text);
-  border-color: var(--theme-line);
-  background: color-mix(in srgb, var(--theme-panel-strong) 72%, white 7%);
-}
-
-.field input::placeholder {
-  color: rgba(255, 255, 255, 0.48);
-}
-
-.field input:focus {
-  border-color: var(--theme-highlight);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-primary) 28%, transparent);
-}
-
-.confirmed-list {
-  display: grid;
-  gap: 14px;
-  margin-top: 18px;
-}
-
-.confirmed-card {
-  padding: 18px;
-  border: 1px solid var(--theme-line);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--theme-panel-strong) 72%, white 6%);
-}
-
-.confirmed-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.confirmed-card strong {
-  display: block;
-  font-size: 1.12rem;
-  color: var(--theme-text);
-}
-
-.delete-guest-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border-radius: 12px;
-  color: #ff6b6b;
-  background: rgba(131, 14, 24, 0.38);
-  box-shadow: inset 0 0 0 1px rgba(255, 107, 107, 0.2);
-}
-
-.delete-guest-button svg {
-  width: 18px;
-  height: 18px;
-}
-
-.confirmed-card p,
 .address-copy {
   margin: 0;
   line-height: 1.6;
   white-space: pre-line;
   color: var(--theme-muted);
-}
-
-.incremental-form > .address-copy {
-  margin-top: 14px;
 }
 
 .primary-button {
@@ -857,17 +591,27 @@ onUnmounted(() => {
   box-shadow: 0 14px 28px var(--theme-glow);
 }
 
-.primary-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.closing-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  text-align: center;
 }
 
-.confirm-actions {
-  margin-top: 10px;
+.closing-card h2,
+.closing-card p {
+  margin: 0;
 }
 
-.confirm-guests-button {
-  min-height: 50px;
+.closing-card h2 {
+  font-size: 1.3rem;
+}
+
+.closing-card .primary-button {
+  justify-self: center;
+  max-width: 420px;
+  min-height: 60px;
+  font-size: 1.1rem;
 }
 
 .invite-reveal {
@@ -1090,7 +834,8 @@ onUnmounted(() => {
   }
 
   .back-link,
-  .hero-card {
+  .hero-card,
+  .closing-card {
     grid-column: 1 / -1;
   }
 
@@ -1107,15 +852,13 @@ onUnmounted(() => {
   }
 
   .gift-grid,
-  .address-actions,
-  .form-actions {
+  .address-actions {
     flex-direction: row;
     flex-wrap: wrap;
   }
 
   .gift-chip,
-  .address-actions > *,
-  .form-actions > * {
+  .address-actions > * {
     flex: 1 1 190px;
   }
 }
