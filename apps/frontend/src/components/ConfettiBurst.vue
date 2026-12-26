@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-const colors = ['#ff8126', '#ffc46b', '#5f2bbd', '#bfa3f2', '#ffffff'];
+const colors = ['#ff902a', '#ffcf51', '#7342f2', '#41dcc8', '#ff7097', '#ffffff'];
 const pieces = Array.from({ length: 60 }, (_, id) => ({
   id,
   style: {

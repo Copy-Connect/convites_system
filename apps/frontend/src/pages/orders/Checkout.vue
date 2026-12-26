@@ -193,14 +193,14 @@ onUnmounted(stopPolling);
 header { display: grid; gap: 6px; }
 .flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .stage-card { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 18px; }
-.number { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font: 400 1.4rem / 1 var(--font-display); background: var(--pumpkin); }
+.number { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font: 600 1.4rem / 1 var(--font-display); background: var(--pumpkin); }
 .done .number { color: #fff; background: var(--ok); }
 .locked { background: transparent; }
 .locked .number { background: var(--grape-100); }
 .stage-body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-content: center; gap: 14px; }
 .stage-body > * { max-width: 100%; }
 .stage-body > .share { width: 100%; }
-.price { margin: 0; font: 400 2.6rem / 1 var(--font-display); color: var(--grape-700); }
+.price { margin: 0; font: 600 2.6rem / 1 var(--font-display); color: var(--grape-700); }
 .muted { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .waiting { display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 700; }
 .waiting i { width: 14px; height: 14px; flex: none; border-radius: 50%; background: var(--pumpkin); animation: pulse 1.2s ease-in-out infinite alternate; }

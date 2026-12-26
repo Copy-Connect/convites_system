@@ -1,7 +1,7 @@
 <template>
   <div class="scene" @pointermove="follow">
     <header class="intro">
-      <strong class="brand"><img :src="stickers['aranha-agachado']" alt="" />Convites Premium</strong>
+      <BrandLogo class="brand" />
       <h1>A festa começa no convite</h1>
       <p>Escolha o personagem, coloque o nome e envie o link. O convite abre com música e recebe as confirmações.</p>
     </header>
@@ -44,6 +44,7 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
+import BrandLogo from './BrandLogo.vue';
 import InvitePhone from './InvitePhone.vue';
 import { getSuperheroTheme } from '@/invites/superheroes/themes';
 import { getThemePreview, stickers } from '@/utils/artwork';
@@ -105,10 +106,9 @@ onUnmounted(stopTour);
 }
 
 .intro { grid-area: intro; }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; }
-.brand img { width: 44px; }
-.intro h1 { margin: 14px 0 0; font: 400 clamp(2.3rem, 9vw, 4.5rem) / 1 var(--font-display); text-wrap: balance; }
-.intro p { max-width: 46ch; margin: 12px 0 0; color: #e6dafb; font-size: 1.08rem; }
+.brand { --logo-height: 48px; }
+.intro h1 { margin: 14px 0 0; font: 600 clamp(2.3rem, 9vw, 4.5rem) / 1 var(--font-display); text-wrap: balance; }
+.intro p { max-width: 46ch; margin: 12px 0 0; color: #e6defe; font-size: 1.08rem; }
 
 .form-side { grid-area: form; display: grid; align-items: center; }
 .form-card {
@@ -143,6 +143,7 @@ onUnmounted(stopTour);
 .branca-de-neve { display: none; }
 
 @media (min-width: 1000px) {
+  .brand { --logo-height: 60px; }
   .scene {
     grid-template: 'intro form' auto 'demo form' 1fr / minmax(0, 1fr) minmax(400px, 470px);
     column-gap: clamp(24px, 4vw, 70px);

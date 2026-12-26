@@ -114,7 +114,7 @@ export function buildCalendarFile(order: Order, inviteUrl: string) {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Convites Premium//PT-BR',
+    'PRODID:-//ConviPlay//PT-BR',
     'BEGIN:VEVENT',
     `UID:${order.slug || order.id}@convites`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,

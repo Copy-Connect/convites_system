@@ -104,7 +104,7 @@ onMounted(async () => {
   isolation: isolate;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (orientation: landscape) {
   .map-preview {
     background-image: var(--invite-bg-desktop);
   }

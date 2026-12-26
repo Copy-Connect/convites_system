@@ -365,7 +365,7 @@ dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .stage-phone { width: min(236px, 32vh); }
 .stage p { margin: 0; text-align: center; }
 .stage .btn-soft { --edge: var(--grape-300); }
-.stage .btn-primary { --edge: #a94300; }
+.stage .btn-primary { --edge: var(--pumpkin-edge); }
 aside.stage { position: sticky; top: 92px; }
 dialog.stage { width: min(340px, calc(100vw - 28px)); max-height: 96dvh; padding: 0; border: none; border-radius: 32px; background: none; }
 dialog.stage::backdrop { background: rgba(29, 10, 56, 0.75); }

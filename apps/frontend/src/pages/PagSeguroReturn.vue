@@ -77,5 +77,5 @@ onUnmounted(() => clearInterval(timer));
 .card { display: grid; justify-items: center; gap: 14px; width: min(480px, 100%); text-align: center; }
 .card img { width: 150px; }
 p { margin: 0; }
-.price { font: 400 2rem / 1 var(--font-display); color: var(--grape-700); }
+.price { font: 600 2rem / 1 var(--font-display); color: var(--grape-700); }
 </style>

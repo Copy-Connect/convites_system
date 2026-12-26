@@ -1,6 +1,7 @@
 @font-face {
-  font-family: 'Bagel Fat One';
-  src: url('./fonts/site/bagel-fat-one.woff2') format('woff2');
+  font-family: 'Fredoka';
+  src: url('./fonts/site/fredoka.woff2') format('woff2');
+  font-weight: 300 700;
   font-display: swap;
 }
 
@@ -12,27 +13,31 @@
 }
 
 :root {
-  /* Uva: fundo das cenas e textos. Abóbora: só ações e destaques. */
-  --grape-950: #1d0a38;
-  --grape-900: #2b1055;
-  --grape-700: #4a1d96;
-  --grape-600: #5f2bbd;
-  --grape-300: #bfa3f2;
-  --grape-100: #ebe1fd;
-  --grape-50: #f6f1fe;
-  --pumpkin: #ff8126;
-  --pumpkin-deep: #d95a00;
-  --pumpkin-soft: #ffe6d2;
+  /* Cores da marca ConviPlay. Uva: fundos e textos. Abóbora: ações. Confete: enfeites. */
+  --grape-950: #1f0f3a;
+  --grape-900: #301854;
+  --grape-700: #4b23b0;
+  --grape-600: #6633e6;
+  --grape-300: #b9a2fa;
+  --grape-100: #e9e2ff;
+  --grape-50: #f7f4ff;
+  --pumpkin: #ff902a;
+  --pumpkin-deep: #e95815;
+  --pumpkin-edge: #b5420d;
+  --pumpkin-soft: #ffe8d1;
+  --sun: #ffcf51;
+  --mint: #41dcc8;
+  --pink: #ff7097;
   --paper: #ffffff;
   --ink: var(--grape-950);
-  --muted: #65547f;
-  --line: #ddcff5;
+  --muted: #64537f;
+  --line: #dbd0f7;
   --ok: #12704a;
   --ok-soft: #d6f5e5;
   --bad: #b3203a;
   --bad-soft: #ffe1e6;
 
-  --font-display: 'Bagel Fat One', 'Trebuchet MS', sans-serif;
+  --font-display: 'Fredoka', 'Trebuchet MS', sans-serif;
   --font-body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
   --radius-lg: 26px;
   --radius-md: 14px;
@@ -67,7 +72,7 @@ button:disabled { cursor: not-allowed; }
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: clamp(1.9rem, 1.4rem + 2vw, 2.8rem);
   line-height: 1.08;
   text-wrap: balance;
@@ -76,7 +81,7 @@ button:disabled { cursor: not-allowed; }
 .title-sm {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 1.4rem;
   line-height: 1.2;
 }
@@ -106,8 +111,8 @@ button:disabled { cursor: not-allowed; }
 .btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 0 0 var(--edge); }
 .btn:disabled { opacity: 0.5; }
 .btn-primary { --face: var(--pumpkin); --edge: var(--pumpkin-deep); }
-.btn-primary:hover:not(:disabled) { --face: #ff9443; }
-.btn-soft { --face: var(--grape-100); --edge: #cdb8f1; }
+.btn-primary:hover:not(:disabled) { --face: #ffa14b; }
+.btn-soft { --face: var(--grape-100); --edge: #c9b9f7; }
 .btn-block { width: 100%; }
 
 .link { color: var(--grape-600); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

@@ -48,7 +48,7 @@ header { grid-column: 1 / -1; display: grid; gap: 8px; }
 .stage { position: sticky; top: 92px; display: grid; justify-items: center; gap: 18px; padding: 26px 24px; border-radius: 32px; color: #fff; background: var(--grape-700); }
 .stage-phone { width: min(210px, 30vh); }
 .stage-copy { display: grid; gap: 14px; width: 100%; text-align: center; }
-.stage .btn-primary { --edge: #a94300; }
+.stage .btn-primary { --edge: var(--pumpkin-edge); }
 .stage .btn-soft { --edge: var(--grape-300); }
 .music-note { margin: 0; }
 

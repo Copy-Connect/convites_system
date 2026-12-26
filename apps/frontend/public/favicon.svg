@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="ConviPlay"><title>ConviPlay</title><rect width="128" height="128" rx="30" fill="#301854"/><g transform="translate(4 6) scale(.92)"><g transform="rotate(-10 64 66)">
+<path fill="#FF632B" d="M13 57Q13 51 20 47L54 25Q64 18 74 25L108 47Q115 51 115 57V99Q115 111 102 111H26Q13 111 13 99Z"/>
+<rect x="25" y="32" width="78" height="66" rx="12" fill="#fff"/>
+<path fill="#7342F2" d="M54 46Q54 40 60 43L80 55Q86 59 80 63L60 75Q54 78 54 72Z"/>
+<path fill="#FFBC3F" d="M13 53L64 85L115 53V99Q115 111 102 111H26Q13 111 13 99Z"/>
+<path fill="#FF672A" d="M13 53L65 86L17 108Q13 105 13 99Z"/>
+<path fill="#FF902A" d="M17 108L54 80Q64 73 74 80L111 108Q108 111 102 111H26Q21 111 17 108Z"/>
+</g>
+<path fill="#FFCF51" d="M97 2Q99 -1 101 3C103 12 106 14 115 16Q119 18 115 20C106 22 103 25 101 34Q99 38 97 34C95 25 92 22 83 20Q79 18 83 16C92 14 95 12 97 2Z"/>
+<path d="M20 36L11 28" stroke="#41DCC8" stroke-width="8" stroke-linecap="round"/>
+<circle cx="42" cy="13" r="5.6" fill="#FF7097"/></g></svg>

@@ -3,8 +3,7 @@
     <header class="bar">
       <div class="bar-inner">
         <RouterLink class="brand" :to="{ name: 'dashboard' }">
-          <img :src="stickers['aranha-agachado']" alt="" />
-          <strong>Convites Premium</strong>
+          <BrandLogo />
         </RouterLink>
 
         <nav class="nav" aria-label="Principal">
@@ -46,8 +45,8 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
+import BrandLogo from '@/components/BrandLogo.vue';
 import { useAuthStore } from '@/stores/auth';
-import { stickers } from '@/utils/artwork';
 
 const items = [
   { name: 'dashboard', label: 'Início', icon: 'home' },
@@ -74,19 +73,17 @@ async function logout() {
 .layout { min-height: 100dvh; overflow-x: clip; background: var(--grape-50); }
 .bar { position: sticky; z-index: 20; top: 0; color: #fff; background: var(--grape-900); }
 .bar-inner { display: flex; align-items: center; gap: 28px; width: min(1240px, 100%); min-height: 72px; margin: 0 auto; padding: 0 24px; }
-.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 1.25rem; }
-.brand strong { font-weight: 400; white-space: nowrap; }
-.brand img { width: 42px; transition: transform 300ms var(--spring); }
-.brand:hover img { transform: rotate(-12deg) scale(1.12); }
+.brand { flex: none; padding: 6px 0; transition: transform 300ms var(--spring); }
+.brand:hover { transform: rotate(-2deg) scale(1.05); }
 
 .nav { display: flex; flex: 1; align-items: center; gap: 6px; }
-.nav a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border-radius: 13px; font-weight: 650; color: #dccbf8; transition: background 150ms ease, color 150ms ease; }
+.nav a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 15px; border-radius: 13px; font-weight: 650; color: #dcd0fb; transition: background 150ms ease, color 150ms ease; }
 .nav a:hover { color: #fff; background: var(--grape-700); }
 .nav a.current { color: var(--ink); background: #fff; }
 .nav a.create { margin-left: auto; font-weight: 750; color: var(--ink); background: var(--pumpkin); }
-.nav a.create:hover { background: #ff9c50; }
+.nav a.create:hover { background: #ffa14b; }
 
-.logout { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; font-weight: 650; color: #dccbf8; }
+.logout { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; font-weight: 650; color: #dcd0fb; }
 .logout:hover { color: #fff; }
 .who { max-width: 14ch; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
 
@@ -94,6 +91,7 @@ async function logout() {
 
 @media (max-width: 860px) {
   .bar-inner { justify-content: space-between; min-height: 60px; padding: 0 16px; }
+  .brand { --logo-height: 34px; }
   .who { display: none; }
   .content { padding: 20px 16px calc(116px + env(safe-area-inset-bottom)); }
 

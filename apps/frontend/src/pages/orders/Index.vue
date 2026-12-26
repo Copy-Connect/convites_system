@@ -116,7 +116,7 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 .filters button:hover { background: var(--grape-100); }
 .filters b { margin-left: 4px; color: var(--grape-600); }
 .filters .active { border-color: var(--grape-700); color: #fff; background: var(--grape-700); }
-.filters .active b { color: #ffc89f; }
+.filters .active b { color: var(--sun); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 22px; }
 .deal-move, .deal-enter-active { transition: transform 320ms ease, opacity 220ms ease; }
 .deal-enter-from { opacity: 0; transform: scale(0.92); }
