@@ -1,30 +1,30 @@
 import type { AnimeThemeSlug } from './catalog';
 import { partyCopy, tint } from './themeKit';
 import type { SuperheroThemeConfig } from './themes';
-import beybladeBackground from '@/assets/images/Mobile/Animes/BeyBlade/bg1.png';
+import beybladeBackground from '@/assets/images/Mobile/Animes/BeyBlade/bg1.webp';
 import beybladeDesktop from '@/assets/images/Desktop/beyblade/bg1.webp';
 import beybladeMusic from '@/assets/music/Animes/Beyblade/Abertura Beyblade.mp3';
 import beybladeSound from '@/assets/sound/Animes/BlayBlade/Firefly_audio_Create_a_one-second_effect_showing_an_object_colli_variation2.wav';
-import demonSlayerBackground from '@/assets/images/Mobile/Animes/Demon Slayer/bg1.png';
+import demonSlayerBackground from '@/assets/images/Mobile/Animes/Demon Slayer/bg1.webp';
 import demonSlayerDesktop from '@/assets/images/Desktop/demon-slayer/bg1.webp';
 import demonSlayerMusic from '@/assets/music/Animes/Demon Slayer/Demon Slayer _ OP _ _Gurenge_ by LiSA HD.mp3';
 import demonSlayerSound from '@/assets/sound/Animes/DemonSlayer/Firefly_audio_Create_a_1-second_effect_featuring_the_start_and_e_variation2.wav';
-import digimonBackground from '@/assets/images/Mobile/Animes/Digimon/bg1.png';
+import digimonBackground from '@/assets/images/Mobile/Animes/Digimon/bg1.webp';
 import digimonDesktop from '@/assets/images/Desktop/digimon/bg1.webp';
 import digimonMusic from '@/assets/music/Animes/Digimon/Butter Fly Digimon Adventure opening HD _ Abertura de Digimon 01.mp3';
 import digimonSound from '@/assets/sound/Animes/Digimon/Firefly_audio_Create_a_1-second_effect_with_a_high-tech_start_an_variation4.wav';
-import dragonBallBackground from '@/assets/images/Mobile/Animes/DragonBallZ/bg1.png';
+import dragonBallBackground from '@/assets/images/Mobile/Animes/DragonBallZ/bg1.webp';
 import dragonBallDesktop from '@/assets/images/Desktop/dragon-ball-z/bg1.webp';
 import dragonBallMusic from '@/assets/music/Animes/Dragon Ball Z/Dragon Ball Z - 1ª Abertura _ Português PT-BRCC ⁴ᴷ⁶⁰.mp3';
 import dragonBallSound from '@/assets/sound/Animes/DragonBallZ/Firefly_audio_Create_a_fast_energy_transformation_effect_lasting_variation4.wav';
-import helloKittyBackground from '@/assets/images/Mobile/Animes/HelloKitty/bg1.png';
+import helloKittyBackground from '@/assets/images/Mobile/Animes/HelloKitty/bg1.webp';
 import helloKittyDesktop from '@/assets/images/Desktop/hello-kitty/bg1.webp';
 import helloKittySound from '@/assets/sound/Animes/Hello Kitty/clique.mp3';
 import jujutsuBackground from '@/assets/images/Mobile/Animes/Jujutsu Kaisen/bg1.png';
 import jujutsuDesktop from '@/assets/images/Desktop/jujutsu-kaisen/bg1.webp';
 import jujutsuMusic from '@/assets/music/Animes/Jujutsu Kaisen/JUJUTSU KAISEN - Opening _ Kaikai Kitan.mp3';
 import jujutsuSound from '@/assets/sound/Animes/Jujutsu Kaisen/Firefly_audio_Create_a_cursed_energy_effect_lasting_exactly_1_se_variation3.wav';
-import kuromiBackground from '@/assets/images/Mobile/Animes/Kuromi/bg1.png';
+import kuromiBackground from '@/assets/images/Mobile/Animes/Kuromi/bg1.webp';
 import kuromiDesktop from '@/assets/images/Desktop/kuromi/bg1.webp';
 import kuromiMusic from '@/assets/music/Animes/Kuromi/Hello Kitty & Amigos_ Aventuras Super Fofas - Abertura 1.mp3';
 import kuromiSound from '@/assets/sound/Animes/Kuromi/Firefly_audio_Create_a_cute_and_mischievous_visual_effect_lastin_variation4.wav';
@@ -32,15 +32,15 @@ import myMelodyBackground from '@/assets/images/Mobile/Animes/MyMelody/bg1.png';
 import myMelodyDesktop from '@/assets/images/Desktop/my-melody/bg1.webp';
 import myMelodyMusic from '@/assets/music/Animes/My Melody/Onegai My Melody OP (English Sub).mp3';
 import myMelodySound from '@/assets/sound/Animes/My Melody/Firefly_audio_Create_a_visual_transition_lasting_exactly_1_secon_variation2.wav';
-import myHeroBackground from '@/assets/images/Mobile/Animes/MyheroAcademi/bg1.png';
+import myHeroBackground from '@/assets/images/Mobile/Animes/MyheroAcademi/bg1.webp';
 import myHeroDesktop from '@/assets/images/Desktop/my-hero-academia/bg1.webp';
 import myHeroMusic from '@/assets/music/Animes/My Hero Academia/My Hero Academia Opening 1 _ The Day.mp3';
 import myHeroSound from '@/assets/sound/Animes/My Hero Academy/Firefly_audio_Create_a_heroic_power_effect_lasting_exactly_1_sec_variation4.wav';
-import narutoBackground from '@/assets/images/Mobile/Animes/Naruto/bg1.png';
+import narutoBackground from '@/assets/images/Mobile/Animes/Naruto/bg1.webp';
 import narutoDesktop from '@/assets/images/Desktop/naruto/bg1.webp';
 import narutoMusic from '@/assets/music/Animes/Naruto/Naruto Shippuden - Opening 3 _ Blue Bird.mp3';
 import narutoSound from '@/assets/sound/Animes/Naruto/Firefly_audio_Create_an_audiovisual_transition_lasting_exactly_1_variation1.wav';
-import onePieceBackground from '@/assets/images/Mobile/Animes/OnePiece/bg1.png';
+import onePieceBackground from '@/assets/images/Mobile/Animes/OnePiece/bg1.webp';
 import onePieceDesktop from '@/assets/images/Desktop/one-piece/bg1.webp';
 import onePieceMusic from '@/assets/music/Animes/One Piece/Opening Theme _ We Are! _ Hiroshi Kitadani.mp3';
 import onePieceSound from '@/assets/sound/Animes/OnePiece/Firefly_audio_Create_an_audiovisual_transition_lasting_exactly_1_variation4.wav';
@@ -48,16 +48,17 @@ import sailorMoonBackground from '@/assets/images/Mobile/Animes/Salor moon/bg1.p
 import sailorMoonDesktop from '@/assets/images/Desktop/sailor-moon/bg1.webp';
 import sailorMoonMusic from '@/assets/music/Animes/Sailor Moon/Sailor Moon OP 1 ~ Classic - 1080p HD.mp3';
 import sailorMoonSound from '@/assets/sound/Animes/SailorMoon/Firefly_audio_Create_an_audiovisual_transition_lasting_exactly_1_variation3.wav';
-import totoroBackground from '@/assets/images/Mobile/Animes/Totoro/bg1.png';
+import totoroBackground from '@/assets/images/Mobile/Animes/Totoro/bg1.webp';
 import totoroDesktop from '@/assets/images/Desktop/totoro/bg1.webp';
 import totoroMusic from '@/assets/music/Animes/Totoro/My Neighbor Totoro Lyrics ( Tonari no Totoro ) __ Sub English.mp3';
 import totoroSound from '@/assets/sound/Animes/Totoro/Firefly_audio_Create_an_audiovisual_transition_lasting_exactly_1_variation4.wav';
-import yugiohBackground from '@/assets/images/Mobile/Animes/Yugioh/bg1.png';
+import yugiohBackground from '@/assets/images/Mobile/Animes/Yugioh/bg1.webp';
 import yugiohDesktop from '@/assets/images/Desktop/yu-gi-oh/bg1.webp';
 import yugiohMusic from '@/assets/music/Animes/Yu-Gi-Oh/Yu-Gi-Oh! Duel Monsters Season 1, Version 2 Opening Theme.mp3';
 import yugiohSound from '@/assets/sound/Animes/YuGiOH/Firefly_audio_Create_an_audiovisual_transition_lasting_exactly_1_variation3.wav';
-import onePunchBackground from '@/assets/images/Mobile/Animes/One Punch Man/bg1.png';
+import onePunchBackground from '@/assets/images/Mobile/Animes/One Punch Man/bg1.webp';
 import onePunchDesktop from '@/assets/images/Desktop/one-punch-man/bg1.webp';
+import onePunchMusic from '@/assets/music/Animes/One Punch Man/One Punch Man - Official Opening - The Hero!! Set Fire to the Furious Fist.mp3';
 import onePunchSound from '@/assets/sound/Animes/OnePunchMan/Firefly_audio_Create_an_audiovisual_transition_lasting_exactly_1_variation4.wav';
 
 export const animeThemes: Record<AnimeThemeSlug, SuperheroThemeConfig> = {
@@ -189,7 +190,7 @@ export const animeThemes: Record<AnimeThemeSlug, SuperheroThemeConfig> = {
   },
   'one-punch-man': {
     slug: 'one-punch-man', name: 'One Punch Man', backgroundUrl: onePunchBackground, desktopBackgroundUrl: onePunchDesktop,
-    musicUrl: '', clickSoundUrl: onePunchSound, fontFamily: "'One Punch Man Invite', sans-serif",
+    musicUrl: onePunchMusic, clickSoundUrl: onePunchSound, fontFamily: "'One Punch Man Invite', sans-serif",
     primary: '#d8a008', secondary: '#a8121c', highlight: '#ffe14a', panel: 'rgba(66, 30, 4, .78)',
     panelStrong: 'rgba(66, 30, 4, .92)', line: 'rgba(255, 225, 74, .34)',
     overlay: tint('66, 30, 4'), glow: 'rgba(255, 200, 40, .42)',

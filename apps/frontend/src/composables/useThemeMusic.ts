@@ -22,7 +22,7 @@ export function useThemeMusic() {
     }
 
     const current = new Audio(getSuperheroTheme(slug).musicUrl);
-    current.volume = 0.5;
+    current.volume = 0.7;
     current.addEventListener('ended', stop);
     audio = current;
     playingSlug.value = slug;

@@ -17,11 +17,11 @@ import minionsBackground from '@/assets/images/Mobile/Desenhos Animados/Minions/
 import minionsDesktop from '@/assets/images/Desktop/minions/bg1.webp';
 import minionsMusic from "@/assets/music/Desenhos/Minion/Universal Pictures 1997-2012 logo with Minions' acapella.mp3";
 import minionsSound from '@/assets/sound/Desenhos/Minion/clique.mp3';
-import mundoBitaBackground from '@/assets/images/Mobile/Desenhos Animados/MundoBita/bg1.png';
+import mundoBitaBackground from '@/assets/images/Mobile/Desenhos Animados/MundoBita/bg1.webp';
 import mundoBitaDesktop from '@/assets/images/Desktop/mundo-bita/bg1.webp';
 import mundoBitaMusic from '@/assets/music/Desenhos/Mundo Bita/Mundo Bita - Parabéns do Bita [clipe infantil].mp3';
 import mundoBitaSound from '@/assets/sound/Desenhos/Mundo Bita/clique.mp3';
-import patrulhaBackground from '@/assets/images/Mobile/Desenhos Animados/Patrulha Canina/bg1.png';
+import patrulhaBackground from '@/assets/images/Mobile/Desenhos Animados/Patrulha Canina/bg1.webp';
 import patrulhaDesktop from '@/assets/images/Desktop/patrulha-canina/bg1.webp';
 import patrulhaMusic from '@/assets/music/Desenhos/Patrulha Canina/Patrulha Canina Brasil _ Música Temática (Música) _ Nick Jr..mp3';
 import patrulhaSound from '@/assets/sound/Desenhos/Patrulha Canina/clique.mp3';
@@ -33,7 +33,7 @@ import scoobyBackground from '@/assets/images/Mobile/Desenhos Animados/ScoobyDoo
 import scoobyDesktop from '@/assets/images/Desktop/scooby-doo/bg1.webp';
 import scoobyMusic from '@/assets/music/Desenhos/Scooby Doo/[HDTV] Abertura do Desenho _O Que Há de Novo, Scooby Doo__ (Sbt).mp3';
 import scoobySound from '@/assets/sound/Desenhos/Scooby Doo/clique.mp3';
-import monicaBackground from '@/assets/images/Mobile/Desenhos Animados/Turma da Mônica/Bg1.png';
+import monicaBackground from '@/assets/images/Mobile/Desenhos Animados/Turma da Mônica/Bg1.webp';
 import monicaDesktop from '@/assets/images/Desktop/turma-da-monica/bg1.webp';
 import monicaMusic from '@/assets/music/Desenhos/Turma da Mônica/Música da Mônica.mp3';
 import monicaSound from '@/assets/sound/Desenhos/Turma da Mônica/clique.mp3';

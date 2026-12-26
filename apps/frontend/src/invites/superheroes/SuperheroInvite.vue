@@ -1,7 +1,7 @@
 <template>
   <section
     class="invite-preview"
-    :class="[`theme-${theme.visual}`, { 'background-ready': backgroundReady }]"
+    :class="[`theme-${theme.visual}`, { 'background-ready': backgroundReady, 'is-entry': !inviteOpen }]"
     :style="pageStyle"
   >
     <div class="overlay" />
@@ -25,7 +25,7 @@
       <HeroButton class="entry-button reveal reveal-button" :theme="theme" @click="openInvite" />
     </div>
 
-    <main v-else class="invite-shell">
+    <main v-else ref="shellRef" class="invite-shell">
       <RouterLink v-if="!publicSlug" class="back-link" :to="{ name: 'orders-show', params: { id: order.id } }">
         Voltar ao pedido
       </RouterLink>
@@ -171,6 +171,8 @@
         <p v-else-if="!hasGiftList" class="empty-copy">Nenhuma ideia de presente cadastrada ainda.</p>
       </section>
     </main>
+
+    <ScrollCue v-if="shellRef" :container="shellRef" />
   </section>
 </template>
 
@@ -183,6 +185,7 @@ import { formatPartySchedule } from '@/utils/partyDate';
 import { vFitHeading } from './fitHeading';
 import InviteDate from './InviteDate.vue';
 import InviteGifts from './InviteGifts.vue';
+import ScrollCue from './ScrollCue.vue';
 import HeroButton from './buttons/HeroButton.vue';
 import type { SuperheroTheme } from './themes';
 import './superhero-fonts.css';
@@ -201,6 +204,7 @@ const props = defineProps<{
 }>();
 
 const inviteOpen = ref(false);
+const shellRef = ref<HTMLElement | null>(null);
 const currentStep = ref<'name' | 'age' | 'done'>('name');
 const guestName = ref('');
 const guestAge = ref('');
@@ -322,7 +326,7 @@ async function ensureMusicPlayback() {
     return;
   }
 
-  musicRef.value.volume = 0.42;
+  musicRef.value.volume = 0.7;
 
   try {
     await musicRef.value.play();
@@ -368,7 +372,7 @@ onMounted(() => {
 
   backgroundImage.addEventListener('load', revealBackground, { once: true });
   backgroundImage.addEventListener('error', revealBackground, { once: true });
-  backgroundImage.src = window.matchMedia('(min-width: 768px)').matches
+  backgroundImage.src = window.matchMedia('(min-width: 768px) and (orientation: landscape)').matches
     ? props.theme.desktopBackgroundUrl
     : props.theme.backgroundUrl;
 
@@ -613,6 +617,7 @@ onUnmounted(() => {
 
 .card {
   position: relative;
+  scroll-margin-top: 16px;
   padding: 22px;
   border: 1px solid var(--theme-line);
   border-radius: var(--theme-card-radius);
@@ -952,60 +957,87 @@ onUnmounted(() => {
   }
 }
 
-@media (min-width: 768px) {
+/* Em pé, o personagem fica na metade de baixo: texto e foto em cima, botão no rodapé. */
+@media (max-width: 767px), (orientation: portrait) {
+  .is-entry .overlay {
+    background: linear-gradient(180deg, var(--theme-panel-strong), var(--theme-panel) 42%, transparent 74%);
+    opacity: 0.8;
+  }
+
+  .entry-screen {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .entry-button {
+    align-self: end;
+  }
+}
+
+/* Em pé, até no tablet, vale o fundo de celular. Deitado, o personagem fica à direita e o convite, à esquerda. */
+@media (min-width: 768px) and (orientation: landscape) {
   .invite-preview::before {
     background-image: var(--invite-bg-desktop);
   }
 
+  .is-entry .overlay {
+    background: linear-gradient(90deg, var(--theme-panel-strong), var(--theme-panel) 38%, transparent 66%);
+    opacity: 0.8;
+  }
+
   .entry-screen {
-    position: relative;
-    width: min(1320px, 100%);
-    margin-inline: auto;
-    /* Texto e botão ao centro, um abaixo do outro: nome longo ou data não saem da tela. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 560px) minmax(min(300px, 24vw), 1fr);
-    grid-template-rows: auto auto;
-    grid-template-areas:
-      '. copy photo'
-      '. button photo';
-    justify-content: space-between;
-    align-items: center;
-    column-gap: clamp(56px, 10vw, 220px);
-    row-gap: 18px;
-    padding: max(38px, env(safe-area-inset-top)) clamp(36px, 5vw, 76px)
-      max(38px, env(safe-area-inset-bottom));
-    text-align: left;
+    width: 50%;
+    grid-template-rows: auto;
+    align-content: center;
+    gap: clamp(8px, 2vh, 26px);
+    padding: max(2.4vh, env(safe-area-inset-top)) clamp(20px, 3vw, 56px)
+      max(2.4vh, env(safe-area-inset-bottom)) max(clamp(20px, 3vw, 56px), env(safe-area-inset-left));
   }
 
   .entry-copy {
-    z-index: 1;
-    grid-area: copy;
-    width: 100%;
-    max-width: 560px;
-    justify-items: center;
-    text-align: center;
+    gap: clamp(5px, 1.3vh, 14px);
+    max-width: 600px;
   }
 
   .entry-copy h1 {
-    font-size: clamp(3rem, min(7vw, 8.6vh), 6.8rem);
+    font-size: clamp(1.9rem, min(6vw, 8.4vh), 6.4rem);
   }
 
   .entry-copy p {
-    font-size: 1.05rem;
+    line-height: 1.45;
   }
 
   .entry-photo-wrap {
-    grid-area: photo;
-    width: min(300px, 24vw);
-    justify-self: end;
+    width: min(300px, 17vw, 26vh);
   }
 
   .entry-button {
-    z-index: 2;
-    grid-area: button;
-    justify-self: center;
-    width: min(360px, 100%);
+    width: min(340px, 40vh, 100%);
+  }
+}
+
+/* Celular deitado: a foto vai para o lado do nome, senão o botão sai da tela. */
+@media (min-width: 768px) and (orientation: landscape) and (max-height: 520px) {
+  .entry-screen {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 18px;
   }
 
+  .entry-copy,
+  .entry-button {
+    grid-column: 2;
+  }
+
+  .entry-photo-wrap {
+    grid-area: 1 / 1 / span 2;
+    width: 30vh;
+  }
+
+  .entry-copy p:not(.entry-when) {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
   .invite-shell {
     width: min(1160px, 100%);
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1045,21 +1077,50 @@ onUnmounted(() => {
   }
 }
 
-@media (min-width: 768px) and (max-height: 680px) {
-  .entry-screen {
-    padding-block: 24px;
+/* Telas baixas: o cartão de abertura encolhe para sobrar espaço para o aviso de "tem mais embaixo". */
+@media (max-height: 800px) {
+  .hero-card {
+    gap: 6px;
+    padding-block: 18px;
   }
 
-  .entry-copy {
-    gap: 9px;
+  .hero-card p {
+    line-height: 1.45;
   }
 
-  .entry-copy h1 {
-    font-size: clamp(2.4rem, 8vh, 5rem);
+  .hero-card :deep(.when) {
+    gap: 2px;
+    margin-top: 0;
   }
 
-  .entry-photo-wrap {
-    width: min(230px, 22vw, 38vh);
+  .hero-card :deep(dl) {
+    margin: 7px 0;
+  }
+
+  .hero-card :deep(dl div) {
+    padding-block: 6px;
+  }
+
+  .hero-card :deep(dd) {
+    font-size: 1.45rem;
+  }
+}
+
+@media (min-width: 768px) and (max-height: 800px) {
+  .invite-shell {
+    position: relative;
+    padding-top: 14px;
+  }
+
+  .hero-card h1 {
+    font-size: clamp(2.2rem, min(7vw, 13vh), 6.2rem);
+  }
+
+  .back-link {
+    position: absolute;
+    z-index: 1;
+    top: 28px;
+    left: calc(clamp(24px, 4vw, 48px) + 14px);
   }
 }
 
@@ -1108,14 +1169,29 @@ onUnmounted(() => {
   text-shadow: 0 1px 3px #000, 0 0 12px rgba(0, 0, 0, 0.9), 0 0 22px rgba(0, 0, 0, 0.7);
 }
 
-/* Celulares baixos: o botão precisa aparecer sem rolar a tela. */
-@media (max-width: 767px) and (max-height: 700px) {
+/* Em pé, texto e foto ficam acima de 62% da tela: dali para baixo aparece o rosto do personagem. */
+@media (max-width: 767px), (orientation: portrait) {
+  .entry-screen {
+    gap: 1.6vh;
+    padding-top: max(2.6vh, env(safe-area-inset-top));
+  }
+
+  .entry-copy {
+    gap: 1.1vh;
+  }
+
+  .entry-copy h1 {
+    font-size: clamp(2.3rem, min(13vw, 6.6vh), 5.4rem);
+  }
+
   .entry-copy p {
+    font-size: 0.97rem;
     line-height: 1.4;
+    text-wrap: balance;
   }
 
   .entry-photo-wrap {
-    width: 17vh;
+    width: min(16.5vh, 46vw);
   }
 }
 </style>
