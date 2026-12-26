@@ -39,27 +39,32 @@ As antigas estão em `apps/frontend/src/assets/fonts/fontes-antigas/`.
 
 ## 2. Músicas
 
-### Reenviar: 14 arquivos com 0 byte
+### Recebidas: 14 músicas que estavam vazias
 
-- [ ] Aranhaverso
-- [ ] Jovens Titãs
-- [ ] Ladybug
-- [ ] Miles Morales
-- [ ] PJ Masks
-- [ ] Encanto
-- [ ] Frozen
-- [ ] Stitch
-- [ ] Mickey
-- [ ] Minnie
-- [ ] Moana
-- [ ] O Rei Leão
-- [ ] Toy Story
-- [ ] Pokémon
+- [x] Aranhaverso
+- [x] Jovens Titãs
+- [x] Ladybug
+- [x] Miles Morales
+- [x] PJ Masks
+- [x] Encanto
+- [x] Frozen
+- [x] Stitch
+- [x] Mickey
+- [x] Minnie
+- [x] Moana
+- [x] O Rei Leão
+- [x] Toy Story
+- [x] Pokémon
 
-### Buscar: 1 tema sem música
+### Todos os 83 temas têm música
 
 - [x] Hello Kitty (usa a abertura de "Hello Kitty & Amigos", a mesma da Kuromi)
-- [ ] One Punch Man
+- [x] One Punch Man (o arquivo já estava no projeto)
+
+### Volume e cortes
+
+- [x] Volume igualado em todas (-18 LUFS), sem recomprimir
+- [x] Começos, finais e trechos quase mudos cortados
 
 ### Ouvir e confirmar
 
@@ -67,7 +72,7 @@ As antigas estão em `apps/frontend/src/assets/fonts/fontes-antigas/`.
 - [ ] Minions: o arquivo é a vinheta da Universal, não uma música do filme
 - [ ] Mulher-Maravilha: pelo nome, parece música de fã, com 5:41
 - [ ] Among Us: pelo nome, é um remix de meme
-- [ ] Aranhaverso e Miles: o arquivo previsto é a mesma música para os dois
+- [x] Aranhaverso e Miles: agora cada um tem a sua
 - [ ] Peppa Pig (15 s) e Bluey (25 s): curtas, vão repetir muito
 - [ ] Letras em inglês ou japonês: conferir se são adequadas para festa infantil
 
