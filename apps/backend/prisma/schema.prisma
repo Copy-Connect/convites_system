@@ -102,6 +102,11 @@ model Order {
   // status do pedido
   status String @default("PENDING") // PENDING | PAID | GENERATED | CANCELED
 
+  // aviso por e-mail quando os convidados respondem
+  notifyRsvps    Boolean   @default(true)
+  rsvpNotifiedAt DateTime? // último aviso enviado
+  rsvpsSeenAt    DateTime? // última vez que o dono abriu a lista
+
   // opcional: pode manter se quiser registrar o preço também no pedido
   amountCents Int?
 
@@ -129,13 +134,14 @@ model Gift {
   @@index([orderId, position])
 }
 
-// presença confirmada pelo convidado no link público
+// resposta do convidado no link público, ou incluída pelo dono do convite
 model Rsvp {
   id        String   @id @default(cuid())
   orderId   String
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   name      String
-  age       Int
+  age       Int? // quem avisa que não vai não informa a idade
+  attending Boolean  @default(true)
   createdAt DateTime @default(now())
 
   @@index([orderId, createdAt])

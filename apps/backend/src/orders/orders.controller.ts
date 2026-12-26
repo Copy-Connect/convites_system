@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { CurrentUser, CurrentUserPayload } from '../auth/current-user';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RsvpsService } from '../invite/rsvps.service';
 import { LocationService } from './location.service';
 import { OrdersService } from './orders.service';
 
@@ -9,6 +10,7 @@ import { OrdersService } from './orders.service';
 export class OrdersController {
   constructor(
     private readonly orders: OrdersService,
+    private readonly rsvps: RsvpsService,
     private readonly location: LocationService,
   ) {}
 
@@ -81,7 +83,32 @@ export class OrdersController {
 
   @Get(':id/rsvps')
   listRsvps(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
-    return this.orders.listRsvps(user.sub, id);
+    return this.rsvps.list(user.sub, id);
+  }
+
+  @Post(':id/rsvps')
+  addRsvp(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string, @Body() body: Record<string, unknown>) {
+    return this.rsvps.add(user.sub, id, body ?? {});
+  }
+
+  @Put(':id/rsvps/:rsvpId')
+  updateRsvp(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+    @Param('rsvpId') rsvpId: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.rsvps.update(user.sub, id, rsvpId, body ?? {});
+  }
+
+  @Delete(':id/rsvps/:rsvpId')
+  removeRsvp(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string, @Param('rsvpId') rsvpId: string) {
+    return this.rsvps.remove(user.sub, id, rsvpId);
+  }
+
+  @Put(':id/rsvp-notice')
+  setRsvpNotice(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string, @Body() body: { enabled?: unknown }) {
+    return this.rsvps.setNotice(user.sub, id, body?.enabled);
   }
 
   @Put(':id/schedule')

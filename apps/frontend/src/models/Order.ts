@@ -3,9 +3,23 @@ export type OrderGuest = {
   age: number;
 };
 
-export type OrderRsvp = OrderGuest & {
+/** Resposta de um convidado. Quem não vai pode não ter idade. */
+export type OrderRsvp = {
   id: string;
+  name: string;
+  age: number | null;
+  attending: boolean;
   createdAt: string;
+};
+
+export type RsvpInput = Pick<OrderRsvp, 'name' | 'age' | 'attending'>;
+
+export type RsvpList = {
+  guests: OrderRsvp[];
+  /** O dono quer receber e-mail quando alguém responde. */
+  notify: boolean;
+  /** O site tem o envio de e-mails configurado. */
+  canNotify: boolean;
 };
 
 export type Gift = {

@@ -26,6 +26,11 @@ export class InviteController {
     return this.invites.confirmGuests(slug, body?.guests);
   }
 
+  @Post(':slug/decline')
+  decline(@Param('slug') slug: string, @Body() body: { name?: unknown }) {
+    return this.invites.decline(slug, body?.name);
+  }
+
   @Post(':slug/gifts/:giftId/claim')
   claimGift(
     @Param('slug') slug: string,

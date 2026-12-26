@@ -17,6 +17,9 @@ export const InvitesService = {
       guests,
     });
   },
+  decline(slug: string, name: string) {
+    return api.post<{ declined: boolean }>(`/public/invites/${encodeURIComponent(slug)}/decline`, { name });
+  },
   claimGift(slug: string, giftId: string, name: string) {
     return api.post<{ token: string }>(
       `/public/invites/${encodeURIComponent(slug)}/gifts/${encodeURIComponent(giftId)}/claim`,

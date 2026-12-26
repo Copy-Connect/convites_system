@@ -7,15 +7,17 @@ import {
 import { randomUUID } from 'crypto';
 import { PaymentStatus } from '../payments/payment.types';
 import { PrismaService } from '../prisma/prisma.service';
+import { normalizeAge, normalizeName } from './guests';
+import { RsvpsService } from './rsvps.service';
 
 const MAX_GUESTS_PER_REQUEST = 20;
-const MAX_GUESTS_PER_ORDER = 500;
-const MAX_NAME_LENGTH = 80;
-const MAX_AGE = 120;
 
 @Injectable()
 export class InviteService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly rsvps: RsvpsService,
+  ) {}
 
   /** Dados do convite para o convidado: não expõe id, usuário nem pagamento. */
   async getPublicInvite(slug: string) {
@@ -54,23 +56,21 @@ export class InviteService {
     const guests = this.normalizeGuests(rawGuests);
     const order = await this.findPaidOrder(slug);
 
-    await this.prisma.$transaction(async (tx) => {
-      const current = await tx.rsvp.count({ where: { orderId: order.id } });
-      if (current + guests.length > MAX_GUESTS_PER_ORDER) {
-        throw new BadRequestException('Este convite atingiu o limite de confirmações');
-      }
-
-      await tx.rsvp.createMany({
-        data: guests.map((guest) => ({ ...guest, orderId: order.id })),
-      });
-    });
-
+    await this.rsvps.receive(order.id, guests);
     return { confirmed: guests.length };
+  }
+
+  /** O convidado avisa que não poderá ir. */
+  async decline(slug: string, rawName: unknown) {
+    const name = normalizeName(rawName, 'Informe seu nome para avisar');
+    const order = await this.findPaidOrder(slug);
+    await this.rsvps.receive(order.id, [{ name, age: null, attending: false }]);
+    return { declined: true };
   }
 
   /** Reserva o presente; o token devolvido é a única forma de o convidado desfazer. */
   async claimGift(slug: string, giftId: string, rawName: unknown) {
-    const claimedBy = this.normalizeName(rawName, 'Informe seu nome para reservar o presente');
+    const claimedBy = normalizeName(rawName, 'Informe seu nome para reservar o presente');
     const order = await this.findPaidOrder(slug);
     const claimToken = randomUUID();
 
@@ -133,24 +133,10 @@ export class InviteService {
       );
     }
 
-    return rawGuests.map((guest) => {
-      const name = this.normalizeName(guest?.name, 'Nome do convidado inválido');
-      const age = guest?.age;
-
-      if (!Number.isInteger(age) || age < 1 || age > MAX_AGE) {
-        throw new BadRequestException('Idade do convidado inválida');
-      }
-
-      return { name, age: age as number };
-    });
-  }
-
-  private normalizeName(rawName: unknown, message: string) {
-    const name = typeof rawName === 'string' ? rawName.trim() : '';
-    if (name.length < 2 || name.length > MAX_NAME_LENGTH) {
-      throw new BadRequestException(message);
-    }
-
-    return name;
+    return rawGuests.map((guest) => ({
+      name: normalizeName(guest?.name),
+      age: normalizeAge(guest?.age),
+      attending: true,
+    }));
   }
 }

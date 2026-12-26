@@ -28,6 +28,8 @@ const paths = {
   wish: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 8.500l1.200 2.300 2.300 1.200-2.300 1.200L12 15.500l-1.200-2.300L8.500 12l2.300-1.200Z',
   chat: 'M4 5h16v11H10l-5 4v-4H4Z',
   chevron: 'm6 9 6 6 6-6',
+  print: 'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7Z',
+  download: 'M12 4v11M7 10.500l5 5 5-5M4 20h16',
   phone: 'M7 3h10v18H7ZM11 18h2',
 } as const;
 

@@ -49,7 +49,7 @@
         <form class="incremental-form" @submit.prevent="advanceForm">
           <label v-if="currentStep === 'name'" class="field">
             <span>Nome do convidado</span>
-            <input v-model.trim="guestName" maxlength="80" placeholder="Digite o nome" />
+            <input ref="nameRef" v-model.trim="guestName" maxlength="80" placeholder="Digite o nome" />
           </label>
 
           <label v-else-if="currentStep === 'age'" class="field">
@@ -102,6 +102,16 @@
               :disabled="!canAdvance"
             >
               {{ currentStep === 'name' ? 'Continuar' : 'Confirmar idade' }}
+            </button>
+
+            <button
+              v-if="currentStep === 'name'"
+              class="ghost-button"
+              type="button"
+              :disabled="sending"
+              @click="decline"
+            >
+              Não poderei ir
             </button>
 
             <button
@@ -183,6 +193,7 @@ import { InvitesService } from '@/services/InvitesService';
 import { useStreetView } from '@/composables/useStreetView';
 import { formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
 import { formatPartySchedule } from '@/utils/partyDate';
+import { getErrorMessage } from '@/utils/requestError';
 import { getCharacterTop, hasFacesInMiddle } from '@/utils/themeFocus';
 import { vFitHeading } from './fitHeading';
 import InviteDate from './InviteDate.vue';
@@ -208,6 +219,7 @@ const props = defineProps<{
 const inviteOpen = ref(false);
 const shellRef = ref<HTMLElement | null>(null);
 const currentStep = ref<'name' | 'age' | 'done'>('name');
+const nameRef = ref<HTMLInputElement | null>(null);
 const guestName = ref('');
 const guestAge = ref('');
 const confirmedGuests = ref<ConfirmedGuest[]>([]);
@@ -308,6 +320,38 @@ async function confirmGuests() {
     feedback.value =
       requestError?.response?.data?.message ||
       'Não foi possível confirmar agora. Verifique a conexão e tente de novo.';
+  } finally {
+    sending.value = false;
+  }
+}
+
+/** Quem não vai só diz o nome; quem já está na lista para confirmar continua nela. */
+async function decline() {
+  if (sending.value) {
+    return;
+  }
+
+  const name = guestName.value.trim();
+  if (name.length < 2) {
+    feedback.value = 'Digite o nome de quem não poderá ir e toque de novo.';
+    nameRef.value?.focus();
+    return;
+  }
+
+  if (!props.publicSlug) {
+    feedback.value = 'Esta é uma prévia: os avisos só são enviados no link dos convidados.';
+    return;
+  }
+
+  sending.value = true;
+  feedback.value = '';
+
+  try {
+    await InvitesService.decline(props.publicSlug, name);
+    resetForm();
+    feedback.value = `Avisamos que ${name} não poderá ir. Obrigado por responder!`;
+  } catch (requestError) {
+    feedback.value = getErrorMessage(requestError, 'Não foi possível avisar agora. Verifique a conexão e tente de novo.');
   } finally {
     sending.value = false;
   }
@@ -801,6 +845,10 @@ onUnmounted(() => {
   line-height: 1.6;
   white-space: pre-line;
   color: var(--theme-muted);
+}
+
+.incremental-form > .address-copy {
+  margin-top: 14px;
 }
 
 .primary-button {

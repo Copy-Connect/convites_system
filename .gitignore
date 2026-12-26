@@ -50,3 +50,12 @@ apps/frontend/.env
 
 # Others
 *.local
+
+# Vídeos e artes de divulgação: ficam só no computador. As imagens do site continuam indo para o GitHub.
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv
+*.psd
+/instagram/

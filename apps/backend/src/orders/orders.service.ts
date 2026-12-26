@@ -165,24 +165,6 @@ export class OrdersService {
     return { path: `/i/${order.slug}` };
   }
 
-  async listRsvps(userId: string, orderId: string) {
-    const order = await this.prisma.order.findFirst({
-      where: { id: orderId, userId },
-      select: {
-        rsvps: {
-          select: { id: true, name: true, age: true, createdAt: true },
-          orderBy: { createdAt: 'desc' },
-        },
-      },
-    });
-
-    if (!order) {
-      throw new NotFoundException('Pedido não encontrado');
-    }
-
-    return order.rsvps;
-  }
-
   async updateSchedule(userId: string, orderId: string, input: Partial<Record<keyof PartySchedule, unknown>>) {
     const { count } = await this.prisma.order.updateMany({
       where: { id: orderId, userId },

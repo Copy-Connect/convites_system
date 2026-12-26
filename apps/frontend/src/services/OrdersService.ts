@@ -1,5 +1,5 @@
 import { ApiClient } from './ApiClient';
-import type { Gift, GiftList, MapPoint, Order, OrderRsvp } from '@/models/Order';
+import type { Gift, GiftList, MapPoint, Order, RsvpInput, RsvpList } from '@/models/Order';
 
 const api = new ApiClient();
 
@@ -47,7 +47,19 @@ export const OrdersService = {
     return api.get<{ location: MapPoint | null }>(`/orders/${id}/location`);
   },
   listRsvps(id: string) {
-    return api.get<OrderRsvp[]>(`/orders/${id}/rsvps`);
+    return api.get<RsvpList>(`/orders/${id}/rsvps`);
+  },
+  addRsvp(id: string, input: RsvpInput) {
+    return api.post<RsvpList>(`/orders/${id}/rsvps`, input);
+  },
+  updateRsvp(id: string, rsvpId: string, input: RsvpInput) {
+    return api.put<RsvpList>(`/orders/${id}/rsvps/${rsvpId}`, input);
+  },
+  removeRsvp(id: string, rsvpId: string) {
+    return api.del<RsvpList>(`/orders/${id}/rsvps/${rsvpId}`);
+  },
+  setRsvpNotice(id: string, enabled: boolean) {
+    return api.put<RsvpList>(`/orders/${id}/rsvp-notice`, { enabled });
   },
   updateSchedule(id: string, input: Pick<Order, 'partyDate' | 'partyTime' | 'partyEndTime'>) {
     return api.put<Order>(`/orders/${id}/schedule`, input);

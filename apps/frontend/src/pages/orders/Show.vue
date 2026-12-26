@@ -39,18 +39,7 @@
           </div>
         </article>
 
-        <article class="card">
-          <h2 class="title-sm">
-            {{ rsvps.length ? `${rsvps.length} ${rsvps.length === 1 ? 'presença confirmada' : 'presenças confirmadas'}` : 'Presenças' }}
-          </h2>
-          <p v-if="rsvpsError" class="notice notice-error">Não foi possível carregar as presenças.</p>
-          <ul v-else-if="rsvps.length" class="guests">
-            <li v-for="guest in rsvps" :key="guest.id">
-              <b>{{ guest.name }}</b> {{ guest.age }} {{ guest.age === 1 ? 'ano' : 'anos' }}
-            </li>
-          </ul>
-          <p v-else class="muted">Quem confirmar pelo convite aparece aqui.</p>
-        </article>
+        <GuestListCard v-if="order.id" id="convidados" :order="order" />
 
         <PartyDateCard :order="order" @updated="order = $event" />
 
@@ -75,14 +64,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
 import GiftListCard from '@/components/GiftListCard.vue';
+import GuestListCard from '@/components/GuestListCard.vue';
 import InvitePhone from '@/components/InvitePhone.vue';
 import PartyDateCard from '@/components/PartyDateCard.vue';
 import ShareInvite from '@/components/ShareInvite.vue';
-import type { Order, OrderRsvp } from '@/models/Order';
+import type { Order } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
 import { formatGuestLabel, formatOrderAddress, parseGiftIdeas } from '@/utils/orderInvite';
 import {
@@ -98,8 +88,6 @@ import { getErrorMessage } from '@/utils/requestError';
 
 const route = useRoute();
 const order = ref<Order | null>(null);
-const rsvps = ref<OrderRsvp[]>([]);
-const rsvpsError = ref(false);
 const error = ref('');
 
 const state = computed(() => (order.value ? resolveOrderUiState(order.value) : 'pending_payment'));
@@ -124,10 +112,10 @@ onMounted(async () => {
     return;
   }
 
-  try {
-    rsvps.value = await OrdersService.listRsvps(orderId);
-  } catch {
-    rsvpsError.value = true;
+  // O aviso por e-mail abre direto na lista, que só existe depois de carregar o convite.
+  if (route.hash === '#convidados') {
+    await nextTick();
+    document.getElementById('convidados')?.scrollIntoView();
   }
 });
 </script>
@@ -144,8 +132,7 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 .next { display: grid; justify-items: start; gap: 8px; }
 .next p, .muted { margin: 0 0 8px; color: var(--muted); }
 .card > .title-sm { margin-bottom: 14px; }
-.guests { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.guests li { padding: 8px 14px; border-radius: 14px; background: var(--grape-100); overflow-wrap: anywhere; }
+#convidados { scroll-margin-top: 92px; }
 dl { margin: 0; }
 dl div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 2px solid var(--line); }
 dt { color: var(--muted); }
