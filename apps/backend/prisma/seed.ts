@@ -1,19 +1,11 @@
 /// <reference types="node" />
-import { PrismaClient } from '@prisma/client'
+import { PrismaMariaDb } from '@prisma/adapter-mariadb'
+import { getDatabaseConfig } from '../src/env'
+import { PrismaClient } from '../src/generated/prisma/client'
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient({ adapter: new PrismaMariaDb(getDatabaseConfig()) })
 
 async function main() {
-  await prisma.user.upsert({
-    where: { email: 'demo@convites.local' },
-    update: {},
-    create: {
-      email: 'demo@convites.local',
-      passwordHash: '$2a$10$abcdefghijklmnopqrstuv',
-      name: 'Demo',
-    },
-  })
-
   const themes = [
     { name: 'Super Mario', slug: 'super-mario', bgUrl: null, musicUrl: null, fontUrl: null },
     { name: 'Futebol', slug: 'futebol', bgUrl: null, musicUrl: null, fontUrl: null },
@@ -48,7 +40,7 @@ async function main() {
     })
   }
 
-  console.log('Seed executada. Usuario demo: demo@convites.local')
+  console.log('Temas gravados no banco')
 }
 
 main().finally(async () => prisma.$disconnect())

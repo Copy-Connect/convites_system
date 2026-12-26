@@ -5,12 +5,13 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { PagBankGateway } from './gateway/pagbank.gateway';
 import { PaymentsController } from './payments.controller';
 import { PaymentsService } from './payments.service';
+import { getJwtSecret } from '../env';
 
 @Module({
   imports: [
     PrismaModule,
     JwtModule.register({
-      secret: process.env.JWT_SECRET ?? 'dev-secret-change-me',
+      secret: getJwtSecret(),
     }),
   ],
   controllers: [PaymentsController],

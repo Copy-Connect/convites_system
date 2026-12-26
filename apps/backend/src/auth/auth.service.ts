@@ -5,7 +5,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import * as argon2 from 'argon2';
+import { argon2id, argon2Verify } from 'hash-wasm';
+import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser, LoginInput, LoginOutput, RegisterInput } from './auth.types';
 
@@ -17,7 +18,7 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterInput): Promise<AuthUser> {
-    const name = input.name?.trim() || null;
+    const name = typeof input.name === 'string' ? input.name.trim().slice(0, 100) || null : null;
     const email = this.normalizeEmail(input.email);
     const password = this.validatePassword(input.password);
 
@@ -30,7 +31,7 @@ export class AuthService {
       throw new ConflictException('E-mail já cadastrado');
     }
 
-    const passwordHash = await argon2.hash(password);
+    const passwordHash = await this.hashPassword(password);
     const user = await this.prisma.user.create({
       data: {
         name,
@@ -54,7 +55,7 @@ export class AuthService {
       throw new UnauthorizedException('E-mail ou senha inválidos');
     }
 
-    const passwordMatches = await argon2.verify(user.passwordHash, password);
+    const passwordMatches = await argon2Verify({ hash: user.passwordHash, password });
     if (!passwordMatches) {
       throw new UnauthorizedException('E-mail ou senha inválidos');
     }
@@ -68,6 +69,19 @@ export class AuthService {
     };
   }
 
+  // Parâmetros recomendados pela OWASP; os dados ficam no próprio hash, então senhas antigas continuam valendo.
+  private hashPassword(password: string) {
+    return argon2id({
+      password,
+      salt: randomBytes(16),
+      memorySize: 19_456,
+      iterations: 2,
+      parallelism: 1,
+      hashLength: 32,
+      outputType: 'encoded',
+    });
+  }
+
   private serializeUser(user: { id: string; name: string | null; email: string }): AuthUser {
     return {
       id: user.id,
@@ -79,7 +93,7 @@ export class AuthService {
   private normalizeEmail(email?: string): string {
     const normalized = this.requireString(email, 'E-mail é obrigatório').trim().toLowerCase();
 
-    if (!normalized.includes('@')) {
+    if (!normalized.includes('@') || normalized.length > 190) {
       throw new BadRequestException('E-mail inválido');
     }
 
@@ -88,6 +102,10 @@ export class AuthService {
 
   private validatePassword(password?: string): string {
     const value = this.requireString(password, 'Senha é obrigatória');
+
+    if (value.length > 200) {
+      throw new BadRequestException('A senha é longa demais');
+    }
 
     if (value.length < 6) {
       throw new BadRequestException('A senha deve ter pelo menos 6 caracteres');

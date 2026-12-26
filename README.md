@@ -12,7 +12,7 @@ O `main.ts` inicializa a API HTTP e o `schema.prisma` descreve as entidades `Use
 
 `AuthService` cuida de hash de senha com Argon2 e emissao de JWT.
 
-`PagSeguroGateway` centraliza a integracao de pagamentos.
+`PagBankGateway` centraliza a integracao de pagamentos.
 
 Frontend (`apps/frontend`)
 
@@ -30,7 +30,9 @@ Pontos importantes para comecar
 
 Arquitetura do backend: explore `apps/backend/src` e use o `AppModule` como ponto de entrada para entender as dependencias.
 
-Prisma e banco de dados: use `pnpm -C apps/backend prisma:dev` para criar migracoes e popular dados de desenvolvimento.
+Prisma e banco de dados: use `pnpm -C apps/backend prisma:dev` para criar migracoes. O banco local (MySQL) liga com `pnpm run dev:db`.
+
+Hospedagem: `pnpm run package:hostinger` monta o pacote; o passo a passo esta em `docs/HOSTINGER.md`.
 
 Fluxo de autenticacao: veja `AuthService` no backend e `auth.store.ts` no frontend.
 

@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma } from '../generated/prisma/client';
 import { randomInt } from 'crypto';
 import { getInvitePriceCents } from '../payments/payment.config';
 import { PaymentStatus } from '../payments/payment.types';
@@ -55,6 +55,12 @@ type NormalizedAddress = {
   complement: string;
   referencePoint: string;
 };
+
+// As colunas de texto curto do MySQL aceitam 191 caracteres.
+const MAX_TEXT_LENGTH = 180;
+const MAX_GIFT_IDEAS_LENGTH = 5_000;
+const MAX_POSSIBLE_GUESTS = 200;
+const MAX_AGE = 120;
 
 const ORDER_INCLUDE = {
   theme: true,
@@ -473,7 +479,7 @@ export class OrdersService {
   }
 
   private normalizeAge(age?: number, message = 'Idade inválida') {
-    if (!Number.isInteger(age) || Number(age) <= 0) {
+    if (!Number.isInteger(age) || Number(age) <= 0 || Number(age) > MAX_AGE) {
       throw new BadRequestException(message);
     }
 
@@ -485,15 +491,20 @@ export class OrdersService {
       throw new BadRequestException(message);
     }
 
-    return value.trim();
+    return this.normalizeOptionalString(value);
   }
 
   private normalizeOptionalString(value?: string) {
-    return typeof value === 'string' ? value.trim() : '';
+    const normalized = typeof value === 'string' ? value.trim() : '';
+    if (normalized.length > MAX_TEXT_LENGTH) {
+      throw new BadRequestException(`Texto longo demais: use até ${MAX_TEXT_LENGTH} caracteres por campo`);
+    }
+
+    return normalized;
   }
 
   private normalizeInviteImage(value?: string) {
-    const normalized = this.normalizeOptionalString(value);
+    const normalized = typeof value === 'string' ? value.trim() : '';
     if (!normalized) {
       return '';
     }
@@ -515,6 +526,10 @@ export class OrdersService {
       return '';
     }
 
+    if (value.length > MAX_GIFT_IDEAS_LENGTH) {
+      throw new BadRequestException('O texto das ideias de presente é longo demais');
+    }
+
     return value
       .split(/\r?\n/)
       .map((item) => item.trim())
@@ -527,9 +542,13 @@ export class OrdersService {
       return [] as SerializedGuest[];
     }
 
+    if (possibleGuests.length > MAX_POSSIBLE_GUESTS) {
+      throw new BadRequestException(`A lista pode ter no máximo ${MAX_POSSIBLE_GUESTS} convidados`);
+    }
+
     return possibleGuests
       .map((guest, index) => {
-        const name = typeof guest?.name === 'string' ? guest.name.trim() : '';
+        const name = typeof guest?.name === 'string' ? this.normalizeOptionalString(guest.name) : '';
         const age = guest?.age;
 
         if (!name && (age === undefined || age === null || age === 0)) {

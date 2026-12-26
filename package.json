@@ -6,8 +6,10 @@
   "scripts": {
     "dev:backend": "pnpm -C apps/backend start:dev",
     "dev:frontend": "pnpm -C apps/frontend dev",
-    "dev": "concurrently \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",
-    "build": "pnpm -C apps/backend build && pnpm -C apps/frontend build"
+    "dev:db": "bash scripts/dev-db.sh",
+    "dev": "pnpm run dev:db && concurrently \"pnpm run dev:backend\" \"pnpm run dev:frontend\"",
+    "build": "pnpm -C apps/backend build && pnpm -C apps/frontend build",
+    "package:hostinger": "node scripts/package-hostinger.mjs"
   },
   "dependencies": {
     "express": "^4.19.2"

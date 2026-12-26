@@ -7,7 +7,7 @@ O ambiente usa:
 - Linux via container
 - Node.js 20
 - PNPM 9.12.2
-- SQLite para desenvolvimento local
+- MySQL (MariaDB) para desenvolvimento local
 - Prisma Client gerado automaticamente
 - Frontend Vue/Vite
 - Backend NestJS
@@ -54,21 +54,15 @@ pnpm --dir apps/backend exec prisma generate
 
 Ou seja, ele instala as dependências do monorepo e gera o Prisma Client.
 
-## Preparar o banco SQLite
+## Banco de dados
 
-Depois que o container abrir, execute dentro do terminal do Devcontainer:
-
-```bash
-pnpm --dir apps/backend exec prisma migrate dev
-```
-
-Depois rode o seed:
+O desenvolvimento usa MySQL (MariaDB), como a hospedagem. `pnpm run dev` liga o banco sozinho; para ligar só ele:
 
 ```bash
-pnpm --dir apps/backend exec prisma db seed
+pnpm run dev:db
 ```
 
-Esses comandos criam/preparam o banco SQLite local usado em desenvolvimento.
+As tabelas são criadas quando a API sobe. Antes da primeira vez, copie `apps/backend/.env.example` para `apps/backend/.env`.
 
 ## Subir backend e frontend juntos
 
@@ -85,7 +79,7 @@ Portas esperadas:
 | Serviço | Porta | URL |
 |---|---:|---|
 | Backend NestJS/API | 3000 | http://localhost:3000 |
-| Health check da API | 3000 | http://localhost:3000/health |
+| Health check da API | 3000 | http://localhost:3000/api/health |
 | Frontend Vue/Vite | 5173 | http://localhost:5173 |
 
 ## Subir backend e frontend separadamente
@@ -115,7 +109,7 @@ curl -I http://localhost:5173
 Verificar se o backend está respondendo:
 
 ```bash
-curl http://localhost:3000/health
+curl http://localhost:3000/api/health
 ```
 
 Resposta esperada da API:
@@ -130,31 +124,19 @@ A rota raiz do backend pode retornar `404`, e isso é normal:
 http://localhost:3000/
 ```
 
-Use o endpoint `/health` para validar se a API está ativa.
+Use o endpoint `/api/health` para validar se a API está ativa.
 
-## Arquivos SQLite
+## Dados do banco
 
-O banco SQLite local fica em:
+Os dados ficam em `apps/backend/.mysql-data` e não vão para o Git.
 
-```text
-apps/backend/prisma/dev.db
-```
-
-Arquivos como estes são gerados em tempo de execução e não devem ser versionados:
-
-```text
-apps/backend/prisma/dev.db
-apps/backend/prisma/dev.db-shm
-apps/backend/prisma/dev.db-wal
-apps/backend/prisma/dev.db-journal
-```
-
-Para recriar o banco local, use novamente:
+Para mudar as tabelas, edite `apps/backend/prisma/schema.prisma` e crie a migração:
 
 ```bash
-pnpm --dir apps/backend exec prisma migrate dev
-pnpm --dir apps/backend exec prisma db seed
+pnpm --dir apps/backend exec prisma migrate dev --name o_que_mudou
 ```
+
+A hospedagem aplica a migração nova quando o servidor sobe.
 
 ## Observações sobre Git e quebras de linha
 

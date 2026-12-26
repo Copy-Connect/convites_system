@@ -49,7 +49,7 @@
           :key="theme.slug"
           :to="{ name: 'orders-new', query: { tema: theme.slug } }"
         >
-          <img :src="getThemePreview(theme.slug)" alt="" loading="lazy" />
+          <ThemeThumb class="thumb" :slug="theme.slug" :ratio="0.76" />
           <span>{{ theme.name }}</span>
         </RouterLink>
       </div>
@@ -66,7 +66,8 @@ import { superheroThemeOptions } from '@/invites/superheroes/catalog';
 import type { Order } from '@/models/Order';
 import { OrdersService } from '@/services/OrdersService';
 import { useAuthStore } from '@/stores/auth';
-import { getThemePreview, stickers } from '@/utils/artwork';
+import ThemeThumb from '@/components/ThemeThumb.vue';
+import { stickers } from '@/utils/artwork';
 import { resolveOrderUiState, type OrderUiState } from '@/utils/orderPresentation';
 import { getErrorMessage } from '@/utils/requestError';
 
@@ -127,7 +128,7 @@ onMounted(loadOrders);
 .strip { display: flex; gap: 14px; margin: 0 -8px; padding: 10px 8px 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--grape-300) transparent; }
 .strip a { flex: 0 0 128px; scroll-snap-align: start; font-weight: 650; line-height: 1.25; transition: transform 240ms var(--spring); }
 .strip a:hover { transform: translateY(-6px) rotate(-1.5deg); }
-.strip img { display: block; width: 100%; height: 168px; margin-bottom: 8px; border-radius: 18px; object-fit: cover; }
+.strip .thumb { margin-bottom: 8px; border-radius: 18px; }
 
 @media (max-width: 860px) {
   .hero { padding-bottom: 205px; }

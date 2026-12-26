@@ -32,10 +32,10 @@ import captainDesktopBackground from '@/assets/images/Desktop/capitao-america/bg
 import flashDesktopBackground from '@/assets/images/Desktop/flash/bg1.webp';
 import guardiansDesktopBackground from '@/assets/images/Desktop/guardioes-galaxias/bg1.webp';
 import ironManDesktopBackground from '@/assets/images/Desktop/homem de ferro/bg1.webp';
-import spiderManDesktopBackground from '@/assets/images/Desktop/homemAranha/bg1.png';
+import spiderManDesktopBackground from '@/assets/images/Desktop/homemAranha/bg1.webp';
 import hulkDesktopBackground from '@/assets/images/Desktop/Hulk/bg1.webp';
-import teenTitansDesktopBackground from '@/assets/images/Desktop/jovensTitans/bg1.png';
-import ladybugDesktopBackground from '@/assets/images/Desktop/ladybug/bg1.png';
+import teenTitansDesktopBackground from '@/assets/images/Desktop/jovensTitans/bg1.webp';
+import ladybugDesktopBackground from '@/assets/images/Desktop/ladybug/bg1.webp';
 import justiceLeagueDesktopBackground from '@/assets/images/Desktop/ligadajustica/bg1.webp';
 import milesDesktopBackground from '@/assets/images/Desktop/MilesMorales/bg1.webp';
 import wonderWomanDesktopBackground from '@/assets/images/Desktop/MulherMaravilha/bg1.webp';

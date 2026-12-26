@@ -31,6 +31,13 @@ apps/backend/prisma/*.db-shm
 apps/backend/prisma/*.db-wal
 apps/backend/prisma/*.db-journal
 
+# Banco local e cliente gerado
+apps/backend/.mysql-data/
+apps/backend/src/generated/
+
+# Pacote da hospedagem
+hospedagem/
+
 # Uploads / públicos gerados
 apps/backend/public/uploads/
 apps/backend/public/i/

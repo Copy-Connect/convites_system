@@ -118,8 +118,8 @@ export class PagBankGateway {
     expiresAt: Date,
     methods: string[],
   ): Promise<GatewayCheckout> {
-    const notifyUrl = getPublicUrl('API_PUBLIC_URL', '/payments/pagbank/notify');
-    const returnUrl = getPublicUrl('BASE_URL', `/checkout/${orderId}`);
+    const notifyUrl = getPublicUrl('/api/payments/pagbank/notify');
+    const returnUrl = getPublicUrl(`/checkout/${orderId}`);
 
     const checkout = await this.request<PagBankCheckout>('POST', '/checkouts', {
       reference_id: orderId,
@@ -154,7 +154,7 @@ export class PagBankGateway {
     const baseUrl = process.env.PAGBANK_API_URL?.trim() || API_URLS[process.env.PAGBANK_ENV?.trim() || 'sandbox'];
 
     if (!token || !baseUrl) {
-      this.logger.error('Preencha PAGBANK_TOKEN e PAGBANK_ENV (sandbox ou production) em apps/backend/.env');
+      this.logger.error('Preencha PAGBANK_TOKEN e PAGBANK_ENV (sandbox ou production) nas variáveis de ambiente');
       throw new ServiceUnavailableException('O pagamento ainda não foi configurado neste site.');
     }
 

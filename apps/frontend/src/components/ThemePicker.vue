@@ -30,7 +30,7 @@
         :class="{ active: theme.slug === modelValue }"
         @click="$emit('update:modelValue', theme.slug)"
       >
-        <img :src="getThemePreview(theme.slug)" :class="{ low: lowArt.has(theme.slug) }" alt="" loading="lazy" />
+        <ThemeThumb class="thumb" :slug="theme.slug" />
         <span>{{ theme.name }}</span>
         <i v-if="theme.slug === modelValue"><AppIcon name="check" /></i>
       </button>
@@ -42,21 +42,10 @@
 import { computed, ref } from 'vue';
 import AppIcon from './AppIcon.vue';
 import { superheroThemeOptions, themeGroups } from '@/invites/superheroes/catalog';
-import { getThemePreview } from '@/utils/artwork';
+import ThemeThumb from './ThemeThumb.vue';
 
 defineProps<{ modelValue: string }>();
 defineEmits<{ 'update:modelValue': [slug: string] }>();
-
-/** Temas em que os personagens ficam na parte de baixo do fundo. */
-const lowArt = new Set<string>([
-  'bluey',
-  'galinha-pintadinha',
-  'peppa-pig',
-  'divertida-mente',
-  'toy-story',
-  'minecraft',
-  'roblox',
-]);
 
 const term = ref('');
 const groups = [{ id: 'todos', label: 'Todos', themes: superheroThemeOptions }, ...themeGroups];
@@ -79,11 +68,10 @@ const visible = computed(() =>
 .groups button { min-height: 44px; padding: 0 18px; border-radius: 999px; color: var(--ink); background: #fff; box-shadow: 0 0 0 2px var(--line); font-weight: 700; }
 .groups .on { color: #fff; background: var(--grape-700); box-shadow: none; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px; }
-.grid button { position: relative; padding: 0; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px var(--line); text-align: left; transition: transform 240ms var(--spring), box-shadow 150ms ease; }
+.grid button { position: relative; display: flex; flex-direction: column; padding: 0; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px var(--line); text-align: left; transition: transform 240ms var(--spring), box-shadow 150ms ease; }
 .grid button:hover { transform: translateY(-5px) rotate(-1deg); }
-img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 25%; }
-.low { object-position: 50% 92%; }
-.grid span { display: block; padding: 9px 12px 11px; font-weight: 700; line-height: 1.2; }
+.grid span { padding: 9px 12px 11px; font-weight: 700; line-height: 1.2; }
+.grid .thumb { width: 100%; padding: 0; }
 .grid .active { box-shadow: 0 0 0 5px var(--pumpkin); }
 i { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink); background: var(--pumpkin); animation: stick 380ms var(--spring); }
 @media (max-width: 480px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }

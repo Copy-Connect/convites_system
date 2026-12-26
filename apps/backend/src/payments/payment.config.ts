@@ -15,8 +15,8 @@ export function getInvitePriceCents(): number {
   return price;
 }
 
-/** Só endereços https podem ser informados ao PagBank; em localhost ele não consegue nos chamar. */
-export function getPublicUrl(name: 'BASE_URL' | 'API_PUBLIC_URL', path: string): string | undefined {
-  const base = process.env[name]?.trim().replace(/\/+$/, '');
+/** Endereço do site (BASE_URL). Só endereços https podem ser informados ao PagBank; em localhost ele não consegue nos chamar. */
+export function getPublicUrl(path: string): string | undefined {
+  const base = process.env.BASE_URL?.trim().replace(/\/+$/, '');
   return base?.startsWith('https://') ? `${base}${path}` : undefined;
 }

@@ -29,7 +29,7 @@ import cinderelaBackground from '@/assets/images/Mobile/Disney/Cinderela/Cindere
 import cinderelaDesktop from '@/assets/images/Desktop/cinderela/bg1.webp';
 import cinderelaMusic from '@/assets/music/Disney/Cinderella/Ilene Woods, Mike Douglas - So This Is Love (From _Cinderella_).mp3';
 import cinderelaSound from '@/assets/sound/Disney/Cinderella/Firefly_audio_A_delicate_magical_sparkle_sound_with_tiny_crystal_variation2.wav';
-import divertidaBackground from '@/assets/images/Mobile/Disney/DivertidaMente/bg1.png';
+import divertidaBackground from '@/assets/images/Mobile/Disney/DivertidaMente/bg1.webp';
 import divertidaDesktop from '@/assets/images/Desktop/divertida-mente/bg1.webp';
 import divertidaMusic from '@/assets/music/Disney/Divertidamente/Divertida mente 2 - Música (Completa _ Original).mp3';
 import divertidaSound from '@/assets/sound/Disney/Divertidamente/Firefly_audio_A_short,_high-pitched,_spontaneous_giggle_from_a_h_variation3.wav';

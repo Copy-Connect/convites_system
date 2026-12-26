@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { Payment } from '@prisma/client';
+import { Payment } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { PagBankGateway } from './gateway/pagbank.gateway';
 import { getInvitePriceCents, getPublicUrl } from './payment.config';
@@ -164,7 +164,7 @@ export class PaymentsService {
       method,
       amountCents,
       checkoutUrl: status === PaymentStatus.PAID ? null : checkoutUrl || null,
-      returnsToSite: getPublicUrl('BASE_URL', '') !== undefined,
+      returnsToSite: getPublicUrl('') !== undefined,
     };
   }
 }

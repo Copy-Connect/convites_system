@@ -1,0 +1,89 @@
+# Colocar o ConviPlay no ar na Hostinger
+
+Feito para o plano **Business**. O ConviPlay foi instalado assim em https://conviplay.com.br em 26/12/2026. O site, o servidor e as músicas vão juntos em um arquivo só: `hospedagem/conviplay.zip`.
+
+A pasta `hospedagem` tem dois arquivos:
+
+- **conviplay.zip**: o sistema pronto. Não tem senhas dentro.
+- **variaveis.env**: as configurações para você preencher. **Não envie este arquivo a ninguém.**
+
+Os nomes dos botões no painel podem variar um pouco.
+
+## 1. Criar o banco de dados
+
+1. No hPanel, abra **Sites → Gerenciar → Bancos de dados → Gerenciamento**.
+2. Crie um banco novo. Escolha um nome, um usuário e uma senha forte.
+3. Anote os três **como aparecem no painel**, com o começo que a Hostinger coloca (por exemplo, `u123456_convites`).
+
+Não precisa criar tabelas: o sistema cria sozinho na primeira vez que liga.
+
+## 2. Preencher o arquivo variaveis.env
+
+Abra no Bloco de Notas (ou outro editor de texto) e preencha:
+
+| Nome | O que colocar |
+|---|---|
+| `BASE_URL` | O endereço do site, com `https://` e sem barra no fim |
+| `DB_NAME` | O nome do banco |
+| `DB_USER` | O usuário do banco |
+| `DB_PASSWORD` | A senha do banco |
+| `PAGBANK_TOKEN` | O token do PagBank (veja o passo 5) |
+| `PAGBANK_ENV` | `sandbox` para testar sem dinheiro, `production` para vender de verdade |
+| `INVITE_PRICE_CENTS` | O preço em centavos: `1990` é R$ 19,90 |
+
+Deixe como estão `NODE_ENV`, `DB_HOST`, `DB_PORT`, `TRUST_PROXY` e `JWT_SECRET`. O `JWT_SECRET` já foi sorteado; se mudar depois, todos os clientes precisam entrar de novo na conta.
+
+## 3. Enviar o sistema
+
+1. No hPanel, abra **Sites → Adicionar site → Aplicativo Node.js** e escolha o domínio.
+2. Escolha **enviar os arquivos** e selecione o `conviplay.zip`. São cerca de 225 MB, então pode demorar.
+3. Confira as configurações:
+
+| Campo | Valor |
+|---|---|
+| Framework | **Express** (se não aparecer, **Other**) |
+| Versão do Node.js | **22** |
+| Gerenciador de pacotes | **npm** |
+| Comando de build | deixe vazio (se for obrigatório: `npm run build`) |
+| Arquivo de entrada | `server.js` |
+| Pasta de saída | deixe vazio |
+
+4. Em **variáveis de ambiente**, importe o `variaveis.env` já preenchido.
+5. Clique em **Implantar** (Deploy) e espere terminar.
+
+## 4. Conferir
+
+1. Abra `https://SEU-SITE/api/health`. Deve aparecer `{"ok":true}`.
+2. Abra o site, crie uma conta e monte um convite.
+3. Abra pelo celular e confira a música.
+
+## 5. PagBank
+
+- Gere um **token de produção novo** no PagBank e coloque só no painel da Hostinger. O token antigo foi colado em uma conversa, então é melhor não usar.
+- Os avisos de pagamento chegam em `https://SEU-SITE/api/payments/pagbank/notify`. O sistema informa esse endereço ao PagBank sozinho.
+- Teste primeiro com `PAGBANK_ENV=sandbox` e o token de testes. Com o site no ar, peça a homologação; o registro das chamadas está em `docs/pagbank-homologacao.txt`.
+- Depois de liberado, troque para `production` com o token novo.
+
+Sempre que mudar uma variável, implante de novo ou reinicie o aplicativo.
+
+## Se algo der errado
+
+Abra os **registros de execução** (Runtime logs) no painel do aplicativo.
+
+| O que aparece | O que fazer |
+|---|---|
+| `Corrija as variáveis de ambiente` | A lista logo abaixo diz o que falta preencher |
+| `Access denied` | Nome, usuário ou senha do banco estão errados |
+| `pool timeout` ou `ECONNREFUSED` | Confira se `DB_HOST` é `127.0.0.1` |
+| `O pagamento ainda não foi configurado` | Falta o `PAGBANK_TOKEN` |
+| Site abre, mas aparece uma versão antiga | Limpe o cache no hPanel e recarregue a página |
+| `Muitas tentativas seguidas` para muita gente ao mesmo tempo | Confira se a variável `TRUST_PROXY` existe e vale `2` |
+
+## Atualizar o sistema depois
+
+1. No projeto, rode `pnpm run package:hostinger`. Ele cria um `conviplay.zip` novo e não mexe no `variaveis.env`.
+2. No painel, envie o novo zip e implante.
+
+Contas, convites e fotos ficam no banco e **não são apagados** na atualização. Mesmo assim, faça antes uma cópia em **Bancos de dados → phpMyAdmin → Exportar**.
+
+O envio automático pelo GitHub não é recomendado: as músicas e imagens ficam no Git LFS e podem não ser baixadas pela Hostinger.

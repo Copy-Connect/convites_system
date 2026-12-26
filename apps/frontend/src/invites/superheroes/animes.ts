@@ -20,7 +20,7 @@ import dragonBallSound from '@/assets/sound/Animes/DragonBallZ/Firefly_audio_Cre
 import helloKittyBackground from '@/assets/images/Mobile/Animes/HelloKitty/bg1.webp';
 import helloKittyDesktop from '@/assets/images/Desktop/hello-kitty/bg1.webp';
 import helloKittySound from '@/assets/sound/Animes/Hello Kitty/clique.mp3';
-import jujutsuBackground from '@/assets/images/Mobile/Animes/Jujutsu Kaisen/bg1.png';
+import jujutsuBackground from '@/assets/images/Mobile/Animes/Jujutsu Kaisen/bg1.webp';
 import jujutsuDesktop from '@/assets/images/Desktop/jujutsu-kaisen/bg1.webp';
 import jujutsuMusic from '@/assets/music/Animes/Jujutsu Kaisen/JUJUTSU KAISEN - Opening _ Kaikai Kitan.mp3';
 import jujutsuSound from '@/assets/sound/Animes/Jujutsu Kaisen/Firefly_audio_Create_a_cursed_energy_effect_lasting_exactly_1_se_variation3.wav';
@@ -28,7 +28,7 @@ import kuromiBackground from '@/assets/images/Mobile/Animes/Kuromi/bg1.webp';
 import kuromiDesktop from '@/assets/images/Desktop/kuromi/bg1.webp';
 import kuromiMusic from '@/assets/music/Animes/Kuromi/Hello Kitty & Amigos_ Aventuras Super Fofas - Abertura 1.mp3';
 import kuromiSound from '@/assets/sound/Animes/Kuromi/Firefly_audio_Create_a_cute_and_mischievous_visual_effect_lastin_variation4.wav';
-import myMelodyBackground from '@/assets/images/Mobile/Animes/MyMelody/bg1.png';
+import myMelodyBackground from '@/assets/images/Mobile/Animes/MyMelody/bg1.webp';
 import myMelodyDesktop from '@/assets/images/Desktop/my-melody/bg1.webp';
 import myMelodyMusic from '@/assets/music/Animes/My Melody/Onegai My Melody OP (English Sub).mp3';
 import myMelodySound from '@/assets/sound/Animes/My Melody/Firefly_audio_Create_a_visual_transition_lasting_exactly_1_secon_variation2.wav';
@@ -44,7 +44,7 @@ import onePieceBackground from '@/assets/images/Mobile/Animes/OnePiece/bg1.webp'
 import onePieceDesktop from '@/assets/images/Desktop/one-piece/bg1.webp';
 import onePieceMusic from '@/assets/music/Animes/One Piece/Opening Theme _ We Are! _ Hiroshi Kitadani.mp3';
 import onePieceSound from '@/assets/sound/Animes/OnePiece/Firefly_audio_Create_an_audiovisual_transition_lasting_exactly_1_variation4.wav';
-import sailorMoonBackground from '@/assets/images/Mobile/Animes/Salor moon/bg1.png';
+import sailorMoonBackground from '@/assets/images/Mobile/Animes/Salor moon/bg1.webp';
 import sailorMoonDesktop from '@/assets/images/Desktop/sailor-moon/bg1.webp';
 import sailorMoonMusic from '@/assets/music/Animes/Sailor Moon/Sailor Moon OP 1 ~ Classic - 1080p HD.mp3';
 import sailorMoonSound from '@/assets/sound/Animes/SailorMoon/Firefly_audio_Create_an_audiovisual_transition_lasting_exactly_1_variation3.wav';

@@ -34,7 +34,7 @@
             :title="getSuperheroTheme(option).name"
             @click="pick(option)"
           >
-            <img :src="getThemePreview(option)" alt="" />
+            <ThemeThumb :slug="option" :ratio="1" close-up />
           </button>
         </div>
       </div>
@@ -46,8 +46,9 @@
 import { onMounted, onUnmounted, ref } from 'vue';
 import BrandLogo from './BrandLogo.vue';
 import InvitePhone from './InvitePhone.vue';
+import ThemeThumb from './ThemeThumb.vue';
 import { getSuperheroTheme } from '@/invites/superheroes/themes';
-import { getThemePreview, stickers } from '@/utils/artwork';
+import { stickers } from '@/utils/artwork';
 
 const options = ['ladybug', 'superman', 'vingadores', 'pj-masks', 'os-incriveis', 'jovens-titans'];
 const decor = [
@@ -110,7 +111,7 @@ onUnmounted(stopTour);
 .intro h1 { margin: 14px 0 0; font: 600 clamp(2.3rem, 9vw, 4.5rem) / 1 var(--font-display); text-wrap: balance; }
 .intro p { max-width: 46ch; margin: 12px 0 0; color: #e6defe; font-size: 1.08rem; }
 
-.form-side { grid-area: form; display: grid; align-items: center; }
+.form-side { grid-area: form; position: relative; z-index: 4; display: grid; align-items: center; }
 .form-card {
   width: 100%;
   max-width: 460px;
@@ -130,7 +131,6 @@ onUnmounted(stopTour);
 .controls .input { border-color: transparent; color: var(--ink); }
 .picks { display: flex; justify-content: space-between; gap: 8px; }
 .picks button { flex: 1; max-width: 58px; aspect-ratio: 1; padding: 0; border: 3px solid #fff; border-radius: 16px; overflow: hidden; transition: transform 220ms var(--spring), border-color 150ms ease; }
-.picks img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .picks button:hover { transform: translateY(-5px) rotate(-3deg); }
 .picks .active { border-color: var(--pumpkin); transform: scale(1.1); }
 
@@ -162,6 +162,11 @@ onUnmounted(stopTour);
   .stitch { top: auto; bottom: 0; right: 1%; width: 10vw; }
   .mcqueen { top: auto; bottom: -8px; left: 44%; width: 12vw; }
   .branca-de-neve { display: block; top: auto; bottom: 0; left: -10px; width: 8vw; max-width: 120px; rotate: -7deg; translate: calc(var(--mx) * -20px) 0; }
+}
+
+@media (min-width: 1000px) and (max-width: 1260px) {
+  .intro p { max-width: 14rem; }
+  .picks { display: grid; grid-template-columns: repeat(3, 58px); justify-content: start; gap: 10px 12px; }
 }
 
 @media (min-width: 1000px) and (max-height: 760px) {

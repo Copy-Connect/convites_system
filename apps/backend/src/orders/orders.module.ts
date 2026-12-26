@@ -5,11 +5,12 @@ import { InviteController } from '../invite/invite.controller';
 import { InviteService } from '../invite/invite.service';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
+import { getJwtSecret } from '../env';
 
 @Module({
   imports: [
     JwtModule.register({
-      secret: process.env.JWT_SECRET ?? 'dev-secret-change-me',
+      secret: getJwtSecret(),
     }),
   ],
   controllers: [OrdersController, InviteController],

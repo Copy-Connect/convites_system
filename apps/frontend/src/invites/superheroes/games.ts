@@ -1,7 +1,7 @@
 import type { GameThemeSlug } from './catalog';
 import { partyCopy, tint } from './themeKit';
 import type { SuperheroThemeConfig } from './themes';
-import amongUsBackground from '@/assets/images/Mobile/Jogos/AmongUs/bg1.png';
+import amongUsBackground from '@/assets/images/Mobile/Jogos/AmongUs/bg1.webp';
 import amongUsDesktop from '@/assets/images/Desktop/among-us/bg1.webp';
 import amongUsMusic from '@/assets/music/Jogos/AmongUs/Among Us Drip Theme Song Original (Among Us Trap Remix _ Amogus Meme Music) - Leonz (youtube).mp3';
 import amongUsSound from '@/assets/sound/Jogos/AmongUs/clique.mp3';
@@ -53,7 +53,7 @@ import pacManBackground from '@/assets/images/Mobile/Jogos/PacMan/bg1.webp';
 import pacManDesktop from '@/assets/images/Desktop/pac-man/bg1.webp';
 import pacManMusic from '@/assets/music/Jogos/Pac Man/Pac-man theme remix - By Arsenic1987 - arsenic1987 (youtube).mp3';
 import pacManSound from '@/assets/sound/Jogos/Pac Man/clique.mp3';
-import pokemonBackground from '@/assets/images/Mobile/Jogos/Pokémon/bg1.png';
+import pokemonBackground from '@/assets/images/Mobile/Jogos/Pokémon/bg1.webp';
 import pokemonDesktop from '@/assets/images/Desktop/pokemon/bg1.webp';
 import pokemonMusic from '@/assets/music/Jogos/Pokémon/pokemon-theme.mp3';
 import pokemonSound from '@/assets/sound/Jogos/Pokémon/clique.mp3';
@@ -61,7 +61,7 @@ import peachBackground from '@/assets/images/Mobile/Jogos/Princesa Peach/bg1.web
 import peachDesktop from '@/assets/images/Desktop/princesa-peach/bg1.webp';
 import peachMusic from '@/assets/music/Jogos/Princesa Peach/Take Me On Mario Bros. Movie (Sondback Official) Music Vídeo - Gui Bros ツ (youtube).mp3';
 import peachSound from '@/assets/sound/Jogos/Princesa Peach/clique.mp3';
-import robloxBackground from '@/assets/images/Mobile/Jogos/Roblox/bg1.png';
+import robloxBackground from '@/assets/images/Mobile/Jogos/Roblox/bg1.webp';
 import robloxDesktop from '@/assets/images/Desktop/roblox/bg1.webp';
 import robloxMusic from '@/assets/music/Jogos/Roblox/Roblox Music - Roblox Theme Song (Old) - Matt1234509876 (youtube).mp3';
 import robloxSound from '@/assets/sound/Jogos/Roblox/clique.mp3';

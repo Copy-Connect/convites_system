@@ -1,9 +1,9 @@
 // src/services/ApiClient.ts
 import axios from 'axios'
 
-const BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? 'http://localhost:3000' : window.location.origin)
+// Em produção, o mesmo servidor entrega o site e a API.
+const SERVER_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3000' : '')
+const BASE_URL = `${SERVER_URL}/api`
 
 export class ApiClient {
   private client = axios.create({ baseURL: BASE_URL })
