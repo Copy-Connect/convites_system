@@ -1,7 +1,7 @@
 <template>
   <div class="scene" @pointermove="follow">
     <header class="intro">
-      <BrandLogo class="brand" />
+      <RouterLink to="/"><BrandLogo class="brand" /></RouterLink>
       <h1>A festa começa no convite</h1>
       <p>Escolha o personagem, coloque o nome e envie o link. O convite abre com música e recebe as confirmações.</p>
     </header>

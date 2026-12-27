@@ -1,8 +1,35 @@
-import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
+import { createRouter, type RouteLocationNormalized, type RouteRecordRaw, type RouterHistory } from 'vue-router';
 import { setSessionExpiredHandler } from '@/services/ApiClient';
+import { findGroup, findTheme } from '@/site/content';
 import { useAuthStore } from '@/stores/auth.store';
+import { updateHead } from '@/utils/head';
+
+const notFound = (to: RouteLocationNormalized) => ({ name: 'not-found', params: { path: to.path.split('/').filter(Boolean) }, replace: true });
 
 const routes: RouteRecordRaw[] = [
+  {
+    // Páginas públicas, lidas pelo Google. Uma página nova também entra em site/meta.ts.
+    path: '/',
+    component: () => import('@/layouts/PublicLayout.vue'),
+    children: [
+      { path: '', name: 'home', component: () => import('@/pages/site/Home.vue') },
+      { path: 'convites', name: 'catalog', component: () => import('@/pages/site/Catalog.vue') },
+      {
+        path: 'convites/:group',
+        name: 'theme-group',
+        component: () => import('@/pages/site/ThemeGroup.vue'),
+        beforeEnter: (to) => (findGroup(to.params.group) ? true : notFound(to)),
+      },
+      {
+        path: 'convites/:group/:theme',
+        name: 'theme-page',
+        component: () => import('@/pages/site/ThemePage.vue'),
+        beforeEnter: (to) => (findTheme(findGroup(to.params.group), to.params.theme) ? true : notFound(to)),
+      },
+      { path: 'frases-para-convite-de-aniversario', name: 'phrases', component: () => import('@/pages/site/Phrases.vue') },
+      { path: 'como-fazer-convite-digital', name: 'how-to', component: () => import('@/pages/site/HowTo.vue') },
+    ],
+  },
   { path: '/login', name: 'login', component: () => import('@/pages/Login.vue') },
   { path: '/register', name: 'register', component: () => import('@/pages/Register.vue') },
   { path: '/confirmar-email', name: 'confirm-email', component: () => import('@/pages/ConfirmEmail.vue') },
@@ -47,7 +74,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/layouts/AppLayout.vue'),
     meta: { requiresAuth: true },
     children: [
-      { path: '', name: 'dashboard', component: () => import('@/pages/Dashboard.vue') },
+      { path: 'inicio', name: 'dashboard', component: () => import('@/pages/Dashboard.vue') },
       { path: 'temas', name: 'themes', component: () => import('@/pages/Themes.vue') },
       { path: 'pedidos', name: 'theme-requests', component: () => import('@/pages/ThemeRequests.vue') },
       {
@@ -79,31 +106,45 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  { path: '/:path(.*)*', name: 'not-found', component: () => import('@/pages/NotFound.vue') },
 ];
 
-const router = createRouter({
-  history: createWebHistory(),
-  routes,
-  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
-});
+/** O histórico muda conforme o lugar: no navegador, a barra de endereço; no empacotamento, a memória. */
+export function createAppRouter(history: RouterHistory) {
+  const router = createRouter({
+    history,
+    routes,
+    scrollBehavior: (to, _from, saved) => saved ?? (to.hash ? { el: to.hash } : { top: 0 }),
+  });
 
-router.beforeEach((to) => {
-  const auth = useAuthStore();
+  router.beforeEach((to) => {
+    const auth = useAuthStore();
 
-  if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    return { name: 'login', query: { redirect: to.fullPath } };
-  }
-  if (to.meta.requiresAdmin && !auth.user?.isAdmin) {
-    return { name: 'dashboard' };
-  }
-});
+    if (to.name === 'home' && auth.isAuthenticated) {
+      return { name: 'dashboard' };
+    }
+    if (to.meta.requiresAuth && !auth.isAuthenticated) {
+      // Quem toca em "Criar convite" sem ter entrado quase sempre é novo aqui.
+      return { name: to.name === 'orders-new' ? 'register' : 'login', query: { redirect: to.fullPath } };
+    }
+    if (to.meta.requiresAdmin && !auth.user?.isAdmin) {
+      return { name: 'dashboard' };
+    }
+  });
 
-setSessionExpiredHandler(() => {
-  useAuthStore().setUser(null);
-  const current = router.currentRoute.value;
-  if (current.meta.requiresAuth) {
-    router.replace({ name: 'login', query: { redirect: current.fullPath } });
-  }
-});
+  router.afterEach((to, _from, failure) => {
+    if (!failure) {
+      updateHead(to);
+    }
+  });
 
-export default router;
+  setSessionExpiredHandler(() => {
+    useAuthStore().setUser(null);
+    const current = router.currentRoute.value;
+    if (current.meta.requiresAuth) {
+      router.replace({ name: 'login', query: { redirect: current.fullPath } });
+    }
+  });
+
+  return router;
+}

@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { prerender } from './prerender.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const backend = join(root, 'apps/backend');
@@ -13,6 +14,9 @@ const frontend = join(root, 'apps/frontend');
 const output = join(root, 'hospedagem');
 const app = join(output, 'conviplay');
 const zip = join(output, 'conviplay.zip');
+const server = join(frontend, 'node_modules/.prerender');
+/** Endereço oficial, usado no sitemap e nos links que o Google lê. */
+const ORIGIN = 'https://conviplay.com.br';
 const run = (cwd, command, ...args) => promisify(execFile)(command, args, { cwd });
 
 rmSync(app, { recursive: true, force: true });
@@ -21,10 +25,14 @@ mkdirSync(app, { recursive: true });
 
 console.log('1/3 Site e servidor');
 await Promise.all([
-  run(frontend, 'npx', 'vite', 'build', '--outDir', join(app, 'public'), '--emptyOutDir', '--logLevel', 'error'),
+  run(frontend, 'npx', 'vite', 'build', '--outDir', join(app, 'public'), '--emptyOutDir', '--ssrManifest', '--logLevel', 'error'),
+  run(frontend, 'npx', 'vite', 'build', '--ssr', 'src/prerender.ts', '--outDir', server, '--emptyOutDir', '--logLevel', 'error'),
   run(backend, 'pnpm', 'build'),
 ]);
 checkMedia(join(app, 'public'));
+const count = await prerender({ site: join(app, 'public'), server, pages: join(app, 'pages'), origin: ORIGIN });
+rmSync(server, { recursive: true, force: true });
+console.log(`    ${count} páginas públicas`);
 
 const { build } = createRequire(join(backend, 'package.json'))('esbuild');
 await build({

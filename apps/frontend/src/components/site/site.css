@@ -1,0 +1,16 @@
+/* Medidas comuns das páginas públicas. */
+.site-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; width: min(1240px, 100%); margin: 0 auto; padding: 44px 24px 70px; }
+.site-body .title-sm { font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.95rem); }
+.site-body .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 16px; }
+.site-intro { display: grid; gap: 12px; }
+.site-body p { max-width: 68ch; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 22px 30px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: counter(step); display: block; font: 600 2.6rem / 1 var(--font-display); color: var(--pumpkin-deep); }
+.steps h3 { margin: 8px 0 4px; font-size: 1.12rem; }
+.steps p { margin: 0; color: var(--muted); }
+.reading { max-width: 760px; }
+.reading h2 { margin: 0 0 8px; }
+.reading p, .reading ul { margin: 0 0 14px; font-size: 1.06rem; line-height: 1.65; }
+.reading ul { padding-left: 1.2em; }
+@media (max-width: 700px) { .site-body { gap: 38px; padding: 24px 16px 48px; } }

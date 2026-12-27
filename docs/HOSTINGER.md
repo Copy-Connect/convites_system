@@ -128,3 +128,14 @@ Abra os **registros de execução** (Runtime logs) no painel do aplicativo.
 Contas, convites e fotos ficam no banco e **não são apagados** na atualização. Mesmo assim, faça antes uma cópia em **Bancos de dados → phpMyAdmin → Exportar**.
 
 O envio automático pelo GitHub não é recomendado: as músicas e imagens ficam no Git LFS e podem não ser baixadas pela Hostinger.
+
+## Google (SEO)
+
+As páginas públicas ficam em `apps/frontend/src/pages/site`, e os textos em `apps/frontend/src/site`. O `pnpm run package:hostinger` monta cada uma em HTML pronto e gera o `robots.txt` e o `sitemap.xml`. Se duas páginas ficarem com o mesmo título, ou se faltar uma imagem, o pacote não é gerado.
+
+- Tema novo de arte própria: escreva o texto em `site/themeTexts.ts` e salve a imagem de compartilhamento (1200 x 630) em `public/compartilhar/<slug>.jpg`.
+- Página nova: crie a rota em `router/index.ts` e coloque o título, a descrição e o endereço em `site/meta.ts`.
+- Não mude um endereço já publicado: o Google perde o histórico da página.
+- Convites, conta e pagamento respondem com `noindex` e nunca devem aparecer na busca.
+
+Depois de publicar, cadastre o site no Google Search Console e envie `https://conviplay.com.br/sitemap.xml`.

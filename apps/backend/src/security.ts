@@ -38,9 +38,7 @@ export function protectBrowser(app: NestExpressApplication) {
     if (request.path.startsWith('/api')) {
       // Respostas com dados de pessoas não ficam guardadas no caminho.
       response.set('Cache-Control', 'no-store');
-    } else if (/^\/(i|orders|checkout)(\/|$)/.test(request.path)) {
-      // O convite tem nome de criança e endereço: não deve aparecer no Google.
-      response.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      response.set('X-Robots-Tag', 'noindex');
     }
 
     // Outro site não pode agir em nome de quem está com a conta aberta. Os avisos de pagamento vêm de um servidor.

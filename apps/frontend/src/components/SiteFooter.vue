@@ -1,7 +1,7 @@
 <template>
   <footer class="site-footer">
     <div class="inner">
-      <section class="faq" aria-labelledby="faq-title">
+      <section v-if="faq" class="faq" aria-labelledby="faq-title">
         <h2 id="faq-title" class="title-sm">Perguntas frequentes</h2>
         <div class="questions">
           <details v-for="item in questions" :key="item.question" name="faq">
@@ -24,6 +24,13 @@
         <a class="email" :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a>
       </section>
 
+      <nav v-if="siteLinks" class="links" aria-label="Páginas do site">
+        <RouterLink to="/convites">Temas de convite</RouterLink>
+        <RouterLink v-for="group in siteGroups" :key="group.id" :to="`/convites/${group.id}`">Convite de {{ group.search }}</RouterLink>
+        <RouterLink to="/frases-para-convite-de-aniversario">Frases para convite</RouterLink>
+        <RouterLink to="/como-fazer-convite-digital">Como fazer convite digital</RouterLink>
+      </nav>
+
       <p class="legal">© {{ new Date().getFullYear() }} ConviPlay</p>
     </div>
   </footer>
@@ -31,7 +38,10 @@
 
 <script setup lang="ts">
 import AppIcon from './AppIcon.vue';
+import { siteGroups } from '@/site/content';
 import { buildSupportUrl, SUPPORT_EMAIL, SUPPORT_PHONE_LABEL } from '@/utils/support';
+
+withDefaults(defineProps<{ faq?: boolean; siteLinks?: boolean }>(), { faq: true });
 
 const questions: Array<{ question: string; answer: string; request?: boolean }> = [
   {
@@ -83,7 +93,10 @@ details p { margin: 0 0 16px; }
 .support p { margin: 0; }
 .email { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .email:hover { color: var(--sun); }
-.legal { grid-column: 1 / -1; margin: 0; padding-top: 8px; font-size: 0.9rem; color: #b9a6de; }
+.links { grid-column: 1 / -1; order: 1; display: flex; flex-wrap: wrap; gap: 0 26px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.links a:hover { color: var(--sun); }
+.legal { order: 2;  grid-column: 1 / -1; margin: 0; padding-top: 8px; font-size: 0.9rem; color: #b9a6de; }
 
 @media (max-width: 860px) {
   .inner { grid-template-columns: minmax(0, 1fr); padding: 34px 18px 24px; }

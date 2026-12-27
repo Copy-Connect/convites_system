@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import type { SuperheroTheme } from '../themes';
 import { fitButtonLabel, renderButtonSvg } from './render';
 import './hero-button.css';
@@ -21,15 +21,15 @@ function fit() {
   }
 }
 
-watch(
-  () => props.theme.slug,
-  async () => {
-    await nextTick();
-    fit();
-    // Mede de novo com a fonte do tema; se ela falhar, vale o ajuste da reserva.
-    await document.fonts.load(`40px ${props.theme.fontFamily}`).catch(() => undefined);
-    fit();
-  },
-  { immediate: true },
-);
+async function refit() {
+  await nextTick();
+  fit();
+  // Mede de novo com a fonte do tema; se ela falhar, vale o ajuste da reserva.
+  await document.fonts.load(`40px ${props.theme.fontFamily}`).catch(() => undefined);
+  fit();
+}
+
+// Só no navegador: as páginas públicas também são montadas fora dele, sem tela para medir.
+onMounted(refit);
+watch(() => props.theme.slug, refit);
 </script>

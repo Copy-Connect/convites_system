@@ -96,7 +96,7 @@ export const gameThemeOptions = [
   { slug: 'zelda', name: 'Zelda' },
 ] as const;
 
-/** Temas próprios: a arte está em scripts/arte-temas e as frases em originais.ts. */
+/** Temas próprios: a arte está em scripts/arte-temas, as frases em originais.ts e as músicas em scripts/musica-temas. */
 export const adultThemeOptions = [
   { slug: 'boteco-do-aniversariante', name: 'Boteco do Aniversariante' },
   { slug: 'boletos-vencidos', name: 'Boletos Vencidos' },

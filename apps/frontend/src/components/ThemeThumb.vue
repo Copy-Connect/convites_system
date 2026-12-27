@@ -1,6 +1,6 @@
 <template>
   <span class="thumb" :style="{ aspectRatio: ratio }">
-    <img :src="getThemePreview(slug)" :style="crop" alt="" loading="lazy" />
+    <img :src="getThemePreview(slug)" :style="crop" :alt="alt" loading="lazy" />
   </span>
 </template>
 
@@ -17,8 +17,10 @@ const props = withDefaults(
     ratio?: number;
     /** Aproxima no rosto quando o corpo inteiro ficaria pequeno. */
     closeUp?: boolean;
+    /** Vazio quando o nome do tema já está escrito ao lado. */
+    alt?: string;
   }>(),
-  { ratio: 0.8 },
+  { ratio: 0.8, alt: '' },
 );
 
 // Medidas em larguras da imagem, que tem proporção 9:16.
