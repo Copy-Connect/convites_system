@@ -96,6 +96,56 @@ export const gameThemeOptions = [
   { slug: 'zelda', name: 'Zelda' },
 ] as const;
 
+/** Temas próprios: a arte está em scripts/arte-temas e as frases em originais.ts. */
+export const adultThemeOptions = [
+  { slug: 'boteco-do-aniversariante', name: 'Boteco do Aniversariante' },
+  { slug: 'boletos-vencidos', name: 'Boletos Vencidos' },
+  { slug: 'blogueirinha', name: 'Blogueirinha' },
+  { slug: 'churrasco-do-patrao', name: 'Churrasco do Patrão' },
+  { slug: 'sexta-feira-sua-linda', name: 'Sexta-feira, Sua Linda' },
+  { slug: 'a-coluna-ja-era', name: 'A Coluna Já Era' },
+  { slug: 'procurado-vivo-ou-cansado', name: 'Procurado: Vivo ou Cansado' },
+  { slug: 'plantao-urgente', name: 'Plantão Urgente' },
+  { slug: 'barraco-no-grupo-da-familia', name: 'Barraco no Grupo da Família' },
+  { slug: 'academia-amanha-eu-vou', name: 'Academia? Amanhã Eu Vou' },
+  { slug: 'louca-das-plantas', name: 'Louca das Plantas' },
+  { slug: 'mae-e-pai-de-pet', name: 'Pai/Mãe de Pet' },
+  { slug: 'modo-aviao', name: 'Modo Avião' },
+  { slug: 'karaoke-desafinado', name: 'Karaokê Desafinado' },
+  { slug: 'novela-das-nove', name: 'Novela das Nove' },
+  { slug: 'rainha-do-cafe', name: 'Rainha do Café' },
+  { slug: 'pix-da-amizade', name: 'Pix da Amizade' },
+  { slug: 'baile-da-saudade', name: 'Baile da Saudade' },
+  { slug: 'vinho-e-fofoca', name: 'Vinho e Fofoca' },
+  { slug: 'atualizacao-disponivel', name: 'Atualização Disponível' },
+] as const;
+
+export const gospelThemeOptions = [
+  { slug: 'leao-de-juda', name: 'Leão de Judá' },
+  { slug: 'o-senhor-e-meu-pastor', name: 'O Senhor é Meu Pastor' },
+  { slug: 'asas-como-aguia', name: 'Asas como Águia' },
+  { slug: 'ate-aqui-nos-ajudou-o-senhor', name: 'Até Aqui nos Ajudou o Senhor' },
+  { slug: 'este-e-o-dia', name: 'Este é o Dia' },
+  { slug: 'mulher-virtuosa', name: 'Mulher Virtuosa' },
+  { slug: 'armadura-de-deus', name: 'Armadura de Deus' },
+  { slug: 'videira-verdadeira', name: 'Videira Verdadeira' },
+  { slug: 'luz-do-mundo', name: 'Luz do Mundo' },
+  { slug: 'noite-de-louvor', name: 'Noite de Louvor' },
+] as const;
+
+export const gospelKidsThemeOptions = [
+  { slug: 'arca-de-noe', name: 'Arca de Noé' },
+  { slug: 'jardim-da-criacao', name: 'Jardim da Criação' },
+  { slug: 'ovelhinha-do-bom-pastor', name: 'Ovelhinha do Bom Pastor' },
+  { slug: 'davi-o-pequeno-valente', name: 'Davi, o Pequeno Valente' },
+  { slug: 'daniel-e-os-leoes', name: 'Daniel e os Leões Amigos' },
+  { slug: 'jonas-e-o-grande-peixe', name: 'Jonas e o Grande Peixe' },
+  { slug: 'moises-e-o-mar-aberto', name: 'Moisés e o Mar Aberto' },
+  { slug: 'jose-e-a-tunica-colorida', name: 'José e a Túnica Colorida' },
+  { slug: 'rainha-ester', name: 'Rainha Ester' },
+  { slug: 'presente-de-deus', name: 'Presente de Deus' },
+] as const;
+
 /** Grupos na ordem em que aparecem para quem escolhe o tema. */
 export const themeGroups = [
   { id: 'herois', label: 'Super-heróis', themes: heroThemeOptions },
@@ -103,6 +153,9 @@ export const themeGroups = [
   { id: 'disney', label: 'Disney', themes: disneyThemeOptions },
   { id: 'animes', label: 'Animes', themes: animeThemeOptions },
   { id: 'jogos', label: 'Jogos', themes: gameThemeOptions },
+  { id: 'adultos', label: 'Adultos', themes: adultThemeOptions },
+  { id: 'evangelicos', label: 'Evangélicos', themes: gospelThemeOptions },
+  { id: 'evangelicos-infantis', label: 'Evangélicos infantis', themes: gospelKidsThemeOptions },
 ] as const;
 
 /** Todos os temas, de todos os grupos. */
@@ -112,6 +165,9 @@ export const superheroThemeOptions = [
   ...disneyThemeOptions,
   ...animeThemeOptions,
   ...gameThemeOptions,
+  ...adultThemeOptions,
+  ...gospelThemeOptions,
+  ...gospelKidsThemeOptions,
 ] as const;
 
 export type HeroThemeSlug = (typeof heroThemeOptions)[number]['slug'];
@@ -119,6 +175,10 @@ export type CartoonThemeSlug = (typeof cartoonThemeOptions)[number]['slug'];
 export type DisneyThemeSlug = (typeof disneyThemeOptions)[number]['slug'];
 export type AnimeThemeSlug = (typeof animeThemeOptions)[number]['slug'];
 export type GameThemeSlug = (typeof gameThemeOptions)[number]['slug'];
+export type AdultThemeSlug = (typeof adultThemeOptions)[number]['slug'];
+export type GospelThemeSlug = (typeof gospelThemeOptions)[number]['slug'];
+export type GospelKidsThemeSlug = (typeof gospelKidsThemeOptions)[number]['slug'];
+export type OriginalThemeSlug = AdultThemeSlug | GospelThemeSlug | GospelKidsThemeSlug;
 
 export type SuperheroThemeSlug = (typeof superheroThemeOptions)[number]['slug'];
 

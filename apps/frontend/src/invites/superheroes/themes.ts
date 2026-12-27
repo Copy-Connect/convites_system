@@ -2,6 +2,7 @@ import { animeThemes } from './animes';
 import { cartoonThemes } from './cartoons';
 import { disneyThemes } from './disney';
 import { gameThemes } from './games';
+import { originalThemes } from './originais';
 import type { HeroThemeSlug, SuperheroThemeSlug } from './catalog';
 
 import aquamanBackground from '@/assets/images/Mobile/Super Heróis/Aquaman/bg1.webp';
@@ -166,7 +167,7 @@ const theme = (
 
 /** Temas fora do grupo de heróis, já com as frases completas. */
 const otherThemes = Object.fromEntries(
-  Object.entries({ ...cartoonThemes, ...disneyThemes, ...animeThemes, ...gameThemes }).map(([slug, config]) => [
+  Object.entries({ ...cartoonThemes, ...disneyThemes, ...animeThemes, ...gameThemes, ...originalThemes }).map(([slug, config]) => [
     slug,
     withCopy(config),
   ]),

@@ -1,6 +1,12 @@
+import { adultThemeOptions, gospelKidsThemeOptions, gospelThemeOptions } from '@/invites/superheroes/catalog';
+
 // Onde estão os personagens no fundo de cada tema, em % da imagem: esquerda, topo, direita, base.
 // Ao trocar o fundo de um tema, ajuste a linha dele.
 export const themeFocus: Record<string, [number, number, number, number]> = {
+  // Os temas próprios são desenhados todos na mesma faixa da imagem.
+  ...Object.fromEntries(
+    [...adultThemeOptions, ...gospelThemeOptions, ...gospelKidsThemeOptions].map(({ slug }) => [slug, [4, 56, 96, 97]]),
+  ),
   'a-bela-e-a-fera': [8, 57, 95, 100],
   'a-pequena-sereia': [24, 45, 77, 82],
   aladdin: [20, 63, 77, 91],

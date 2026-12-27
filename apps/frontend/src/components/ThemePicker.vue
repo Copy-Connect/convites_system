@@ -3,7 +3,7 @@
     <label class="search">
       <span class="visually-hidden">Buscar tema</span>
       <AppIcon name="search" />
-      <input v-model.trim="term" class="input" type="search" placeholder="Buscar personagem" />
+      <input v-model.trim="term" class="input" type="search" placeholder="Buscar tema" />
     </label>
 
     <div class="groups" role="group" aria-label="Tipo de tema">
