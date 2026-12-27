@@ -1,7 +1,7 @@
 <template>
   <ul class="theme-links">
     <li v-for="theme in themes" :key="theme.slug">
-      <RouterLink :to="`/convites/${group}/${theme.slug}`">
+      <RouterLink :to="group ? `/convites/${group}/${theme.slug}` : { name: 'orders-new', query: { tema: theme.slug } }">
         <ThemeThumb class="thumb" :slug="theme.slug" :alt="`Convite de aniversário tema ${theme.name}`" />
         <span>{{ theme.name }}</span>
       </RouterLink>
@@ -11,9 +11,12 @@
 
 <script setup lang="ts">
 import ThemeThumb from '@/components/ThemeThumb.vue';
-import type { SiteTheme } from '@/site/content';
 
-defineProps<{ group: string; themes: readonly SiteTheme[] }>();
+defineProps<{
+  /** Sem grupo, o tema não tem página própria e o toque leva direto a criar o convite. */
+  group?: string;
+  themes: readonly { slug: string; name: string }[];
+}>();
 </script>
 
 <style scoped>

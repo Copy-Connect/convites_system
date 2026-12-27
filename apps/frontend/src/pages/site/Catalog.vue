@@ -3,7 +3,7 @@
     <header class="site-intro">
       <PageTrail />
       <h1 class="title">Temas de convite de aniversário digital</h1>
-      <p class="lede">Cada tema tem arte, letra, música e frases próprias. Toque em um para ver como fica no celular.</p>
+      <p class="lede">Cada tema tem arte, letra, música e frases próprias. Toque em um para ver como fica no celular. Procura um personagem? <RouterLink class="link" to="/#personagens">Veja os temas de personagens</RouterLink>.</p>
     </header>
     <section v-for="group in siteGroups" :key="group.id">
       <div class="section-head">

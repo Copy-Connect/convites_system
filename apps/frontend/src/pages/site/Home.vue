@@ -7,18 +7,28 @@
           <p>Escolha um tema, coloque os dados da festa e envie o link pelo WhatsApp. O convite abre com música, e você vê na hora quem vai.</p>
           <div class="actions">
             <RouterLink class="btn btn-primary" :to="{ name: 'orders-new' }">Criar meu convite</RouterLink>
-            <RouterLink class="more" to="/convites">Ver os temas</RouterLink>
+            <a class="more" href="#personagens">Ver os temas</a>
           </div>
         </div>
         <div class="phones" aria-hidden="true">
-          <div class="phone left"><InvitePhone theme-slug="arca-de-noe" name="Alice" :age="3" still /></div>
-          <div class="phone main"><InvitePhone theme-slug="boteco-do-aniversariante" name="Rafael" :age="40" /></div>
-          <div class="phone right"><InvitePhone theme-slug="leao-de-juda" name="Marcos" :age="50" still /></div>
+          <div class="phone left"><InvitePhone theme-slug="frozen" name="Alice" :age="5" still /></div>
+          <div class="phone main"><InvitePhone theme-slug="homem-aranha" name="Miguel" :age="6" /></div>
+          <div class="phone right"><InvitePhone theme-slug="super-mario" name="Davi" :age="7" still /></div>
+          <img class="sticker one" :src="stickers.sonic" alt="" />
+          <img class="sticker two" :src="stickers.stitch" alt="" />
         </div>
       </div>
     </section>
 
     <div class="site-body">
+      <section id="personagens">
+        <div class="section-head">
+          <h2 class="title-sm">Os personagens que a criançada ama</h2>
+          <RouterLink class="link" :to="{ name: 'register', query: { redirect: '/temas' } }">Ver os {{ otherThemes }} temas de personagens</RouterLink>
+        </div>
+        <ThemeLinks :themes="favorites" />
+      </section>
+
       <section>
         <h2 class="title-sm">Como funciona</h2>
         <ol class="steps">
@@ -33,10 +43,6 @@
         </div>
         <ThemeLinks :group="group.id" :themes="group.themes.slice(0, 6)" />
       </section>
-      <p class="lede">
-        Na sua conta há outros {{ otherThemes }} temas, para festas de super-heróis, desenhos, animes e jogos.
-        <RouterLink class="link" :to="{ name: 'register' }">Crie a conta</RouterLink> para ver todos.
-      </p>
 
       <section>
         <h2 class="title-sm">O que vai no convite</h2>
@@ -60,7 +66,13 @@ import InviteParts from '@/components/site/InviteParts.vue';
 import ThemeLinks from '@/components/site/ThemeLinks.vue';
 import { superheroThemeOptions } from '@/invites/superheroes/catalog';
 import { siteGroups, steps } from '@/site/content';
+import { stickers } from '@/utils/artwork';
 import '@/components/site/site.css';
+
+/** Personagens em destaque, na ordem em que aparecem. */
+const favorites = ['homem-aranha', 'frozen', 'stitch', 'super-mario', 'patrulha-canina', 'minnie', 'sonic', 'minecraft', 'ladybug', 'pokemon', 'mickey', 'roblox', 'moana', 'naruto'].map(
+  (slug) => superheroThemeOptions.find((theme) => theme.slug === slug)!,
+);
 
 const otherThemes = superheroThemeOptions.length - siteGroups.reduce((total, group) => total + group.themes.length, 0);
 </script>
@@ -79,6 +91,9 @@ h1 { margin: 0; font: 600 clamp(2.2rem, 1.4rem + 3.2vw, 4rem) / 1.05 var(--font-
 .main { position: relative; z-index: 1; width: 245px; }
 .left { translate: -150px 26px; rotate: -8deg; }
 .right { translate: 150px 26px; rotate: 8deg; }
+.phones .sticker { position: absolute; z-index: 2; bottom: -34px; width: 170px; }
+.one { left: -14px; }
+.two { right: -10px; animation-delay: 160ms; }
 
 @media (max-width: 1000px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 34px 18px 44px; }
@@ -87,5 +102,8 @@ h1 { margin: 0; font: 600 clamp(2.2rem, 1.4rem + 3.2vw, 4rem) / 1.05 var(--font-
   .phone:not(.main) { width: 160px; }
   .left { translate: -108px 22px; }
   .right { translate: 108px 22px; }
+  .phones .sticker { width: 122px; }
+  .one { left: calc(50% - 178px); }
+  .two { right: calc(50% - 176px); }
 }
 </style>
