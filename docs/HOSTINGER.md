@@ -136,6 +136,7 @@ As páginas públicas ficam em `apps/frontend/src/pages/site`, e os textos em `a
 - Tema novo de arte própria: escreva o texto em `site/themeTexts.ts` e salve a imagem de compartilhamento (1200 x 630) em `public/compartilhar/<slug>.jpg`.
 - Página nova: crie a rota em `router/index.ts` e coloque o título, a descrição e o endereço em `site/meta.ts`.
 - Não mude um endereço já publicado: o Google perde o histórico da página.
+- O preço mostrado fica em `site/price.ts` e na descrição da página inicial em `site/meta.ts`; o cobrado, na variável `INVITE_PRICE_CENTS` do painel. Mude os dois juntos.
 - Convites, conta e pagamento respondem com `noindex` e nunca devem aparecer na busca.
 
 Depois de publicar, cadastre o site no Google Search Console e envie `https://conviplay.com.br/sitemap.xml`.

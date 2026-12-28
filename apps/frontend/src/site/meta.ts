@@ -20,7 +20,7 @@ const CATALOG: Crumb = { name: 'Temas de convite', path: '/convites' };
 const fixed: Record<string, PageMeta> = {
   home: {
     title: 'Convite de aniversário digital para WhatsApp | ConviPlay',
-    description: 'Crie um convite de aniversário digital com música, foto, mapa e confirmação de presença. Veja a prévia antes de pagar e envie pelo WhatsApp.',
+    description: 'Convite de aniversário digital por R$ 9,90, com música, foto, mapa e confirmação de presença. Veja a prévia de graça e envie pelo WhatsApp.',
     image: COVER,
     crumbs: [],
   },

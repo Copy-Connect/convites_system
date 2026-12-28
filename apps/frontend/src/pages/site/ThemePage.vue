@@ -7,7 +7,7 @@
         <h1 class="title">{{ text.title }}</h1>
         <p class="lede">{{ text.about }}</p>
         <RouterLink class="btn btn-primary" :to="{ name: 'orders-new', query: { tema: theme.slug } }">Usar este tema</RouterLink>
-        <p class="hint">Você vê a prévia com os seus dados antes de pagar.</p>
+        <p class="hint">{{ INVITE_PRICE.label }}, em um pagamento só. Você vê a prévia com os seus dados antes de pagar.</p>
 
         <h2 class="title-sm">O que está escrito nele</h2>
         <ul>
@@ -44,6 +44,7 @@ import PageTrail from '@/components/site/PageTrail.vue';
 import ThemeLinks from '@/components/site/ThemeLinks.vue';
 import { getSuperheroTheme } from '@/invites/superheroes/themes';
 import { findGroup, findTheme } from '@/site/content';
+import { INVITE_PRICE } from '@/site/price';
 import { themeTexts } from '@/site/themeTexts';
 import '@/components/site/site.css';
 

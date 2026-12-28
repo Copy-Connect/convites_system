@@ -5,6 +5,7 @@
         <div class="copy">
           <h1>Convite de aniversário digital, com confirmação de presença</h1>
           <p>Escolha um tema, coloque os dados da festa e envie o link pelo WhatsApp. O convite abre com música, e você vê na hora quem vai.</p>
+          <p class="tag"><strong>{{ INVITE_PRICE.label }}</strong><span>o convite completo,<br />em um pagamento só</span></p>
           <div class="actions">
             <RouterLink class="btn btn-primary" :to="{ name: 'orders-new' }">Criar meu convite</RouterLink>
             <a class="more" href="#personagens">Ver os temas</a>
@@ -28,6 +29,8 @@
         </div>
         <ThemeLinks :themes="favorites" />
       </section>
+
+      <PriceOffer />
 
       <section>
         <h2 class="title-sm">Como funciona</h2>
@@ -63,9 +66,11 @@
 <script setup lang="ts">
 import InvitePhone from '@/components/InvitePhone.vue';
 import InviteParts from '@/components/site/InviteParts.vue';
+import PriceOffer from '@/components/site/PriceOffer.vue';
 import ThemeLinks from '@/components/site/ThemeLinks.vue';
 import { superheroThemeOptions } from '@/invites/superheroes/catalog';
 import { siteGroups, steps } from '@/site/content';
+import { INVITE_PRICE } from '@/site/price';
 import { stickers } from '@/utils/artwork';
 import '@/components/site/site.css';
 
@@ -82,6 +87,8 @@ const otherThemes = superheroThemeOptions.length - siteGroups.reduce((total, gro
 .hero-inner { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; width: min(1240px, 100%); margin: 0 auto; padding: 56px 24px; }
 h1 { margin: 0; font: 600 clamp(2.2rem, 1.4rem + 3.2vw, 4rem) / 1.05 var(--font-display); text-wrap: balance; }
 .copy p { max-width: 44ch; margin: 18px 0 28px; font-size: 1.15rem; color: #e6defe; }
+.copy .tag { display: flex; align-items: center; gap: 14px; margin: -6px 0 26px; font-weight: 700; line-height: 1.25; color: #fff; }
+.tag strong { padding: 7px 18px 9px; border-radius: 16px; font: 700 clamp(2.3rem, 1.8rem + 1.6vw, 3.1rem) / 1 var(--font-display); white-space: nowrap; color: var(--ink); background: var(--sun); rotate: -2deg; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
 .actions .btn { --edge: var(--pumpkin-edge); }
 .more { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }

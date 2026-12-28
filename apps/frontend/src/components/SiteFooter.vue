@@ -39,11 +39,16 @@
 <script setup lang="ts">
 import AppIcon from './AppIcon.vue';
 import { siteGroups } from '@/site/content';
+import { INVITE_PRICE } from '@/site/price';
 import { buildSupportUrl, SUPPORT_EMAIL, SUPPORT_PHONE_LABEL } from '@/utils/support';
 
 withDefaults(defineProps<{ faq?: boolean; siteLinks?: boolean }>(), { faq: true });
 
 const questions: Array<{ question: string; answer: string; request?: boolean }> = [
+  {
+    question: 'Quanto custa?',
+    answer: `${INVITE_PRICE.label} por convite, em um pagamento só, com qualquer tema. Montar e ver a prévia é de graça.`,
+  },
   {
     question: 'Como faço um convite?',
     answer: 'Crie sua conta, escolha o tema, preencha os dados da festa e veja a prévia. Você só paga quando estiver do seu jeito.',

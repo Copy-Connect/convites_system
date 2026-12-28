@@ -1,12 +1,14 @@
 <template>
   <section class="cta">
     <h2 class="title-sm">{{ title }}</h2>
-    <p>Montar e ver a prévia não custa nada. O pagamento é único por convite, sem mensalidade.</p>
+    <p>Montar e ver a prévia não custa nada. O convite completo sai por {{ INVITE_PRICE.label }}, em um pagamento só.</p>
     <RouterLink class="btn btn-primary" :to="{ name: 'orders-new', query: theme ? { tema: theme } : {} }">Criar meu convite</RouterLink>
   </section>
 </template>
 
 <script setup lang="ts">
+import { INVITE_PRICE } from '@/site/price';
+
 withDefaults(defineProps<{ title?: string; theme?: string }>(), { title: 'Pronto para montar o seu?', theme: undefined });
 </script>
 
